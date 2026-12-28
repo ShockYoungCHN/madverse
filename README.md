@@ -96,7 +96,7 @@ The Terrace has 284 chairs. Locals occupy six of them. **Meet** brings a friend 
 
 ## Go inside Memorial Union
 
-[Start in Der Rathskeller](https://odysa.github.io/madison-simulator/?start=rathskeller&mode=walk&inside=union) or walk up to a Terrace door and press **Enter**. Order at one of the three counters with **O**. Walk west to the pool tables in Der Stiftskeller or east to the windows of Lakeview Lounge. Approach an empty chair from the side or back and press **X** to sit. Press **X** again or move to stand up. On a phone, tap the door or chair prompt.
+[Start in Der Rathskeller](https://odysa.github.io/madison-simulator/?start=rathskeller&mode=walk&inside=union) or walk up to a Terrace door and press **Enter**. Order at one of the three counters with **O**. Walk west to the pool tables in [Der Stiftskeller](https://odysa.github.io/madison-simulator/?start=stiftskeller&inside=union) or east to the windows of [Lakeview Lounge](https://odysa.github.io/madison-simulator/?start=lakeview-lounge&inside=union). Approach an empty chair from the side or back and press **X** to sit. Press **X** again or move to stand up. On a phone, tap the door or chair prompt.
 
 | Der Rathskeller | Lakeview Lounge |
 | --- | --- |

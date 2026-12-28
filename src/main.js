@@ -46,7 +46,8 @@ let savedRays=rayChoice(stored.rays)||'auto';
 // Joining a room can set the scene for this visit. Keep the guest's
 // own defaults on autosaves until they make a choice for that field.
 const guestDefaults={};
-if(invitation(location.hash)){
+const invited=!!invitation(location.hash);
+if(invited){
   if(link.has('start'))guestDefaults.origin=stored.origin;
   if(link.has('mode'))guestDefaults.mode=stored.mode;
   if(link.has('light'))guestDefaults.afternoon=stored.afternoon===true;
@@ -64,7 +65,8 @@ const bag=new Pocket(stored.pocket);
 let origin=resolveDestination(link.get('start'),VENUES)||resolveDestination(stored.origin,VENUES)||PLACES[0];
 const MODES=['walk','bike','recumbent','kayak','sail'];
 const isWheeled=m=>m==='bike'||m==='recumbent';
-let initialVisit=findSite(link.get('inside'));
+// Only a venue explicitly named in this public link selects a room view.
+let initialVisit=findSite(link.get('inside'),invited?null:link.get('start'));
 let initialCast=!initialVisit&&link.get('fish')==='1';
 let initialSeat=!initialVisit&&!initialCast&&origin.id==='terrace'&&link.get('sit')==='1';
 const initialMode=initialVisit||initialSeat?'walk':MODES.includes(link.get('mode'))?link.get('mode'):initialCast?'walk':stored.mode;

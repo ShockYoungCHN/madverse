@@ -45,7 +45,7 @@ export class Indoors{
     const d=this.door();
     return d?.leave?stepOut(d.site,d.i):this.state
   }
-  async enter(site,i=-1,peer,others,ready){
+  async enter({arrival,...site},i=-1,peer,others,ready){
     const {game,audio,hud,state,atlas}=this;
     const old=game.interior;
     let visit=old?.id===site.id?old:null;
@@ -73,7 +73,7 @@ export class Indoors{
     // Keep the previous room until the first complete frame succeeds.
     // The door can be used again even when an upload or shader fails.
     try{
-      const spot=peer?indoorMeeting(visit,peer,others):approach(visit,i);
+      const spot=peer?indoorMeeting(visit,peer,others):approach(visit,i,arrival);
       if(!spot||!player.enter(visit,spot)){
         if(visit!==old)visit.dispose();
         return false

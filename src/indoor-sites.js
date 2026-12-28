@@ -3,7 +3,7 @@
 // All exterior and interior coordinates use the campus metre grid.
 import {ground,grounded,level,stepHeight,together} from './indoor-level.js';
 import {occupiedChair,besideChair} from './indoor-chair.js';
-import {inside as unionPoint} from './rathskeller-plan.js';
+import {inside as unionPoint,pose as unionPose} from './rathskeller-plan.js';
 function unionArea(x,z){
   const [u,v]=unionPoint(x,z);
   if(u>14.18&&v< -1.28)return 'Lakeview Lounge';
@@ -13,6 +13,12 @@ function unionArea(x,z){
 const door=(label,x,z,yaw,pitch=4)=>({label,name:label,x,z,yaw,pitch,mode:'walk'});
 export const INDOORS=[
   {id:1,slug:'union',name:'Memorial Union',floor:4.26,sound:'hall',areaAt:unionArea,
+    // Direct venue links look down the lounge aisle or across the pool
+    // tables. The west exterior door itself opens into the shared hall.
+    arrivals:[
+      {id:'lakeview-lounge',...unionPose(19.35,-21.658,87,-4)},
+      {id:'stiftskeller',...unionPose(-10.56,4.57,230,-2)}
+    ],
     entries:[
       door('Der Rathskeller',25.48,60.01,183.15),
       door('Der Stiftskeller',1.15,62.56,91.5),
@@ -40,7 +46,11 @@ export const INDOORS=[
     tables:[[0,2,6,10],[5,7,12,17],[12,14,3,14]],
     bounds:[111,47,143,106]}
 ];
-export const findSite=key=>INDOORS.find(site=>site.id===key||site.slug===key);
+export function findSite(key,start){
+  const site=INDOORS.find(site=>site.id===key||site.slug===key);
+  const arrival=start&&site?.arrivals?.find(p=>p.id===start);
+  return arrival?{...site,arrival}:site
+}
 export const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function nearestDoor(places,p,range=Infinity){
   let result=-1;
@@ -71,7 +81,8 @@ export function stepOut(site,i){
   const pos=site.entries[i]||site.entries[0];
   return {...pos,yaw:(pos.yaw+180)%360,pitch:-5}
 }
-export function approach(room,i){
+export function approach(room,i,arrival){
+  if(i<0&&arrival&&!room.blocked(arrival.x,arrival.z,.36,ground(room,arrival)))return arrival;
   const spot=room.exits[i];
   if(!spot||room.useSpawn)return room.spawn;
   const src=room.entries[i],a=src.yaw*Math.PI/180;

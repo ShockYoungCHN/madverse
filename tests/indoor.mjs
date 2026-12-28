@@ -10,7 +10,8 @@ import {Player} from '../src/player.js';
 import {People} from '../src/people.js';
 import {decodeVisitors} from '../src/visitor-library.js';
 import {IndoorPeople} from '../src/indoor-people.js';
-import {findSite,validateInterior,gap,approach,clearWalk,entrance,stepOut,indoorMeeting} from '../src/indoor-sites.js';
+import {findSite,validateInterior,gap,approach,clearWalk,entrance,stepOut,indoorMeeting,nearestDoor} from '../src/indoor-sites.js';
+import {VENUES} from '../src/dining.js';
 import {roomModel} from '../src/rathskeller-room.js';
 import {spawn,exits,counters,staff,floor} from '../src/rathskeller-plan.js';
 const {stage,seats}=roomModel();
@@ -72,6 +73,33 @@ function nav(p){
 }
 const state={mode:'walk'},player=new Player({},state,{step(){}},()=>{});
 const starts=[spawn,...exits.map((p,i)=>approach(room,i))];
+// Check direct film and venue links against the actual furniture, floor
+// and exterior doors. Also walk to and from both points in the grid test.
+for(const [id,exit,bearing] of [['lakeview-lounge',3,88],['stiftskeller',1,231]]){
+  const venue=VENUES.find(p=>p.id===id);
+  const {arrival}=findSite('union',id);
+  const p=approach(room,-1,arrival);
+  assert.equal(room.areaAt(p.x,p.z),venue.name);
+  assert(!room.blocked(p.x,p.z,.4,floor));
+  assert(player.enter(room,p));
+  assert.equal(state.foot,floor);
+  assert.equal(player.eye,floor+1.65);
+  assert(Math.abs(state.yaw-bearing)<1&&state.pitch<0);
+  const a=state.yaw*Math.PI/180;
+  assert(clearWalk(room,p,{x:p.x+Math.sin(a),z:p.z-Math.cos(a)},.34));
+  assert.equal(nearestDoor(exits,p),exit);
+  const outside=stepOut(room,exit);
+  assert.equal(outside.label,venue.name);
+  assert.equal(entrance({...outside,foot:floor}).i,exit);
+  assert.deepEqual(approach(room,0,arrival),starts[1]);
+  assert.equal(findSite('college',id),findSite('college'));
+  starts.push(p)
+}
+for(const id of [undefined,'rathskeller','open-book','__proto__']){
+  assert.equal(findSite('union',id),findSite(1));
+  assert.equal(approach(room,-1,findSite('union',id).arrival),spawn)
+}
+assert.equal(approach(room,-1,seats[0]),spawn);
 const ends=[spawn,...exits,...counters,...starts.slice(1)];
 const destinations=ends.map(reach);
 for(const origin of starts){
