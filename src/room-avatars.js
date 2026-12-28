@@ -218,7 +218,9 @@ export class Company{
     r.parts.root.removeFromParent();
     r.actor.shader.dispose();r.actor.visitor?.shader.dispose();
     r.cast?.dispose();r.boat?.dispose();
-    if(!this.records.size)this.end()
+    // With no peers the next frame skips the batch. Clear the last
+    // indoor contacts now, just as an empty frame would.
+    if(!this.records.size){this.begin();this.end()}
   }
   end(){this.shadows.flush()}
   dispose(){

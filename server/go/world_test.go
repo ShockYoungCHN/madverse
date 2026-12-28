@@ -16,6 +16,12 @@ func pose(seq, x, z, interior int) []int {
 	return []int{seq, x, z, 0, 0, 0, 0, 0, interior, 0, 0, 0, 0}
 }
 
+func poseAtHeight(seq, x, z, y, interior int) []int {
+	frame := pose(seq, x, z, interior)
+	frame[3] = y
+	return frame
+}
+
 func checkView(t *testing.T, p *player, total int, peers ...*player) {
 	t.Helper()
 	select {
@@ -117,6 +123,72 @@ func TestCrowd(t *testing.T) {
 	w.broadcast(now.Add(2 * tick))
 	expected := append([]*player{peers[0], peers[100]}, peers[1:99]...)
 	checkView(t, p, total, expected...)
+}
+
+func TestAdjacentDiagonal(t *testing.T) {
+	// Two walkable positions in diagonally adjacent cells, 495 m apart.
+	// Their squared distance in centimetres is 2,450,000,000 (> MaxInt32).
+	w := &world{players: make(map[*player]struct{})}
+	p, q := w.join(2), w.join(2)
+	w.move(p, pose(1, -117900, 5800, 0))
+	w.move(q, pose(1, -82900, 40800, 0))
+	w.broadcast(time.Now())
+	checkView(t, p, 2)
+	checkView(t, q, 2)
+}
+
+func TestRedGymCrowd(t *testing.T) {
+	w := &world{players: make(map[*player]struct{})}
+	place := func(x, z, y int) *player {
+		p := w.join(nearbyLimit + 2)
+		w.move(p, poseAtHeight(1, x, z, y, 3))
+		return p
+	}
+	// The entrance passage runs directly beneath the Art Gallery.
+	p := place(12534, 9728, 760)
+	lower := make([]*player, nearbyLimit)
+	for i := len(lower) - 1; i >= 0; i-- {
+		lower[i] = place(12535+i, 9628-6*i, 286)
+	}
+	upper := place(12548, 8810, 760)
+	now := time.Now()
+	w.broadcast(now)
+	checkView(t, p, nearbyLimit+2, append([]*player{upper}, lower[:nearbyLimit-1]...)...)
+
+	// Switching levels at the same x/z must recompute the order.
+	w.move(p, poseAtHeight(2, 12534, 9728, 286, 3))
+	w.broadcast(now.Add(tick))
+	checkView(t, p, nearbyLimit+2, lower...)
+}
+
+func TestLevelPriority(t *testing.T) {
+	for _, tc := range []struct {
+		name                   string
+		room, observerY, nearY int
+		visible                bool
+	}{
+		{"outside slope", 0, 100, 800, true},
+		{"single floor", 1, 426, 426, true},
+		{"stair landing from below", 3, 286, 523, true},
+		{"stair landing from above", 3, 760, 523, true},
+		{"inside gap", 3, 286, 739, true},
+		{"at gap", 3, 286, 740, false},
+		{"reverse gap", 3, 760, 306, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &world{players: make(map[*player]struct{})}
+			p, near, far := w.join(3), w.join(3), w.join(3)
+			w.move(p, poseAtHeight(1, 12500, 9700, tc.observerY, tc.room))
+			w.move(near, poseAtHeight(1, 12600, 9700, tc.nearY, tc.room))
+			w.move(far, poseAtHeight(1, 12700, 9700, tc.observerY, tc.room))
+			w.broadcast(time.Now())
+			if tc.visible {
+				checkView(t, p, 3, near, far)
+			} else {
+				checkView(t, p, 3, far, near)
+			}
+		})
+	}
 }
 
 func TestSockets(t *testing.T) {

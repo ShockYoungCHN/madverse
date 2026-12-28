@@ -104,6 +104,7 @@ jobs:
           node tests/visitor-accessories.mjs
           node tests/visitor-reflections.mjs
           node tests/visitor-lens.mjs
+          node tests/world-avatars.mjs
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

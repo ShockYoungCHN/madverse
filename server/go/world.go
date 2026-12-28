@@ -13,6 +13,11 @@ const (
 	radius      = 18500 // cm, matches the avatar draw distance
 	nearbyLimit = 100
 	tick        = 100 * time.Millisecond
+
+	// Red Gym is the only stacked interior. Match together() in
+	// src/indoor-level.js using the elevations in src/redgym-plan.js.
+	redGym   = 3
+	levelGap = 760 - 286 - 20 // cm
 )
 
 type cell struct{ x, z, interior int }
@@ -24,13 +29,13 @@ type view struct {
 
 type player struct {
 	stamp
-	x, z, interior int
-	row            []byte // [id, frame], encoded once for all observers
-	out            chan []byte
-	chat           chan []byte
-	nextChat       time.Time
-	last           view
-	sent           time.Time
+	x, z, y, interior int
+	row               []byte // [id, frame], encoded once for all observers
+	out               chan []byte
+	chat              chan []byte
+	nextChat          time.Time
+	last              view
+	sent              time.Time
 }
 
 type world struct {
@@ -64,7 +69,7 @@ func (w *world) move(p *player, frame []int) bool {
 	if frame[0] <= p.seq {
 		return false
 	}
-	p.seq, p.x, p.z, p.interior = frame[0], frame[1], frame[2], frame[8]
+	p.seq, p.x, p.z, p.y, p.interior = frame[0], frame[1], frame[2], frame[3], frame[8]
 	p.row, _ = json.Marshal([2]any{p.id, frame})
 	return true
 }
@@ -76,7 +81,7 @@ func (p *player) cell() cell {
 
 type candidate struct {
 	peer     *player
-	distance int
+	distance int64
 }
 
 // Reuse one list for the entire tick. Sorting once avoids shifting up to
@@ -90,15 +95,20 @@ func (p *player) nearest(grid map[cell][]*player, scratch []candidate) []candida
 				if q == p {
 					continue
 				}
-				dx, dz := p.x-q.x, p.z-q.z
+				// Diagonally adjacent cells can exceed MaxInt32 cm².
+				dx, dz := int64(p.x-q.x), int64(p.z-q.z)
 				d := dx*dx + dz*dz
 				if d > radius*radius {
 					continue
 				}
-				// Avatars overlapping the camera are hidden by room-ui.js.
-				// A crowd at spawn must not push visible walkers out of view.
+				// Hidden avatars can fill spare slots, but never displace
+				// visible walkers. Use foot heights so the stairs connect
+				// continuously to both floors.
+				dy := p.y - q.y
 				if d < 58*58 {
 					d = radius*radius + 1
+				} else if p.interior == redGym && (dy <= -levelGap || dy >= levelGap) {
+					d += radius*radius + 1
 				}
 				nearby = append(nearby, candidate{q, d})
 			}

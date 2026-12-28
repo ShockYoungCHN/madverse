@@ -57,6 +57,27 @@ const activePage=isPublic=>`${isPublic?'<strong>Public campus</strong>':inviteCo
   <button data-do="dismiss" class="room-resume">Continue exploring ${icon('ArrowRight',16)}</button>`;
 const position=new T.Vector3();
 const spot=(person,mode)=>mode==='walk'?2.06:mode==='bike'?2.13:mode==='recumbent'?1.56:mode==='sail'?2.73:1.58;
+// Fast travel can place several people at one position. Group their
+// centimetre samples once per snapshot. Keep every pin and roster
+// entry but draw one avatar. Give a wave priority, then prefer lower IDs.
+function groupArrivals(peers,records){
+  const groups=new Map();
+  for(const [id,p] of peers){
+    const e=records.get(id),at=p.motion.samples.at(-1);
+    e.crowd=0;
+    if(p.age>=19000)continue;
+    const key=[at.x,at.y,at.z,at.interior].join('/');
+    const other=groups.get(key);
+    if(other){
+      const current=records.get(other.id);
+      const wave=Math.min(e.wave,2.2),prior=Math.min(current.wave,2.2);
+      if(prior<wave||prior===wave&&other.seat<p.seat){current.crowd++;continue}
+      e.crowd=current.crowd;current.crowd=0
+    }
+    e.crowd++;
+    groups.set(key,p)
+  }
+}
 export class Friends{
   constructor({game,read,atlas,travel,toast,dismiss,popup,view}){
     Object.assign(this,{game,read,atlas,travel,toast,dismiss,popup,view});
@@ -263,6 +284,7 @@ export class Friends{
       if(!s)continue;
       const paused=s.paused?' · Paused':'';
       setText(small,p.age>10500?'Waiting for location':s.interior?(this.roomName?.(s.interior)||'Indoors')+paused:
+        r.public&&pierMismatch(this.game.world,p.motion.samples.at(-1))?'Different pier layout':
         (s.fishing?'Fishing':occupiedChair(this.game.outdoorChairs,s)?'Seated on the Terrace':titles[s.mode])+' · '+units(distance(s,state))+paused);
       if(!r.public)item.querySelector('button').disabled=!live||p.age>10500;
     }
@@ -302,6 +324,7 @@ export class Friends{
       const event=p.motion.samples.at(-1);
       if(event)this.greet(this.records.get(id),event.greeting,performance.now())
     }
+    if(room.public)groupArrivals(room.peers,this.records);
     if(this.open)this.refresh();
     if(this.waiting){
       const {id,until}=this.waiting,p=room.peers.get(id);
@@ -339,7 +362,7 @@ export class Friends{
     const {state,interior}=this.read(),room=this.game.interior;
     this.company??=new Company(this.game,r.public?WORLD_NEARBY:ROOM_SIZE);
     this.company.begin();
-    const labels=[];
+    const labels=r.public?[]:null;
     for(const [id,p] of r.peers){
       const entry=this.records.get(id);
       if(!entry)continue;
@@ -357,6 +380,11 @@ export class Friends{
         entry.wave=now-entry.fresh<7000?Math.min(.14,step*.5):Infinity;
         entry.fresh=null
       }
+      // Prediction can drift past a dock edge. Check the reported pose
+      // against the local Summer piers setting, which can change mid-visit.
+      if(r.public&&(!entry.crowd||!interior&&pierMismatch(this.game.world,p.motion.samples.at(-1)))){
+        this.company.hide(id);label.hidden=true;continue
+      }
       const since=entry.wave;
       const d=distance(state,s);
       if(d<.58||d>185)this.company.hide(id);
@@ -366,7 +394,9 @@ export class Friends{
       const shown=!photo&&d>1&&d<86&&position.z>0&&position.z<1&&Math.abs(position.x)<.89&&Math.abs(position.y)<.84;
       if(!shown){if(!label.hidden)label.hidden=true;continue}
       const X=Math.round((position.x+1)*.5*innerWidth),Y=Math.round((1-position.y)*.5*innerHeight);
-      const name=p.name+(since<2.2?' · Waving':'');
+      let name=p.name;
+      if(entry.crowd>1)name+=' +'+(entry.crowd-1);
+      if(since<2.2)name+=' · Waving';
       // Give closer players priority without measuring DOM widths every frame.
       if(r.public){
         const half=20+4*name.length;
