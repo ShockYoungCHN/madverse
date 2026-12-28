@@ -17,8 +17,8 @@ const hit=q=>phone?page.locator(q).first().tap():page.locator(q).first().click()
 const match=async fn=>page.waitForFunction(fn,null,{timeout:110000});
 const route=process.argv.slice(2);
 if(!route.length)route.push(...(phone?
-  ['college','msc','terrace','pike','brat','kayak','rathskeller','recumbent','chicken','dinghy','brats','lakeshore-ride']:
-  ['pike','dinghy','rathskeller','college','msc','terrace','brat','recumbent','kayak','chicken','lakeshore-ride','brats']));
+  ['college','msc','terrace','pike','brat','kayak','rathskeller','pool','recumbent','chicken','dinghy','brats','lakeshore-ride']:
+  ['pike','dinghy','rathskeller','pool','college','msc','terrace','brat','recumbent','kayak','chicken','lakeshore-ride','brats']));
 let current='title';
 try{
   page.setDefaultTimeout(80000);
@@ -30,7 +30,12 @@ try{
     await hit((current==='play'?'#panel':'#title')+' [data-do=activities]');
     await hit('[data-outing="'+id+'"]');
     await match(()=>window.tour&&document.querySelector('#loading').hidden&&
-      (tour.view()==='game'||tour.counters.open||document.querySelector('#panel[data-name=error][open]')));
+      (tour.view()==='game'||tour.view()==='pool'||tour.counters.open||document.querySelector('#panel[data-name=error][open]')));
+    if(spec.pool){
+      await match(()=>tour.view()==='pool');
+      await hit('[data-pool="leave"]');
+      await match(()=>tour.view()==='game')
+    }
     if(spec.cast)await match(()=>tour.game.fishing.busy);
     const snapshot=await page.evaluate(()=>{
       const {game,state,counters,player,view}=tour;

@@ -73,6 +73,7 @@ function controls(touch){
     ${line('Invite friends','Tap the two people')}
     ${line('Enter or leave','Tap the door prompt')}
     ${line('Sit or stand','Tap the chair prompt')}
+    ${line('Pool in Der Stiftskeller','Tap Play pool')}
     ${line('Food & shops','Tap a counter or pause')}
     ${line('Eat or drink','Bag · Hold · Eat or Drink')}
     ${line('Fish / change lure','Tap Fish, then the lure')}
@@ -92,6 +93,7 @@ function controls(touch){
     ${line('Friends / wave',key('V')+' / '+key('Y'))}
     ${line('Enter or leave a building',key('Enter'))}
     ${line('Sit down or stand up',key('X'))}
+    ${line('Pool in Der Stiftskeller',key('U'))}
     ${line('Food & shops / bag',key('O')+' / '+key('I'))}
     ${line('Bite or sip / put away',key('Space')+' / '+key('K'))}
     ${line('Fish / tackle box',key('J')+' / '+key('L'))}

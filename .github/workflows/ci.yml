@@ -72,6 +72,7 @@ jobs:
 
       - name: Check lake activities and building entry
         run: |
+          node --test tests/pool-sim.mjs tests/pool-opponent.mjs
           node tests/sailing.mjs
           node tests/sailing-geometry.mjs
           node tests/sailing-traffic.mjs
@@ -132,6 +133,7 @@ jobs:
             sleep 1
           done
           export CHROME="$(node -p "require('playwright').chromium.executablePath()")"
+          URL="$GAME_URL" node tests/pool-view.mjs
           node tests/launch-pad-dom.mjs
           node tests/release-recovery.mjs
           node tests/madverse.mjs

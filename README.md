@@ -6,7 +6,7 @@
 
 Explore the University of Wisconsin–Madison on a sunny October day. Walk up Bascom Hill, ride along the lakeshore, cast a lure from the Terrace, or sail past the Memorial Union. Pick any of 17 landmarks, including Picnic Point and Camp Randall Stadium, or search for a building or classroom.
 
-Choose **Activities** on the title screen or pause menu for 12 starting points. **Set sail** puts you at the Union docks. **Go fishing** equips your rod at Goodspeed Family Pier. **Take a seat** starts you at a table facing the lake. Food stops open their menus automatically.
+Choose **Activities** on the title screen or pause menu to pick a starting point. **Set sail** puts you at the Union docks. **Go fishing** equips your rod at Goodspeed Family Pier. **Take a seat** starts you at a table facing the lake. Food stops open their menus automatically.
 
 This is an independent game, unaffiliated with the university. The opening image is an illustration. The world you enter is rendered live in 3D.
 
@@ -114,6 +114,16 @@ The Terrace has 284 chairs. Locals occupy six of them. **Meet** brings a friend 
 
 Friends can use **Meet** to join you indoors. The small floor plan shows their positions and the exits. Use **Step outside** to return through the entrance or walk up to another exit to leave there. The [floor plan, light and materials](docs/rathskeller.md) are interpretations of historical and recent references. Room code travels with the game so an open tab can still enter after an update. The game builds the room and loads its images on entry. A dropped image transfer gets up to two retries.
 
+### Play pool
+
+[Start a rack in Der Stiftskeller](https://odysa.github.io/madison-simulator/?start=stiftskeller&inside=union&pool=1) or walk up to one of the three tables and press **U**. Tap a ball to line up a straight shot. Drag across the cloth to aim a cut, adjust the power and choose **Shoot**. The table turns to fit your phone.
+
+- **Quick practice** gives you three colors and the 8. Try to clear them in four shots. **Solo** gives you a full rack. Each keeps a separate personal best on this device.
+- **Vs. computer** lets you break against a casual opponent. **Two players** lets you take turns on one device. The first legal pot after the break sets solids and stripes. Clear your group before sinking the 8. After a foul, tap an open spot to place the cue ball.
+- Press **Esc** to step away and return to the same rack later in the tab. Closing the page ends the rack. Players in a shared campus see you paused in the room. Play at the table is local.
+
+The [Union’s pool room](https://union.wisc.edu/sites/default/files/image/2025-04/Dine-Unit-580x460-Stiftskeller2.jpg) inspired the table and [interior](docs/rathskeller.md). The table dimensions, surface and house rules are approximations for the game.
+
 ## Visit College Library
 
 [Enter the library](https://odysa.github.io/madison-simulator/?start=open-book&mode=walk&inside=college) or [start in the courtyard](https://odysa.github.io/madison-simulator/?start=open-book&mode=walk). Inside Helen C. White Hall, follow the signs right to Open Book Café. Press **O** near the counter for a hot drink. Go left from the entrance to browse the shelves, or walk past the information desk toward Lake Mendota. Press **X** at an empty chair. There are 170 free seats across the first floor.
@@ -210,6 +220,7 @@ A WebGL 2 browser with JavaScript and gzip DecompressionStream support is requir
 | Food and shops / open bag | O / I |
 | Eat or drink / put away | Space / K |
 | Go inside or step out / sit down or stand up | Enter / X |
+| Play pool / aim / power / shoot | U by a table / ← → / ↑ ↓ / Space |
 | Fish / tackle & log / cast, reel or strike | J / L / Space |
 | Photo mode | P, then use the wheel or 1–8× zoom slider. Enter saves a PNG. |
 | Selective focus | In photo mode, click a subject or use L to focus at the center. L again restores full depth of field. |
@@ -330,6 +341,8 @@ The first check validates building geometry at all three detail levels. The port
 Use `node tests/directory.mjs --all` to check search, labels and land routes to the academic stops. With the dev server on port 5174, `node tests/directory-ui.mjs` exercises the map controls on desktop and touch screens.
 
 Run `URL=http://127.0.0.1:5174/ node tests/activities.mjs` with Vite to check the Activities grid across phone and desktop sizes. Use `node tests/activities-live.mjs` or `MOBILE=1 node tests/activities-live.mjs` to play through all 12 choices in a single session. Set `CHROME` to your Chromium binary if needed. Activity previews use screenshots from the game and menu illustrations. Run `node scripts/activities.mjs` with FFmpeg to rebuild them.
+
+Run `node --test tests/pool-sim.mjs tests/pool-opponent.mjs` for billiards physics, shot planning and rules. With the same Vite server, use `node tests/pool-view.mjs` for rendering, `node tests/pool-layout.mjs` for controls, and `node tests/pool-live.mjs` for the indoor visit, practice rack, opponent, fouls, two-player turns and exit. Use `MOBILE=1` for touch input. After packaging, run `POOL=1 npm run test:portable` to play a shot offline.
 
 ## Record your own campus tour
 

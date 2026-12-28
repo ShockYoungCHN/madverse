@@ -6,6 +6,9 @@ export const activities=[
     {id:'pike',name:'Go fishing',hint:'Goodspeed Family Pier',start:'mendota',cast:true},
     {id:'kayak',name:'Paddle the shore',hint:'Porter Boathouse',start:'boathouse',mode:'kayak'}
   ]],
+  ['Games',[
+    {id:'pool',name:'Play pool',hint:'Der Stiftskeller · Eight-ball',start:'stiftskeller',inside:'union',pool:true}
+  ]],
   ['Around campus',[
     {id:'lakeshore-ride',name:'Ride the path',hint:'Howard Temin Lakeshore Path',start:'lakeshore',mode:'bike'},
     {id:'terrace',name:'Take a seat',hint:'Memorial Union Terrace',start:'terrace',seat:true},

@@ -12,6 +12,7 @@ import {Friends} from './room-ui.js';
 import {worldAvailable,worldEndpoint} from './world.js';
 import {invitation,invitedPiers} from './room-meet.js';
 import {standUp} from './indoor-chair.js';
+import {PoolSession} from './pool.js';
 import {Indoors} from './indoors.js';
 import {findSite} from './indoor-sites.js';
 import {Counters} from './counters.js';
@@ -86,6 +87,7 @@ function persist(changed){
 }
 let view='title',panelName='',previous='',area=origin.name;
 let game,player,atlas,guide,friends,helm,counters,indoors,booting,problem,zoom=1,showed=false,zoomDirty=false;
+let pool;
 let lastDraw=0,lastTick=0,lastInfo=0,queued=0,toastTimer,hintTimer,touch=isTouch;
 const active=()=>view==='game'||view==='photo';
 const flash=$('#toast'),hint=$('#hint');
@@ -326,6 +328,19 @@ async function enter(site,i=-1,peer,others){
     if(!starting&&!arrived)toast(peer?'No clear spot nearby':'Could not open the door. Try again.',3200,'DoorOpen')
   }
 }
+function playPool(){
+  if(view!=='game'||!indoors.nearTable())return;
+  stop();view='pool';
+  pool??=new PoolSession({audio,mute:()=>dispatch('sound'),reduce:()=>settings.reduce,leave:()=>screen('game')});
+  if(import.meta.env.DEV)game.pool=pool;
+  try{pool.open()}
+  catch(err){
+    pool.close(false);
+    screen('game');
+    console.warn('Pool table unavailable',err);
+    toast('The pool table could not open. Try again.',3000)
+  }
+}
 function doorway(){
   if(view!=='game')return;
   const d=indoors.door();
@@ -337,14 +352,18 @@ async function startActivity(id){
   const action=activityList.find(p=>p.id===id);
   if(!action)return;
   // In play the old room and chair must survive a failed interior load.
-  if(view==='pause'&&action.inside)return enter(findSite(action.inside));
+  if(view==='pause'&&action.inside){
+    if(await enter(findSite(action.inside,action.start))&&action.pool)playPool();
+    return
+  }
   const place=resolveDestination(action.start,VENUES);
   await travel(place,action.mode||'walk',action)
 }
 async function travel(destination=origin,to,activity){
   if(view==='loading')return;
   const launch=!activity&&view==='title';
-  const visit=activity?.inside?findSite(activity.inside):launch&&state.mode==='walk'&&initialVisit;
+  const visit=activity?.inside?findSite(activity.inside,activity.start):launch&&state.mode==='walk'&&initialVisit;
+  const table=activity?.pool||launch&&panelName!=='online'&&!invitation(location.hash)&&visit?.arrival?.id==='stiftskeller'&&link.get('pool')==='1';
   const seating=activity?.seat||launch&&state.mode==='walk'&&initialSeat;
   const cast=activity?.cast||launch&&initialCast;
   if(!launch)clearLaunchHints();
@@ -372,7 +391,7 @@ async function travel(destination=origin,to,activity){
       // Direct interior links should not start a district build or spend
       // a frame compiling the outdoor scene just to cover it immediately.
       view='title';
-      if(await enter(visit)){friends.welcome();return}
+      if(await enter(visit)){friends.welcome();if(table)playPool();return}
       view='loading';loading.hidden=false;
       loading.querySelector('strong').textContent=destination.name
     }
@@ -653,6 +672,7 @@ function dispatch(what){
     case 'online':if(view==='title'&&!$('#play-online').disabled)popup('online');break;
     case 'join-world':joinWorld();break;
     case 'door':doorway();break;
+    case 'pool':playPool();break;
     case 'taste':if(view==='game')counters.servings.taste();break;
     case 'pack':if(view==='game')counters.servings.pack();break;
     case 'sit':if(view==='game')indoors.sit();break;
@@ -735,7 +755,7 @@ canvas.addEventListener('wheel',e=>{
 document.addEventListener('fullscreenchange',fullIcon);
 window.addEventListener('keydown',e=>{
   const key=e.code;
-  if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||e.defaultPrevented)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||view==='pool'||e.defaultPrevented)return;
   if(panelName){
     // Chrome lets a page refuse Escape on a dialog only a few times, then closes
     // it while the game still waits behind the pause menu. Going back one step
@@ -792,6 +812,7 @@ window.addEventListener('keydown',e=>{
     if(['Enter','KeyW','Space','ArrowUp'].includes(key)){e.preventDefault();travel()}
   }else if(view==='game'){
     if(key==='Enter'){e.preventDefault();doorway()}
+    if(key==='KeyU'&&!e.repeat)dispatch('pool');
     if(key==='KeyO')dispatch('market');
     if(key==='KeyX'&&!e.repeat)dispatch('sit');
     if(key==='KeyI')counters.show(counters.here,true);
@@ -813,7 +834,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&active()&&!queued)queued=requestAnimationFrame(update)
 });
 canvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();stop();screen('title');
+  e.preventDefault();pool?.close(false);stop();screen('title');
   popup('error','The graphics context was lost. Reload to continue with your saved discoveries.')
 });
 
