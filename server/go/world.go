@@ -39,6 +39,7 @@ type player struct {
 }
 
 type world struct {
+	diag       diagnostics
 	mu         sync.Mutex
 	nextID     int
 	players    map[*player]struct{}
@@ -157,7 +158,6 @@ func (p *player) publish(now time.Time, online int, nearby []candidate) {
 
 func (w *world) broadcast(now time.Time) {
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	grid := make(map[cell][]*player)
 	online := 0
 	for p := range w.players {
@@ -174,4 +174,6 @@ func (w *world) broadcast(now time.Time) {
 			p.publish(now, online, p.nearest(grid, scratch))
 		}
 	}
+	w.mu.Unlock()
+	w.diag.tick(time.Now(), online)
 }

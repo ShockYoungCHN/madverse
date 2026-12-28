@@ -282,6 +282,21 @@ go run ./cmd/load -chat
 go run ./cmd/load -dense -chat
 ```
 
+#### Server health and logs
+
+Use `/health` for a hosting service such as Railway that expects HTTP 200. A running world returns `{"status":"ok"}`. The game and the Docker image use `/healthz`, which returns 204 with an empty body. Both endpoints return 503 if the world has gone five seconds without finishing an update. An empty or full campus is healthy. Neither check opens a socket to play or takes a player slot.
+
+```sh
+curl -i http://127.0.0.1:3000/health
+curl -i http://127.0.0.1:3000/healthz
+```
+
+The image runs `/world healthcheck` on the configured `PORT` every 15 seconds. It exits with code 1 if the local server fails to return 204 within two seconds. To check that an external proxy also forwards WebSockets, join through the game.
+
+The Go process writes JSON to stderr. At the default `LOG_LEVEL=info`, look for `world_start` and a `world_summary` every 30 seconds while there is activity. Compare `connected` (open sessions) with `online` (players with a position at the last update). Check `max_tick_gap_ms` against the normal 100 ms interval. The `events` counts reset after each summary. A stalled loop produces a `world_stalled` warning.
+
+For individual connections, set `LOG_LEVEL=debug` and restart the server. Match `world_join` and `world_leave` by temporary session ID. A `world_reject` with reason `health_origin` or `origin` points to `ALLOWED_ORIGINS`. For `upgrade`, check WebSocket forwarding. For `full`, check `MAX_PLAYERS`. These records omit client addresses, headers, movement frames, chat and close text. Switch back to `info` after debugging, or use `warn` or `error` for quieter logs.
+
 ### Room development
 
 Use Node.js 24 for the local SQLite adapter. `npm run dev:rooms` runs the game and a temporary database in one process. `npm run preview:rooms` tests a production client against that adapter. The standard local server and file edition run solo. The two public deployments use the same room service. Forks can set `VITE_ROOM_URL` to their own service and configure allowed origins in `server/meeting.js`.

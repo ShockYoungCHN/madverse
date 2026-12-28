@@ -210,7 +210,9 @@ func TestHealthOrigins(t *testing.T) {
 			req.Header.Set("Origin", tc.origin)
 		}
 		res := httptest.NewRecorder()
-		new(world).handler(2, tc.allowed).ServeHTTP(res, req)
+		w := new(world)
+		w.broadcast(time.Now())
+		w.handler(2, tc.allowed).ServeHTTP(res, req)
 		h := res.Header()
 		if res.Code != http.StatusNoContent || h.Get("Cache-Control") != "no-store" || h.Get("Vary") != "Origin" {
 			t.Errorf("unexpected health response for %+v: %d %v", tc, res.Code, h)
