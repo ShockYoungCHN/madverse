@@ -73,6 +73,10 @@ jobs:
       - name: Check lake activities and building entry
         run: |
           node --test tests/pool-sim.mjs tests/pool-opponent.mjs
+          node tests/flamingo-hunt.mjs
+          node tests/flamingo-flock.mjs
+          node tests/flamingo-map.mjs
+          node tests/flamingo-trail.mjs
           node tests/regatta.mjs
           node tests/regatta-log.mjs
           node tests/regatta-marks.mjs
@@ -137,6 +141,7 @@ jobs:
           done
           export CHROME="$(node -p "require('playwright').chromium.executablePath()")"
           URL="$GAME_URL" node tests/pool-view.mjs
+          URL="$GAME_URL" node tests/flamingo-layout.mjs
           URL="$GAME_URL" node tests/regatta-map.mjs
           URL="$GAME_URL" RACE=1 node tests/sailing-layout.mjs
           node tests/launch-pad-dom.mjs

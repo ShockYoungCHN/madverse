@@ -1,6 +1,9 @@
 // Each card resolves through the same campus pin used by shared links.
 // A click should enter play in the current session, including in a room.
 export const activities=[
+  ['Campus traditions',[
+    {id:'flock',name:'Find the flock',hint:'7 flamingos · Start at Bascom Hill',start:'bascom',hunt:true}
+  ]],
   ['Lake Mendota',[
     {id:'dinghy',name:'Set sail',hint:'Memorial Union docks',start:'terrace',mode:'sail'},
     {id:'pike',name:'Go fishing',hint:'Goodspeed Family Pier',start:'mendota',cast:true},

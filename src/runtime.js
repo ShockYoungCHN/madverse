@@ -305,6 +305,7 @@ export class Runtime{
     meter.value+=((force&&!save)?1:1-Math.exp(-dt*settling))*(target-meter.value);
     this.leaves.update(x,z,this.settings.reduce);
     this.regattaMarks?.update(this.time);
+    this.flock?.render();
     light.u.time.value=this.time;
     const tables=this.terrace.update(x,z);
     const street=this.life.update(camera,this.time,dt,q);

@@ -1,0 +1,88 @@
+@media(min-width:631px){
+  .outing button[data-outing=flock]{
+    grid-column:1/-1;display:flex;align-items:center;gap:10px;
+    background:linear-gradient(105deg,#fff9f6,#ffefe6);border-color:#dfbba6
+  }
+  .outing button[data-outing=flock]:hover{background:#ffede1;border-color:#b46a43}
+  .outing [data-outing=flock] img{width:32%;height:clamp(74px,10vh,103px)}
+  .outing [data-outing=flock] b{font:620 23px/1.12 var(--serif)}
+  .outing [data-outing=flock]::after{content:'›';font-size:30px;color:#863648;margin-left:auto;padding:10px 23px}
+}
+#nav.hunting{padding:0;border-radius:21px;overflow:hidden;background:rgba(45,23,28,.84)}
+#nav.hunting>:not(#flock-status){display:none}
+#flock-status{
+  gap:11px;padding:8px 12px 8px 9px;text-align:left;line-height:1.15;
+  max-width:100%;min-width:0;color:#fffaf4
+}
+#flock-status:hover{background:#eb7e9b35}
+#flock-status i{
+  color:#7c153a;border-radius:50%;width:36px;height:36px;background:#ffccdd;
+  display:grid;place-items:center;flex:none
+}
+#flock-status span{display:grid;gap:3px;min-width:0}
+#flock-status b{font-size:15px;font-weight:720}
+#flock-status small{font-size:12px;font-weight:570;color:#ffcfdb}
+#flock-status strong{
+  border-left:1px solid #fffbfb50;padding-left:10px;font-size:16px;font-weight:650;
+  font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#flock-status>svg{width:16px;flex:none}
+#flock-status.near{background:#ac184d;color:white}
+#flock-status.near small{color:white}
+#flock-status.near i{background:#fff3de}
+#flock-status.complete i{color:#462116;background:#ffd778}
+.flock-sheet{
+  --rose:#8b1a3d;display:grid;gap:9px;line-height:1.42;font-size:15px;margin-top:-7px
+}
+.flock-sheet>img{width:100%;height:clamp(90px,18vh,170px);object-fit:cover;border-radius:14px}
+.flock-note{background:#f9e6df;padding:17px 19px;border-radius:17px}
+.flock-note>strong{display:block;color:var(--rose);font-size:13px;font-weight:720;text-align:center}
+.flock-progress{display:flex;gap:5px;justify-content:center;margin:9px 0 15px}
+.flock-progress span{border-radius:50%;background:#ffffffc9;color:#ab5169;display:grid;place-items:center;width:30px;height:30px}
+.flock-progress .done{background:#b72155;color:white}
+.flock-note h3{font:570 21px/1.28 var(--serif);letter-spacing:-.018em;margin:0;color:#451824}
+#panel .flock-note p{margin:9px 0 0;font-size:14px;color:#694347}
+.flock-sheet details{padding:6px 8px;color:#613e34}
+.flock-sheet summary{cursor:pointer;min-height:27px;font-weight:660}
+#panel .flock-sheet details p{margin:6px 0 10px;font-size:14px;line-height:1.5}
+.flock-sheet a{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--rose)}
+.flock-hint .pause-item{color:var(--rose);background:#f5e7da}
+.flock-sheet small{color:#795444;font-size:13px;text-align:center;padding:0 8px}
+.flock-sheet>.primary{width:100%}
+.flock-sheet>.pause-item{padding:8px}
+@media(max-width:750px),(max-height:570px),(pointer:coarse){
+  #flock-status{gap:8px;padding:7px 10px 7px 7px}
+  #flock-status b{font-size:14px}
+  #flock-status strong{font-size:14px;padding-left:8px}
+  #flock-status i{width:32px;height:32px}
+}
+@media(max-width:665px){
+  #nav.hunting{border-radius:15px;max-width:calc(100vw - var(--atlas-diameter) - var(--edge) * 2 - 12px)}
+  #flock-status{gap:7px}
+  #flock-status b{font-size:13px}
+  #flock-status small{font-size:11.5px}
+  #flock-status>svg{display:none}
+  #flock-status strong{padding-left:6px}
+}
+@media(max-width:365px){
+  #flock-status{gap:6px;padding:7px}
+  #flock-status i{width:26px;height:26px}
+  #flock-status i svg{width:19px}
+  #flock-status b{font-size:12px}
+  #flock-status small{font-size:11px}
+  #flock-status strong{font-size:13px}
+}
+@media(max-width:440px),(max-height:570px){
+  .flock-note{padding:13px}
+  .flock-note h3{font-size:19px}
+  .flock-progress{margin:7px 0 12px;gap:4px}
+  .flock-progress span{height:26px;width:26px}
+  .flock-progress svg{width:16px}
+  .flock-sheet{gap:6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #nav.hunting{top:calc(var(--top) + 48px)}
+}
+@media(max-height:540px) and (orientation:landscape) and (max-width:665px){
+  #nav.hunting{left:calc(var(--edge) + var(--atlas-diameter) + 12px);right:auto}
+}

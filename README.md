@@ -52,6 +52,14 @@ These frames come from the live WebGL game. The links open the corresponding sta
 | --- | --- |
 | ![Glazed corner and deeply recessed entrance of Irving and Dorothy Levy Hall](docs/screenshots/levy.jpg) | ![Columns beneath the cantilevered floors at the east entrance to Morgridge Hall](docs/screenshots/morgridge.jpg) |
 
+## Find the flock
+
+[Start on Bascom Hill](https://odysa.github.io/madison-simulator/?start=bascom&hunt=flamingos) or choose **Activities → Find the flock**. Seven pink lawn flamingos are hiding between the hill and the lake. Walk or ride up to a bird, then tap it or press **C**. Each discovery returns 48 flamingos to the lawn.
+
+Read a clue by tapping the pink counter. **Need a hint? → Show route** marks the next stop. Follow the line yourself or use **G** to go there automatically. You can find the birds in any order. The hunt saves each find in your browser and **Hunt again** lets you replay without erasing your collection. See the whole hill after the seventh find, or leave the hunt from the pause menu.
+
+The [Wisconsin Alumni Association](https://www.uwalumni.com/news/flamingos-1979/) recalls how student pranksters filled Bascom Hill with pink flamingos in fall 1979. The clues, hiding places, models and flock of 336 are original to this game. Progress is personal, even in a shared room.
+
 ## Sail Lake Mendota
 
 [Launch near the Terrace](https://odysa.github.io/madison-simulator/?start=terrace&mode=sail&light=afternoon) in a twelve-foot dinghy inspired by the Hoofer Sailing Club’s Badger Tech. Press **W** once or tap **Set sail**. Steer with **A** and **D** or the touch stick. Press **C** to see the boat from outside. **Space** stops the boat.
@@ -226,6 +234,7 @@ A WebGL 2 browser with JavaScript and gzip DecompressionStream support is requir
 | Food and shops / open bag | O / I |
 | Eat or drink / put away | Space / K |
 | Go inside or step out / sit down or stand up | Enter / X |
+| Hunt clue / collect a nearby flamingo | C during the hunt, on foot or on a cycle |
 | Play pool / aim / power / shoot | U by a table / ← → / ↑ ↓ / Space |
 | Fish / tackle & log / cast, reel or strike | J / L / Space |
 | Photo mode | P, then use the wheel or 1–8× zoom slider. Enter saves a PNG. |
@@ -347,6 +356,8 @@ The first check validates building geometry at all three detail levels. The port
 Use `node tests/directory.mjs --all` to check search, labels and land routes to the academic stops. With the dev server on port 5174, `node tests/directory-ui.mjs` exercises the map controls on desktop and touch screens.
 
 Run `URL=http://127.0.0.1:5174/ node tests/activities.mjs` with Vite to check the Activities grid across phone and desktop sizes. Use `node tests/activities-live.mjs` or `MOBILE=1 node tests/activities-live.mjs` to play through all 12 choices in a single session. Set `CHROME` to your Chromium binary if needed. Activity previews use screenshots from the game and menu illustrations. Run `node scripts/activities.mjs` with FFmpeg to rebuild them.
+
+Run `node tests/flamingo-hunt.mjs`, `node tests/flamingo-flock.mjs`, `node tests/flamingo-map.mjs` and `node tests/flamingo-trail.mjs` for progress, rendering, map markers and the seven approaches. With Vite running, use `node tests/flamingo-layout.mjs`, `node tests/flamingo-live.mjs` and `MOBILE=1 node tests/flamingo-live.mjs` for the journal and full trail. The live test advances the guide between frames.
 
 Run `node --test tests/pool-sim.mjs tests/pool-opponent.mjs` for billiards physics, shot planning and rules. With the same Vite server, use `node tests/pool-view.mjs` for rendering, `node tests/pool-layout.mjs` for controls, and `node tests/pool-live.mjs` for the indoor visit, practice rack, opponent, fouls, two-player turns and exit. Use `MOBILE=1` for touch input. After packaging, run `POOL=1 npm run test:portable` to play a shot offline.
 

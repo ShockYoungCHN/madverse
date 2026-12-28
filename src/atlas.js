@@ -1,5 +1,5 @@
 import {
-  Armchair, Landmark, Trees, Sailboat, Castle, BookOpen, FlaskConical, Bell,
+  Bird, Armchair, Landmark, Trees, Sailboat, Castle, BookOpen, FlaskConical, Bell,
   Telescope, Flower2, Waves, TreePine, Coffee, Trophy, Camera, BusFront, ArrowRight, LocateFixed,
   Check, Navigation, X, Plus, Minus, Route, Footprints, Bike, Kayak, Maximize, Search,
   Map as MapIcon, Link2, createElement,
@@ -8,10 +8,12 @@ import { RecumbentIcon } from './ride-icons.js';
 import { Grid, RAD, TAU, clamp, dist, closest, inPolygon } from './geo.js';
 import { PLACES } from './places.js';
 import { bridgeBlocked, bridgeExit } from './park-bridge.js';
+import {waterline} from './waterfront.js';
 import { nearOverpass } from './overpasses.js';
 import {WaterRoutes} from './water-route.js';
 import {SailingRoutes} from './sailing-chart.js';
 import {drawRegatta,regattaView} from './regatta-map.js';
+import {drawFlockMap,flockMapKey} from './flamingo-map.js';
 import {isAfloat} from './sailing-rules.js';
 import {swimWater} from './water-access.js';
 import {
@@ -27,7 +29,7 @@ const footprints=new Set(TEACHING.map(p=>p.osm));
 const routeStop=place=>place?.room?.offline?place.building:place;
 const icons = {
   ...directoryIcons,
-  Armchair, Landmark, Trees, Sailboat, Castle, BookOpen, FlaskConical, Bell,
+  Bird, Armchair, Landmark, Trees, Sailboat, Castle, BookOpen, FlaskConical, Bell,
   Telescope, Flower2, Waves, TreePine, Coffee, Trophy, Camera, BusFront,
 };
 const distance = (a,b) => dist(a.x,a.z,b.x,b.z);
@@ -116,6 +118,11 @@ class Paths {
     add(0,[145.8,5.9,144.6,3,145.1,-18,145.5,-36,147.8,-36.8]);
     if(world.summerPiers)add(0,[49.2,7.2,49.26,4.8,56.82,-33.6,63,-32.4]);
     add(0,[49.2,7.2,45.2,5.8,45.2,2.49]);
+    // The middle Lakeside Step reaches the west stairs without going
+    // inland around Memorial Union. The west landing joins Park Street.
+    add(0,[70.4,6.1,45.2,2.49,44,waterline(44)+1.4,-16,waterline(-16)+1.4]);
+    add(6,[-16,waterline(-16)+1.4,-16,6]);
+    add(0,[-16,6,-26,6,-31.4,6.3]);
     // The mapped line through the upper plaza crosses the planters and
     // west grill. Follow the clear south side to the Rathskeller doors.
     add(0,[26.1,39.9,26.05,41.12,22.9,41.12,10.36,41.03,9.1,39.8]);
@@ -510,7 +517,7 @@ function miniMarker(ctx,place,x,y,r,active,visited) {
   ctx.strokeStyle='#fffdf4'; ctx.stroke(glyph(place.icon));
   ctx.restore();
 }
-function miniMap(canvas,base,state,s,dpr,route,peers,run) {
+function miniMap(canvas,base,state,s,dpr,route,peers,run,flock) {
   const path=route?.path;
   const ctx=setup(canvas,s,s,dpr), r=s/2, k=s/209;
   const {x,z,yaw,visited,target}=state;
@@ -521,7 +528,10 @@ function miniMap(canvas,base,state,s,dpr,route,peers,run) {
   const shown=[];
   const small=s<135;
   const factor=small ? .84 : 1;
-  const places=target&&!PLACES.includes(target)?[target,...PLACES]:PLACES;
+  // On the edge of the minimap the route already supplies a
+  // directional marker. Inside the disk use the hunt's own symbol.
+  const rim=target?.bird&&distance(state,target)*k>=r-13*factor;
+  const places=target&&(!target.bird||rim)&&!PLACES.includes(target)?[target,...PLACES]:PLACES;
   for (const place of places) {
     const active=place.id===target?.id;
     const mark=active&&path?.length&&route.water||place;
@@ -542,6 +552,7 @@ function miniMap(canvas,base,state,s,dpr,route,peers,run) {
     shown.push([a,b]);
     miniMarker(ctx,mark===place?place:{icon:'Waves'},a,b,(active?10:8.8)*factor,active,visited.has(place.id));
   }
+  if(flock)drawFlockMap(ctx,flock,pos,k,s,shown,null,false,!rim);
   for (const peer of peers.values()) {
     const dx=(peer.x-x)*k,dy=(peer.z-z)*k;
     if (Math.hypot(dx,dy)>r-6) continue;
@@ -700,7 +711,7 @@ export class Atlas {
     this.state=state;
     this.el.hidden=false;
     this.selected=state.target??null;
-    this.directory.open(this.selected);
+    this.directory.open(this.selected?.bird?PLACES.find(p=>p.id==='bascom'):this.selected);
     this.list(false);
     this.status();
     this.draw(state);
@@ -863,10 +874,12 @@ export class Atlas {
     const run=this.activeRegatta;
     let signature=[x,z,yaw,visited.size,target?.id,state.mode,dpr].join('/');
     if(run)signature+='/'+run.course.id+'/'+run.index;
+    const marks=this.flock&&flockMapKey(this.flock);
+    if(marks)signature+='/f'+marks;
     if (signature!==this.lastMini) {
       const s=this.miniSize||this.mini.clientWidth;
       if (s>0) {
-        miniMap(this.mini,this.miniBase,state,s,dpr,this.directions,this.layer.peers,run);
+        miniMap(this.mini,this.miniBase,state,s,dpr,this.directions,this.layer.peers,run,this.flock);
         this.lastMini=signature;
       }
     }
@@ -1132,6 +1145,7 @@ export class Atlas {
       !occupied.some(([x,y,X,Y])=>a<X && c>x && b<Y && d>y);
     const reserved=occupied.length;
     this.layer.begin(ctx,pos,k,points,available,occupied,mobile);
+    const paintFlock=this.flock?drawFlockMap(ctx,this.flock,pos,k,0,occupied,viewport,true,!this.layer.focus?.bird):null;
     // The priority layer positions its text before the 17 landmark icons.
     // Keep that text clear even when friends share the same map coordinate.
     const priority=occupied.slice(reserved);
@@ -1166,6 +1180,7 @@ export class Atlas {
       const r=pinR+3;
       occupied.push([x-r,y-r,x+r,y+r]);
     }
+    paintFlock?.();
     ctx.save();
     ctx.textBaseline='middle'; ctx.textAlign='center';
     for (const [name,x,z] of [['Lake Mendota',-482,-419],['University Bay',-1760,-716]]) {
@@ -1237,7 +1252,8 @@ export class Atlas {
     // Share the stop, mode and lighting choice. Avoid copying a local
     // filename, workspace preview location, or incidental search params.
     const dest=new URL(document.querySelector('meta[property="og:url"]')?.content || location.origin);
-    dest.searchParams.set('start',place.id);
+    dest.searchParams.set('start',place.bird?'bascom':place.id);
+    if(place.bird)dest.searchParams.set('hunt','flamingos');
     dest.searchParams.set('mode',['walk','bike','recumbent','kayak','sail'].includes(this.state.mode)?this.state.mode:'walk');
     this.clearLink();
     dest.searchParams.set('light',this.state.afternoon?'afternoon':'morning');
