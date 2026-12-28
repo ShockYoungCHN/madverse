@@ -17,15 +17,48 @@ try{
     p.on('websocket',ws=>{if(ws.url().endsWith('/api/world/v1'))sockets.push(ws)})
   }
   await game.goto(new URL('?quality=performance&rt=off&start=terrace&mode=walk',url).href);
+  const chatButton=game.locator('[data-do="chat"]');
+  const confirm=game.locator('#panel[open][data-name="online"] [data-do="join-world"]');
+  await game.waitForSelector('#play-online');
+  assert.equal((await game.locator('#play').textContent()).trim(),'Play solo');
+  assert.equal((await game.locator('#play-online').textContent()).trim(),'Play online');
+  await game.click('#play-online');
+  await confirm.waitFor();
+  await game.keyboard.press('Escape');
+  await confirm.waitFor({state:'hidden'});
+  await game.waitForSelector('#title:not([hidden])');
+  assert.equal(sockets.length,0);
+  await game.click('#play-online');
+  await confirm.waitFor();
+  assert.equal(sockets.length,0);
+  await confirm.click();
+  await game.waitForSelector('#hud:not([hidden])');
+  await game.waitForFunction(()=>tour.friends.room?.public&&tour.friends.room.status==='live');
+  assert.equal(await game.evaluate(()=>tour.view()),'game');
+  assert.equal(await game.locator('#panel[open]').count(),0);
+  assert.equal(sockets.length,1);
+  await chatButton.waitFor();
+  await game.keyboard.press('v');
+  await game.waitForSelector('#panel[open][data-name="friends"] .room-size b');
+  assert.equal(await game.locator('.room-size b').textContent(),'1 online');
+  await game.keyboard.press('Escape');
+  await game.waitForFunction(()=>tour.view()==='game');
+  await game.keyboard.press('Escape');
+  await Promise.all([
+    sockets[0].waitForEvent('close'),
+    game.click('#panel[open][data-name="pause"] [data-do="home"]')
+  ]);
+  console.log('Title confirmation, cancel, online launch, roster and disconnect on return to title passed');
+  // Reuse the loaded game to check that solo play does not rejoin the world.
   await game.click('#play');
   await game.waitForSelector('#hud:not([hidden])');
-  const chatButton=game.locator('[data-do="chat"]');
   assert.equal(await chatButton.isVisible(),false);
   await game.keyboard.press('v');
   await game.waitForSelector('[data-room="world"]');
-  assert.equal(sockets.length,0);
+  assert.equal(sockets.length,1);
   await game.click('[data-room="world"]');
   await game.waitForFunction(()=>tour.friends.room.status==='live');
+  assert.equal(sockets.length,2);
   assert.equal(await game.locator('.room-size b').textContent(),'1 online');
   assert.equal(await game.locator('#friend-link,[name="direct"]').count(),0);
   const state=await game.evaluate(()=>{

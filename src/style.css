@@ -113,7 +113,17 @@ h1 em{font-weight:475;color:#ffd286;letter-spacing:-.035em;margin-left:.021em}
 }
 .primary svg{transition:transform .22s}
 .primary:hover{background:#da182c}
-#play:hover svg{transform:translateX(4px)}
+.start-actions{display:flex;gap:10px}
+.start-actions button{flex:1}
+#play:not(.solo):hover svg{transform:translateX(4px)}
+#play.solo,#play-online{gap:7px;padding:0 6px;white-space:nowrap}
+#play.solo{background:var(--cream);color:var(--ink)}
+#play.solo:hover{background:white}
+#play-online{flex:1.15}
+@media(max-width:380px),(max-height:570px){
+  #play.solo,#play-online{font-size:14px;gap:5px}
+  #play.solo svg,#play-online svg{width:18px}
+}
 footer{position:absolute;left:var(--edge);right:var(--edge);bottom:var(--btm);display:flex;align-items:center;justify-content:space-between;font-size:15px;text-shadow:0 2px 7px #13060094}
 .links,.weather{display:flex;align-items:center;gap:26px}
 .links button{text-shadow:inherit;min-height:36px;font-weight:570}
