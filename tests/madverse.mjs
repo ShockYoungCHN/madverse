@@ -52,11 +52,12 @@ try{
       await page.setViewportSize({width,height});
       const issues=await page.evaluate(()=>{
         const bad=[],seen=[];
-        const q='.brand, #tools a, #tools button, .homecoming h1, .homecoming p, #where, #title .modes, #play, footer button, .weather';
+        const q='.brand, #tools a, #tools button, .homecoming h1, .homecoming p, #where, #title .modes, #play, #play-online, footer button, .weather';
         for(const el of document.querySelectorAll(q)){
           const a=el.getBoundingClientRect();
           if(!a.width||!a.height)continue;
           const id=el.id||el.dataset.do||el.className||el.tagName;
+          if(el.matches('.start-actions button')&&el.scrollWidth>el.clientWidth+1)bad.push(id+' overflows');
           if(a.left<-.5||a.top<-.5||a.right>innerWidth+.5||a.bottom>innerHeight+.5)bad.push(id+' clipped');
           for(const [b,n] of seen){
             if(a.left+.5<b.right&&a.right>b.left+.5&&a.top+.5<b.bottom&&a.bottom>b.top+.5)bad.push(id+' overlaps '+n)
@@ -71,6 +72,19 @@ try{
       if(out&&((mobile===(height>width))||issues.length))
         await page.screenshot({path:out+'/cover-'+width+'-'+height+(mobile?'-m':'')+'.jpg',quality:96})
     }
+    const online=page.locator('#play-online');
+    const start=page.locator('#play');
+    if(await online.isVisible()){
+      if(mobile)await online.tap();else await online.press('Enter');
+      const dialog=page.locator('#panel[open][data-name=online]');
+      await dialog.locator('[data-do=join-world]').waitFor();
+      await page.evaluate(()=>{location.hash='room=23456789ABCDEFGH'});
+      await dialog.waitFor({state:'hidden'});
+      assert.equal(await online.isVisible(),false);
+      assert.equal((await start.textContent()).trim(),'Start exploring');
+      await page.evaluate(()=>{location.hash=''});
+      await online.waitFor()
+    }else assert.equal((await start.textContent()).trim(),'Start exploring');
     assert.deepEqual(requests,[]);
     const open=async(link,destination)=>{
       const [child]=await Promise.all([

@@ -5,7 +5,7 @@ import {
   Landmark,Trees,Sailboat,Castle,BookOpen,FlaskConical,Bell,Telescope,Flower2,
   Waves,TreePine,Coffee,Trophy,BusFront,MousePointer2,RotateCcw,Compass,Navigation,
   Smartphone,SlidersHorizontal,CircleHelp,Leaf,Aperture,Kayak,GitPullRequest,ArrowUpRight,
-  DoorOpen,ShoppingBag,Utensils,Wallet,Plus,Minus,UsersRound,Copy,Link2,Bird,LogOut,MessageCircle,Hand
+  DoorOpen,ShoppingBag,Utensils,Wallet,Plus,Minus,UserRound,UsersRound,Copy,Link2,Bird,LogOut,MessageCircle,Hand
 } from 'lucide';
 import {RecumbentIcon} from './ride-icons.js';
 import {activityPanel,loadActivityPictures} from './activities.js';
@@ -17,7 +17,7 @@ const icons={Footprints,Bike,ChevronDown,ArrowRight,MapPin,Gamepad2,Info,
   Landmark,Trees,Sailboat,Castle,BookOpen,FlaskConical,Bell,Telescope,Flower2,
   Waves,TreePine,Coffee,Trophy,BusFront,MousePointer2,RotateCcw,Compass,Navigation,
   Smartphone,SlidersHorizontal,CircleHelp,Leaf,Aperture,Kayak,GitPullRequest,ArrowUpRight,
-  DoorOpen,ShoppingBag,Utensils,Wallet,Plus,Minus,UsersRound,Copy,Link2,Bird,LogOut,MessageCircle,Hand,RecumbentIcon};
+  DoorOpen,ShoppingBag,Utensils,Wallet,Plus,Minus,UserRound,UsersRound,Copy,Link2,Bird,LogOut,MessageCircle,Hand,RecumbentIcon};
 export const $=sel=>document.querySelector(sel),all=sel=>Array.from(document.querySelectorAll(sel));
 export function icon(name,size=20,width=1.875){
   return createElement(icons[name],{width:size,height:size,'stroke-width':width,'aria-hidden':'true'}).outerHTML
@@ -110,10 +110,15 @@ function optionRow(name,sub,action,enabled){
 function pauseRow(name,action,image){
   return `<button class="pause-item" data-do="${action}">${icon(image)}${name}${icon('ChevronRight',17)}</button>`
 }
+export const worldPrivacy='Nearby players can see your in-game location, activity, travel mode and waves. Everyone online can read campus chat. Your progress stays on this device.';
 export function page(key,{origin,settings,audio,touch,area}){
   switch(key){
     case 'market':return ['Food & shops','<section id="market"></section>'];
     case 'chat':return ['Campus chat','<section id="world-chat"></section>'];
+    case 'online':return ['Public campus',`
+      <p>${worldPrivacy}</p>
+      <button class="primary" data-do="join-world">${icon('UsersRound')}Join campus</button>
+      <button class="room-plain" data-do="dismiss">Cancel</button>`];
     case 'friends':return ['Friends','<section id="friends"></section>'];
     case 'activities':return ['Activities',activityPanel()];
     case 'locations':return ['Starting point',`<div class="choices">${PLACES.map(p=>`

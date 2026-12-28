@@ -9,6 +9,7 @@ import {decorate,icon,$,all,showPage} from './interface.js';
 import {PLACES} from './places.js';
 import {dist,closest} from './geo.js';
 import {Friends} from './room-ui.js';
+import {worldEndpoint} from './world.js';
 import {invitation,invitedPiers} from './room-meet.js';
 import {standUp} from './indoor-chair.js';
 import {Indoors} from './indoors.js';
@@ -174,6 +175,20 @@ function stop(){
   hintOff();flash.classList.remove('visible');
   audio.mode('pause')
 }
+function launchChoices(){
+  const online=!!worldEndpoint(location)&&!invitation(location.hash);
+  const play=$('#play'),join=$('#play-online');
+  if(play.classList.contains('solo')===online)return;
+  if(!online&&panelName==='online')dismiss();
+  join.hidden=!online;
+  play.classList.toggle('solo',online);
+  play.innerHTML=online?icon('UserRound')+'Play solo':'Start exploring'+icon('ArrowRight')
+}
+async function joinWorld(){
+  if(view!=='title'||panelName!=='online'||$('#play-online').hidden)return;
+  await travel();
+  if(view==='game'&&!panelName)friends.start()
+}
 function screen(to){
   photoSession.reset();
   view=to;title.hidden=to!=='title';hud.hidden=to!=='game';
@@ -181,7 +196,7 @@ function screen(to){
   action('friends').hidden=to!=='game';
   action('options').hidden=to!=='title';action('pause').hidden=to!=='game';
   document.body.classList.toggle('playing',to!=='title');
-  if(to==='title'){counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();audio.mode('title');return}
+  if(to==='title'){counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();launchChoices();audio.mode('title');return}
   lastTick=lastDraw=performance.now();lastInfo=0;
   audio.mode('game');
   canvas.focus({preventScroll:true});
@@ -609,6 +624,8 @@ function dispatch(what){
   if(what!=='sound'&&audio.enabled&&!audio.ctx)audio.init();
   switch(what){
     case 'play':travel();break;
+    case 'online':if(view==='title'&&!$('#play-online').hidden)popup('online');break;
+    case 'join-world':joinWorld();break;
     case 'door':doorway();break;
     case 'taste':if(view==='game')counters.servings.taste();break;
     case 'pack':if(view==='game')counters.servings.pack();break;
@@ -770,6 +787,8 @@ canvas.addEventListener('webglcontextlost',e=>{
 });
 
 decorate();
+launchChoices();
+window.addEventListener('hashchange',launchChoices);
 $('#origin').textContent=origin.name;mode(state.mode);sound();fullIcon();
 document.body.classList.toggle('still',settings.reduce);
 if('requestIdleCallback' in window)requestIdleCallback(()=>prepare(),{timeout:1800});
