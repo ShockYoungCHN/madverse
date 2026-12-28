@@ -27,14 +27,17 @@ type player struct {
 	x, z, interior int
 	row            []byte // [id, frame], encoded once for all observers
 	out            chan []byte
+	chat           chan []byte
+	nextChat       time.Time
 	last           view
 	sent           time.Time
 }
 
 type world struct {
-	mu      sync.Mutex
-	nextID  int
-	players map[*player]struct{}
+	mu         sync.Mutex
+	nextID     int
+	players    map[*player]struct{}
+	chatWindow [10]time.Time // expiration times for the last ten messages
 }
 
 func (w *world) join(limit int) *player {
@@ -44,7 +47,7 @@ func (w *world) join(limit int) *player {
 		return nil
 	}
 	w.nextID++
-	p := &player{stamp: stamp{id: w.nextID}, out: make(chan []byte, 1)}
+	p := &player{stamp: stamp{id: w.nextID}, out: make(chan []byte, 1), chat: make(chan []byte, 16)}
 	w.players[p] = struct{}{}
 	return p
 }

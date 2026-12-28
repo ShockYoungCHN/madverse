@@ -5,6 +5,11 @@ import {FriendMotion} from './room-motion.js';
 import {sample,validSample} from './room-wire.js';
 
 export const WORLD_NEARBY=100;
+export const CHAT_LIMIT=160;
+function validChat(text){
+  return typeof text==='string'&&text.trim()&&Array.from(text).length<=CHAT_LIMIT&&
+    !/[\p{Cc}\p{Bidi_Control}\u2028\u2029]/u.test(text)
+}
 // Allow 210 bytes per pose plus ID, delimiters and header.
 const snapshotLimit=128+WORLD_NEARBY*232;
 export function worldEndpoint(location){
@@ -65,15 +70,24 @@ export class World{
       try{
         if(typeof event.data!=='string'||event.data.length>snapshotLimit)return this.retry();
         data=JSON.parse(event.data);
-        if(!validSnapshot(data))return this.retry()
+        if(data.chat!==undefined||data.chatError!==undefined){
+          if(!(positive(data.from)&&validChat(data.chat))&&!['rate','invalid'].includes(data.chatError))return this.retry()
+        }else if(!validSnapshot(data))return this.retry()
       }catch{this.retry();return}
-      this.receive(data)
+      if(data.chat!==undefined||data.chatError!==undefined)this.onChat?.(data);
+      else this.receive(data)
     };
     ws.onclose=e=>e.code===1013?this.leave('full'):this.retry();
     this.clock=setInterval(()=>{
       if(performance.now()-this.received>15000)this.retry();
       else this.send()
     },100)
+  }
+  chat(text){
+    if(this.status!=='live'||!validChat(text)||this.socket?.readyState!==WebSocket.OPEN||
+      this.socket.bufferedAmount>1024)return false;
+    this.socket.send(JSON.stringify({chat:text.trim()}));
+    return true
   }
   wave(){
     this.greeting=(this.greeting+1)%256;

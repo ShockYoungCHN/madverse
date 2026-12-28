@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bytes"
 	"log"
 	"net/http"
 	"os"
@@ -81,29 +82,39 @@ func (w *world) handler(limit int, origins string) http.Handler {
 		defer w.leave(p)
 		done := make(chan struct{})
 		defer close(done)
-		go writeLoop(conn, p.out, done)
+		go writeLoop(conn, p, done)
 		w.readLoop(conn, p)
 	})
 	return mux
 }
 
-func writeLoop(conn *websocket.Conn, out <-chan []byte, done <-chan struct{}) {
+func writeLoop(conn *websocket.Conn, p *player, done <-chan struct{}) {
 	defer conn.Close()
+	// Enable chat only after the initial snapshot. Give a pending movement
+	// update priority over any backlog of messages.
+	var chat <-chan []byte
 	for {
+		var message []byte
 		select {
-		case <-done:
-			return
-		case message := <-out:
-			conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
-			if conn.WriteMessage(websocket.TextMessage, message) != nil {
+		case message = <-p.out:
+		default:
+			select {
+			case <-done:
 				return
+			case message = <-p.out:
+			case message = <-chat:
 			}
+		}
+		chat = p.chat
+		conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
+		if conn.WriteMessage(websocket.TextMessage, message) != nil {
+			return
 		}
 	}
 }
 
 func (w *world) readLoop(conn *websocket.Conn, p *player) {
-	conn.SetReadLimit(210)
+	conn.SetReadLimit(1024)
 	window := time.Now()
 	conn.SetReadDeadline(window.Add(10 * time.Second))
 	count := 0
@@ -118,6 +129,14 @@ func (w *world) readLoop(conn *websocket.Conn, p *player) {
 		}
 		count++
 		if count > 24 {
+			return
+		}
+		if bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
+			w.chat(p, data, now)
+			continue
+		}
+		if len(data) > 210 {
+			conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseMessageTooBig, "movement frame too large"), now.Add(time.Second))
 			return
 		}
 		frame, err := decode(data)

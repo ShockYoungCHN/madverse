@@ -136,6 +136,10 @@ The [campus directory](docs/teaching.md) includes 123 buildings. It lists all 36
 
 On a build with the [public world server](#host-a-public-campus) enabled, press **V** and choose **Play online** to share one campus with everyone connected to that server. The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can start at the same landmark and see the other 19. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your in-game position, activity, travel mode, pause state and waves. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
 
+Press **/** or tap the speech bubble to open **Campus chat**. Press **Enter** to send, then **Esc** to return to the game. A gold dot marks new messages. Everyone connected to the same public campus can read them, even inside other buildings or beyond 185 m. Keep personal details and invitation codes private. Use **Mute** beside a message to hide that player’s messages for the connection.
+
+Each message can contain up to 160 characters on one line. Your browser keeps the latest 50 messages in memory and clears them when you disconnect. The server keeps no chat history. Players who join later cannot read earlier messages.
+
 For a private visit on the existing online game, use an invitation.
 
 1. Start exploring in the [online game](https://odysa.github.io/madison-simulator/). Press **V** or tap the people icon. Select **Create a room**, then **Copy invite link**.
@@ -150,7 +154,7 @@ On the lake, each sailor can adjust their own sail, rudder and weight. **Meet** 
 
 Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name identifies you for that visit. Your in-game location, travel mode, activity, pause state and waves are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
 
-Multiplayer is optional. The client contacts the room service only after you choose to create or join. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Rooms have no chat, microphone or webcam access.
+Multiplayer is optional. The client contacts the room service only after you choose to create or join. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Private rooms have no chat, microphone or webcam access.
 
 ## Play offline
 
@@ -230,13 +234,15 @@ Build the game with `VITE_WORLD_URL=https://world.example.org npm run build`, re
 
 The server assigns temporary IDs, validates movement against the limits in `src/room-wire.js`, and keeps the newest pose per socket in memory. Movement is client-reported. The server controls visibility and membership. Every 100 ms it searches nearby grid cells for the closest players, favoring visible avatars over ones overlapping the camera. Unchanged views get a heartbeat every five seconds. Slow connections can queue only one snapshot. Silent players expire after 30 seconds. A restart clears the campus and connected browsers retry with fresh IDs.
 
-To test capacity, start a dedicated server with the default origin policy and run these commands from `server/go` using Go 1.26. The load client uses loopback only. The group check expects each player to receive all 19 others. The two larger scenarios send 10 updates per second from 512 players for 15 seconds with up to 100 neighbors per client. The final run puts everyone within range of one another.
+Public chat shares the world socket. The server supplies the sender ID and allows one message per connection every two seconds and ten messages per second across the whole campus. Each connection has space for 16 pending messages. A slow connection may miss messages so movement can keep updating. Chat has no server-side moderation or persistent accounts.
+
+To test capacity, start a dedicated server with the default origin policy and run these commands from `server/go` using Go 1.26. The load client uses loopback only. The `-chat` option checks that a broadcast reaches every connection while players move. The group check expects each player to receive all 19 others. The two larger scenarios send 10 updates per second from 512 players for 15 seconds with up to 100 neighbors per client. The final run puts everyone within range of one another.
 
 ```sh
 go test -race ./...
-go run ./cmd/load -players 20
-go run ./cmd/load
-go run ./cmd/load -dense
+go run ./cmd/load -players 20 -chat
+go run ./cmd/load -chat
+go run ./cmd/load -dense -chat
 ```
 
 ### Room development

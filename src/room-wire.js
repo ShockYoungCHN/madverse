@@ -1,5 +1,5 @@
-// Only these fixed-size movement samples and WebRTC setup messages cross
-// the network. No player-supplied HTML, profile, chat, GPS or game saves.
+// Shared poses and private-room signaling. Public chat is separate from
+// movement and never goes through WebRTC or private rooms.
 export const ROOM_SIZE=4;
 export const TIMEOUT=30_000;
 export const ROOM_PATH='/api/lakeside/v1';

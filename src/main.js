@@ -522,6 +522,7 @@ function popup(name,error){
   panelName=name;
   showPage(name,{origin,settings,audio,touch,area,error},!!previous);
   if(name==='friends')friends?.mount();
+  if(name==='chat')friends.chat.mount();
   if(name==='options')rayOptions()
 }
 function dismiss(silent=false,back=false){
@@ -611,6 +612,7 @@ function dispatch(what){
     case 'pack':if(view==='game')counters.servings.pack();break;
     case 'sit':if(view==='game')indoors.sit();break;
     case 'friends':if(friends&&(view==='game'||view==='pause'))popup('friends');break;
+    case 'chat':if(friends?.chat&&(view==='game'||view==='pause'))popup('chat');break;
     case 'wave':friends?.wave();break;
     case 'market':if(counters&&(view==='game'||view==='pause'))counters.show();break;
     case 'home':dismiss(true);stop();screen('title');break;
@@ -699,6 +701,9 @@ window.addEventListener('keydown',e=>{
     return
   }
   if(e.target instanceof HTMLInputElement&&key!=='Escape'&&key!=='KeyP'&&key!=='Enter')return;
+  if(key==='Slash'&&!e.shiftKey&&!e.repeat&&view==='game'&&friends?.chat){
+    e.preventDefault();dispatch('chat');return
+  }
   if(game?.fishing?.key(e))return;
   if((key==='Enter'||key==='Space')&&e.target.closest('button,a[href]'))return;
   if(view==='game'&&counters.servings.key&&(key==='Space'||key==='KeyK')){

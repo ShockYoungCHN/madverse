@@ -19,6 +19,8 @@ try{
   await game.goto(new URL('?quality=performance&rt=off&start=terrace&mode=walk',url).href);
   await game.click('#play');
   await game.waitForSelector('#hud:not([hidden])');
+  const chatButton=game.locator('[data-do="chat"]');
+  assert.equal(await chatButton.isVisible(),false);
   await game.keyboard.press('v');
   await game.waitForSelector('[data-room="world"]');
   assert.equal(sockets.length,0);
@@ -49,6 +51,43 @@ try{
   console.log('Explicit join, nearby avatar, waves and bike rendering passed');
   await other.evaluate(()=>data.state.x+=220);
   await game.waitForFunction(()=>!tour.friends.records.size&&!tour.friends.company.records.size);
+  // Public chat reaches players beyond the 185 m avatar range.
+  await other.waitForFunction(()=>room.online===2&&!room.peers.size);
+  const remote=await other.evaluate(()=>{
+    window.chats=[];
+    room.onChat=packet=>chats.push(packet);
+    return room.seat
+  });
+  const local=await game.evaluate(()=>tour.friends.room.seat);
+  await chatButton.waitFor();
+  await game.keyboard.press('/');
+  const message=game.locator('#world-message');
+  await game.waitForSelector('#world-message:focus');
+  await game.keyboard.down('w');
+  assert.equal(await game.evaluate(()=>tour.player.keys.has('KeyW')),false);
+  await game.keyboard.up('w');
+  await game.keyboard.type('pmvb');
+  assert.equal(await message.inputValue(),'wpmvb');
+  assert.equal(await game.evaluate(()=>tour.state.mode),'walk');
+  assert.equal(await game.locator('#panel[open][data-name=chat]').count(),1);
+  const hello='你好，湖边见！',reply='<em>马上到！</em>';
+  await message.fill(hello);
+  await game.keyboard.press('Enter');
+  await other.waitForFunction(()=>chats.length===1);
+  assert.deepEqual(await other.evaluate(()=>chats[0]),{from:local,chat:hello});
+  assert.equal(await other.evaluate(text=>room.chat(text),reply),true);
+  await other.waitForFunction(()=>chats.length===2);
+  assert.deepEqual(await other.evaluate(()=>chats[1]),{from:remote,chat:reply});
+  const lines=game.locator('#world-chat-log li:has(bdi)');
+  await lines.nth(1).waitFor();
+  assert.deepEqual(await lines.locator('bdi').allTextContents(),[hello,reply]);
+  assert.equal(await lines.locator('em').count(),0);
+  assert.match(await lines.nth(1).locator('strong').textContent(),new RegExp('\\b'+remote+'\\b'));
+  await game.keyboard.press('Escape');
+  await message.waitFor({state:'hidden'});
+  assert.equal(await game.evaluate(()=>tour.view()),'game');
+  assert.equal(await game.locator('#panel[open]').count(),0);
+  console.log('Public chat across campus, sender IDs, literal text and keyboard controls passed');
   await other.evaluate(()=>data.state.x-=220);
   await game.waitForFunction(()=>tour.friends.records.size===1);
   await other.evaluate(()=>data.interior=1);
@@ -95,6 +134,7 @@ try{
   assert.equal(await game.locator('#friend-roster li').count(),101);
   console.log('Full 100-player snapshot rendered and roster populated');
   await game.click('[data-room="leave"]');
+  assert.equal(await chatButton.isVisible(),false);
   await other.evaluate(()=>crowd.forEach(c=>c.leave()));
   await other.waitForFunction(()=>room.online===1&&!room.peers.size);
   await other.evaluate(()=>room.leave());

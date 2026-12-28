@@ -31,8 +31,8 @@ jobs:
           docker run -d --rm --read-only --name world -p 127.0.0.1:3000:3000 madverse-world
           trap 'docker stop world' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:3000/healthz
-          go run ./cmd/load -players 20 -rounds 30
-          go run ./cmd/load -players 101 -dense -rounds 30
+          go run ./cmd/load -players 20 -rounds 30 -chat
+          go run ./cmd/load -players 101 -dense -rounds 30 -chat
 
   build:
     name: Build

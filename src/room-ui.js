@@ -1,6 +1,7 @@
 import './room-ui.css';
 import * as T from 'three';
 import {FriendRoom,identities,roomEndpoint} from './friend-room.js';
+import {WorldChat} from './world-chat.js';
 import {World,worldEndpoint,worldIdentity,WORLD_NEARBY} from './world.js';
 import {roomCode,humanCode,ROOM_SIZE} from './room-wire.js';
 import {invitation,inviteURL,meetingPoint,closestPlace,pierMismatch} from './room-meet.js';
@@ -24,7 +25,7 @@ function rosterCard(id,person,canMeet=false){
     ${canMeet?`<button type="button" data-room="meet" aria-label="Meet ${person.name}">Meet${icon('Navigation',14)}</button>`:''}</li>`
 }
 const worldPage=`<strong>Public campus</strong>
-  <p class="note room-privacy">Nearby players can see your in-game location, activity, travel mode and waves. Your progress stays on this device.</p>
+  <p class="note room-privacy">Nearby players can see your in-game location, activity, travel mode and waves. Everyone online can read campus chat. Your progress stays on this device.</p>
   ${action('world','Play online','UsersRound','primary')}`;
 const sharing=`<p class="note room-privacy">Anyone with the invitation can join. We share your in-game position, travel mode and waves. Your progress stays on your device.</p>
   <label class="rtc-option"><input type="checkbox" name="direct">
@@ -48,6 +49,7 @@ const inviteControls=`<div class="room-share">
   <input hidden id="friend-link" aria-label="Invitation link" readonly>`;
 const activePage=isPublic=>`${isPublic?'<strong>Public campus</strong>':inviteControls}
   <p class="room-status" role="status"></p>
+  ${isPublic?action('chat','Campus chat','MessageCircle','room-chat'):''}
   <div class="room-size"><b></b><small></small></div>
   <ul id="friend-roster"${isPublic?' class="world-roster"':''}></ul>
   <div class="room-row">${action('leave',isPublic?'Go offline':'Leave room','LogOut','room-plain')}
@@ -145,6 +147,7 @@ export class Friends{
     const callbacks={read:this.read,change:room=>this.changed(room)};
     this.room=code?new FriendRoom({...callbacks,code,endpoint:this.endpoint,direct}):
       new World({...callbacks,endpoint:this.worldEndpoint});
+    if(this.room.public)this.chat=new WorldChat(this.room);
     this.mount();this.updateButton();
     this.room.start()
   }
@@ -164,6 +167,7 @@ export class Friends{
   }
   async action(what,b){
     switch(what){
+      case 'chat':this.popup('chat');break;
       case 'world':this.start();break;
       case 'create':this.start(roomCode());break;
       case 'join':{
@@ -272,11 +276,13 @@ export class Friends{
     if(room!==this.room)return;
     this.updateButton();
     if(room.closed){
+      if(this.panel.open&&this.panel.dataset.name==='chat')this.dismiss();
       this.cleanup();
       if(this.open)this.mount();
       else if(room.status==='full')this.toast(room.public?'The public campus is full':'The room is full',3200,'UsersRound');
       return
     }
+    this.chat?.sync();
     for(const [id,entry] of this.records)if(!room.peers.has(id)){
       entry.label.remove();this.records.delete(id);
       this.company?.remove(id);
@@ -378,6 +384,7 @@ export class Friends{
     if(now-(this.lastMap||0)>128){this.lastMap=now;this.updateMap(now)}
   }
   cleanup(){
+    this.chat?.dispose();this.chat=null;
     this.waiting=null;
     for(const {label} of this.records.values())label.remove();
     this.records.clear();

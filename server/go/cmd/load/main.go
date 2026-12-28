@@ -21,16 +21,18 @@ const (
 	tick        = 100 * time.Millisecond
 	nearbyLimit = 100
 	stale       = 500 // milliseconds
+	chatText    = "Hello from the Terrace"
 )
 
 type player struct {
 	conn                  *websocket.Conn
 	sent, received, fresh int
+	self, chatFrom        int
 	ages                  [stale + 1]int
 	readErr, writeErr     error
 }
 
-func (p *player) move(start time.Time, rounds, spacing, id, count int) error {
+func (p *player) move(start time.Time, rounds, spacing, id, count int, chat bool) error {
 	// Spread the sends across each tick. Walk small circles on a grid.
 	next := start.Add(tick * time.Duration(id) / time.Duration(count))
 	width := int(math.Ceil(math.Sqrt(float64(count))))
@@ -47,6 +49,11 @@ func (p *player) move(start time.Time, rounds, spacing, id, count int) error {
 			return err
 		}
 		p.sent++
+		if chat && id == 0 && p.sent == min(11, rounds/2+1) {
+			if err := p.conn.WriteJSON(map[string]string{"chat": chatText}); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
@@ -58,6 +65,8 @@ func (p *player) watch(start, end time.Time, count int) error {
 	var snapshot struct {
 		Self, Online int
 		Nearby       []json.RawMessage
+		From         int
+		Chat         string
 	}
 	seen := make(map[int]bool, nearbyLimit+1)
 	for time.Now().Before(end) {
@@ -73,9 +82,21 @@ func (p *player) watch(start, end time.Time, count int) error {
 			return err
 		}
 		now := int(time.Since(start).Milliseconds()) + 1
-		if json.Unmarshal(buf.Bytes(), &snapshot) != nil || snapshot.Self < 1 || snapshot.Online < 1 || len(snapshot.Nearby) > nearbyLimit {
+		snapshot.Self, snapshot.Online, snapshot.From, snapshot.Chat = 0, 0, 0, ""
+		if err := json.Unmarshal(buf.Bytes(), &snapshot); err != nil {
+			return err
+		}
+		if snapshot.Chat != "" {
+			if snapshot.Chat != chatText || snapshot.From < 1 || p.chatFrom != 0 {
+				return fmt.Errorf("invalid or duplicate chat")
+			}
+			p.chatFrom = snapshot.From
+			continue
+		}
+		if snapshot.Self < 1 || snapshot.Online < 1 || len(snapshot.Nearby) > nearbyLimit {
 			return fmt.Errorf("invalid world snapshot")
 		}
+		p.self = snapshot.Self
 		p.received++
 		fresh := snapshot.Online == count && len(snapshot.Nearby) == min(nearbyLimit, count-1)
 		clear(seen)
@@ -106,6 +127,7 @@ func main() {
 	count := flag.Int("players", 512, "concurrent players")
 	rounds := flag.Int("rounds", 150, "updates per player at 10 Hz")
 	dense := flag.Bool("dense", false, "put all players within sight of each other")
+	chat := flag.Bool("chat", false, "verify one world message reaches everyone including the sender")
 	flag.Parse()
 	if *port < 1 || *port > 65535 || *count < 2 || *rounds < 5 {
 		log.Fatal("use a valid port, at least two players and at least five rounds")
@@ -136,12 +158,12 @@ func main() {
 		p := &players[i]
 		p.conn.SetWriteDeadline(end.Add(time.Second))
 		wg.Go(func() { p.readErr = p.watch(start, end, *count) })
-		wg.Go(func() { p.writeErr = p.move(start, *rounds, spacing, i, *count) })
+		wg.Go(func() { p.writeErr = p.move(start, *rounds, spacing, i, *count, *chat) })
 	}
 	wg.Wait()
 	var ages [stale + 1]int
 	total := 0
-	sent, received, failed := 0, 0, 0
+	sent, received, failed, delivered := 0, 0, 0, 0
 	goodbye := websocket.FormatCloseMessage(websocket.CloseNormalClosure, "")
 	for i := range players {
 		p := &players[i]
@@ -149,6 +171,13 @@ func main() {
 		p.conn.Close()
 		sent += p.sent
 		received += p.received
+		if *chat {
+			if p.chatFrom > 0 && p.chatFrom == players[0].self {
+				delivered++
+			} else if p.readErr == nil {
+				p.readErr = fmt.Errorf("missing chat or wrong sender")
+			}
+		}
 		for ms, n := range p.ages {
 			ages[ms] += n
 			total += n
@@ -163,6 +192,9 @@ func main() {
 	}
 	fmt.Printf("%d players, %s, %d updates (%.0f/s), %d snapshots (%.0f/s), %d failed players\n",
 		*count, duration, sent, float64(sent)/duration.Seconds(), received, float64(received)/duration.Seconds(), failed)
+	if *chat {
+		fmt.Printf("world chat delivered to %d/%d players\n", delivered, *count)
+	}
 	if total > 0 {
 		percentile := func(percent int) string {
 			rank := total * percent / 100

@@ -121,7 +121,7 @@ func TestCrowd(t *testing.T) {
 
 func TestSockets(t *testing.T) {
 	w := &world{players: make(map[*player]struct{})}
-	s := httptest.NewServer(w.handler(1, "https://example.com, https://game.example"))
+	s := httptest.NewServer(w.handler(2, "https://example.com, https://game.example"))
 	defer s.Close()
 	dial := func(origin string) *websocket.Conn {
 		t.Helper()
@@ -166,12 +166,48 @@ func TestSockets(t *testing.T) {
 		t.Fatalf("timed out waiting for %d players", count)
 	}
 	wait(1)
-	w.broadcast(time.Now())
-	if _, _, err := a.ReadMessage(); err != nil {
+	b := dial("https://game.example")
+	if err := b.WriteJSON(pose(1, 0, 0, 1)); err != nil {
 		t.Fatal(err)
 	}
-	b := dial("https://game.example")
-	if _, _, err := b.ReadMessage(); !websocket.IsCloseError(err, websocket.CloseTryAgainLater) {
+	wait(2)
+	// A world message spans interiors, with the server's identity and no
+	// need for the two players to appear in each other's movement snapshots.
+	say := func(data string) {
+		t.Helper()
+		if err := a.WriteMessage(websocket.TextMessage, []byte(data)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	text := strings.Repeat("🌊", 160)
+	say(`{"chat":"  ` + text + `  "}`)
+	w.broadcast(time.Now())
+	for _, c := range []*websocket.Conn{a, b} {
+		var view struct {
+			Online int
+			Nearby []json.RawMessage
+		}
+		if err := c.ReadJSON(&view); err != nil || view.Online != 2 || len(view.Nearby) != 0 {
+			t.Fatalf("missing first snapshot: %+v, %v", view, err)
+		}
+		var event struct {
+			From int
+			Chat string
+		}
+		if err := c.ReadJSON(&event); err != nil || event.From != 1 || event.Chat != text {
+			t.Fatalf("unexpected chat: %+v, %v", event, err)
+		}
+	}
+	say(`{"chat":"again"}`)
+	say(`{"chat":"spoof","from":2}`)
+	for _, want := range []string{"rate", "invalid"} {
+		var reply struct{ ChatError string }
+		if err := a.ReadJSON(&reply); err != nil || reply.ChatError != want {
+			t.Fatalf("expected %s, got %+v, %v", want, reply, err)
+		}
+	}
+	full := dial("https://game.example")
+	if _, _, err := full.ReadMessage(); !websocket.IsCloseError(err, websocket.CloseTryAgainLater) {
 		t.Fatalf("expected full, got %v", err)
 	}
 	if err := a.WriteMessage(websocket.TextMessage, make([]byte, 211)); err != nil {
@@ -179,6 +215,18 @@ func TestSockets(t *testing.T) {
 	}
 	if _, _, err := a.ReadMessage(); !websocket.IsCloseError(err, websocket.CloseMessageTooBig) {
 		t.Fatalf("expected size limit, got %v", err)
+	}
+	wait(1)
+	w.broadcast(time.Now())
+	var after struct{ Online int }
+	if err := b.ReadJSON(&after); err != nil || after.Online != 1 {
+		t.Fatalf("private errors leaked or failed cleanup: %+v, %v", after, err)
+	}
+	if err := b.WriteMessage(websocket.TextMessage, []byte("{"+strings.Repeat(" ", 1024))); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := b.ReadMessage(); !websocket.IsCloseError(err, websocket.CloseMessageTooBig) {
+		t.Fatalf("expected chat size limit, got %v", err)
 	}
 	wait(0)
 }
