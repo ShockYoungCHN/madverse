@@ -63,6 +63,17 @@ try{
   assert.equal(connected().length,0);
   const attempts=sockets.length;
   console.log('Title confirmation, cancel, online launch, roster and disconnect on return to title passed');
+  // A fragment-only private link can arrive after the title has prepared Friends.
+  const code='23456789ABCDEFGH';
+  for(const [hash,want] of [['#room='+code,code],['#places',null],['#room=bad',null],
+    ['#room='+code+'&room='+code,null],['#room='+code,code],['',null]]){
+    await game.evaluate(hash=>new Promise(resolve=>{
+      addEventListener('hashchange',()=>resolve(),{once:true});
+      location.hash=hash
+    }),hash);
+    assert.equal(await game.evaluate(()=>tour.friends.invite),want);
+    assert.equal(await game.locator('#play-online').isHidden(),!!want)
+  }
   // Reuse the loaded game to check that solo play does not rejoin the world.
   await game.click('#play');
   await game.waitForSelector('#hud:not([hidden])');
@@ -196,6 +207,7 @@ try{
   // Health can succeed while the reverse proxy rejects the socket.
   await game.keyboard.press('Escape');
   await game.click('#panel[open][data-name="pause"] [data-do="home"]');
+  await game.goto(new URL('?quality=performance&rt=off&start=lakeview-lounge&inside=union&mode=walk',url).href);
   await game.waitForSelector('#play-online:enabled');
   await game.routeWebSocket('**/api/world/v1',ws=>ws.close({code:1011}));
   await game.click('#play-online');
@@ -205,6 +217,10 @@ try{
   assert.equal(await game.locator('#play').isEnabled(),true);
   assert.equal(await chatButton.isVisible(),false);
   assert.equal(await game.evaluate(()=>tour.friends.room),null);
+  await game.click('#play');
+  await game.waitForSelector('#hud:not([hidden])');
+  // The outside entrance and inside room share a label. Verify the room itself.
+  assert.equal(await game.evaluate(()=>tour.game.interior?.areaAt(tour.state.x,tour.state.z)),'Lakeview Lounge');
   assert.deepEqual(errors,[]);
-  console.log('Failed WebSocket returns to the title with solo play available')
+  console.log('Failed WebSocket returns to the title and Play solo keeps the direct link')
 }finally{await browser.close()}

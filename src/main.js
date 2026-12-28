@@ -175,10 +175,19 @@ function stop(){
   hintOff();flash.classList.remove('visible');
   audio.mode('pause')
 }
+// Keep direct-link hints for a solo retry if joining from the title fails.
+// A deliberate return home or a new destination consumes them together.
+function clearLaunchHints(){
+  initialVisit=null;
+  initialSeat=initialCast=false
+}
 let titleCheck=0;
 async function launchChoices(unavailable=false){
   const check=++titleCheck;
-  const choices=location.protocol!=='file:'&&!invitation(location.hash);
+  const invite=invitation(location.hash);
+  // Idle preparation can finish before a fragment-only invitation arrives.
+  if(friends)friends.invite=invite;
+  const choices=location.protocol!=='file:'&&!invite;
   const play=$('#play'),join=$('#play-online');
   if(!choices&&panelName==='online')dismiss();
   join.hidden=!choices;
@@ -211,6 +220,7 @@ function screen(to,{unavailable=false}={}){
   action('options').hidden=to!=='title';action('pause').hidden=to!=='game';
   document.body.classList.toggle('playing',to!=='title');
   if(to==='title'){
+    if(!unavailable)clearLaunchHints();
     counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();
     launchChoices(unavailable);audio.mode('title');return
   }
@@ -337,8 +347,7 @@ async function travel(destination=origin,to,activity){
   const visit=activity?.inside?findSite(activity.inside):launch&&state.mode==='walk'&&initialVisit;
   const seating=activity?.seat||launch&&state.mode==='walk'&&initialSeat;
   const cast=activity?.cast||launch&&initialCast;
-  initialSeat=initialCast=false;
-  initialVisit=null;
+  if(!launch)clearLaunchHints();
   dismiss(true);stop();audio.init();view='loading';
   loading.querySelector('strong').textContent=destination.name;
   loading.hidden=false;await frame();await frame();
@@ -696,8 +705,7 @@ document.addEventListener('click',e=>{
   if(b?.dataset.do)dispatch(b.dataset.do);
   if(b?.dataset.outing)startActivity(b.dataset.outing);
   if(b?.dataset.start){
-    initialVisit=null;
-    initialCast=false;initialSeat=false;
+    clearLaunchHints();
     origin=place(b.dataset.start);$('#origin').textContent=origin.name;
     persist('origin');dismiss()
   }
