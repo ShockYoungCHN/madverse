@@ -64,6 +64,12 @@ Watch the pennant at the top of the mast. Pointing straight into the wind takes 
 
 For a first trip, choose **Picnic Point** on the map, **Set route** and **Follow**. Take over with the steering controls or let the pilot tack upwind. Select **Dock** near shore to go ashore on foot. The [sailing guide](tests/sailing.md) covers trim, touch controls, photo mode, reference images and tests. Wind, depth and routes are simulated for play only.
 
+### Race the clock
+
+Choose **Activities → Games** or try [Terrace Sprint](https://odysa.github.io/madison-simulator/?race=terrace) (5 gates, 269 m) and [West Reach](https://odysa.github.io/madison-simulator/?race=reach) (8 gates, 532 m). Start sailing and steer between the flags in order, or tap the water between each pair. Check the map for the course. Tap the clock to see your splits, restart or sail freely from here. Your fastest run on each course stays in this browser.
+
+These are original courses for Madverse, inspired by [fleet racing on Lake Mendota](https://news.wisc.edu/content/uploads/2025/04/Hoofers-Race2024-09-28XS-7062.jpg). The [racing guide](tests/sailing.md#racing-off-the-union) explains timing, missed gates and controls.
+
 ## Go fishing
 
 Start with a rod on [the Lakeside Steps](https://odysa.github.io/madison-simulator/?start=steps&mode=walk&fish=1), at [Goodspeed Family Pier](https://odysa.github.io/madison-simulator/?start=mendota&mode=walk&light=afternoon&fish=1) or in [a kayak](https://odysa.github.io/madison-simulator/?start=boathouse&mode=kayak&fish=1). On a regular visit press **J** or tap **Fish** by the water. At the Terrace this opens a choice of fishing spots.

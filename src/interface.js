@@ -113,8 +113,9 @@ function pauseRow(name,action,image){
   return `<button class="pause-item" data-do="${action}">${icon(image)}${name}${icon('ChevronRight',17)}</button>`
 }
 export const worldPrivacy='Nearby players can see your in-game location, activity, travel mode and waves. Everyone online can read campus chat. Your progress stays on this device.';
-export function page(key,{origin,settings,audio,touch,area}){
+export function page(key,{origin,settings,audio,touch,area,race}){
   switch(key){
+    case 'regatta':return [race.run.course.name,race.info()];
     case 'market':return ['Food & shops','<section id="market"></section>'];
     case 'chat':return ['Campus chat','<section id="world-chat"></section>'];
     case 'online':return ['Public campus',`
@@ -153,6 +154,7 @@ export function page(key,{origin,settings,audio,touch,area}){
       <button class="primary" data-do="close">Done</button>`];
     case 'pause':return ['Paused',`<p class="pauseloc">${icon('MapPin',17)}<span></span></p>
       <button class="primary" data-do="resume">${icon('Play',18)}Resume</button>
+      ${race?.run?pauseRow(race.run.course.name,'regatta','Sailboat'):''}
       ${pauseRow('Activities','activities','Compass')}
       ${pauseRow('Campus map','map','Map')}
       ${pauseRow('Food, shops & bag','market','ShoppingBag')}

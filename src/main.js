@@ -12,6 +12,8 @@ import {Friends} from './room-ui.js';
 import {worldAvailable,worldEndpoint} from './world.js';
 import {invitation,invitedPiers} from './room-meet.js';
 import {standUp} from './indoor-chair.js';
+import {COURSES} from './regatta.js';
+import {RegattaSession} from './regatta-session.js';
 import {PoolSession} from './pool.js';
 import {Indoors} from './indoors.js';
 import {findSite} from './indoor-sites.js';
@@ -71,7 +73,9 @@ const isWheeled=m=>m==='bike'||m==='recumbent';
 let initialVisit=findSite(link.get('inside'),invited?null:link.get('start'));
 let initialCast=!initialVisit&&link.get('fish')==='1';
 let initialSeat=!initialVisit&&!initialCast&&origin.id==='terrace'&&link.get('sit')==='1';
-const initialMode=initialVisit||initialSeat?'walk':MODES.includes(link.get('mode'))?link.get('mode'):initialCast?'walk':stored.mode;
+let initialRace=!invited&&!initialVisit&&!initialSeat&&!initialCast&&COURSES.find(c=>c.id===link.get('race'));
+if(initialRace)origin=place('terrace');
+const initialMode=initialRace?'sail':initialVisit||initialSeat?'walk':MODES.includes(link.get('mode'))?link.get('mode'):initialCast?'walk':stored.mode;
 const state={
   ...origin,speed:0,target:null,afternoon:settings.afternoon,mode:MODES.includes(initialMode)?initialMode:'walk',
   visited:new Set(Array.isArray(stored.visited)?stored.visited.filter(place):[])
@@ -87,7 +91,7 @@ function persist(changed){
 }
 let view='title',panelName='',previous='',area=origin.name;
 let game,player,atlas,guide,friends,helm,counters,indoors,booting,problem,zoom=1,showed=false,zoomDirty=false;
-let pool;
+let pool,race;
 let lastDraw=0,lastTick=0,lastInfo=0,queued=0,toastTimer,hintTimer,touch=isTouch;
 const active=()=>view==='game'||view==='photo';
 const flash=$('#toast'),hint=$('#hint');
@@ -125,6 +129,7 @@ function mode(to){
   }
   const prev=state.mode,wheeled=isWheeled(to);
   if(prev!==to){
+    if(to!=='sail')race?.stop();
     if(wheeled&&player&&active()&&!isAfloat(prev)&&!player.makeRoomForCycle(to)){
       toast('Step into a wider space to ride',2400,'Footprints');return
     }
@@ -172,6 +177,7 @@ function stop(){
   game?.snack?.quiet();
   game?.fishing?.suspend();
   cancelGuide();
+  race?.suspend();
   player?.stop();state.speed=0;
   unlock();cancelAnimationFrame(queued);queued=0;
   hintOff();flash.classList.remove('visible');
@@ -180,7 +186,7 @@ function stop(){
 // Keep direct-link hints for a solo retry if joining from the title fails.
 // A deliberate return home or a new destination consumes them together.
 function clearLaunchHints(){
-  initialVisit=null;
+  initialVisit=null;initialRace=null;
   initialSeat=initialCast=false
 }
 let titleCheck=0;
@@ -222,6 +228,7 @@ function screen(to,{unavailable=false}={}){
   action('options').hidden=to!=='title';action('pause').hidden=to!=='game';
   document.body.classList.toggle('playing',to!=='title');
   if(to==='title'){
+    race?.stop();
     if(!unavailable)clearLaunchHints();
     counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();
     launchChoices(unavailable);audio.mode('title');return
@@ -229,7 +236,7 @@ function screen(to,{unavailable=false}={}){
   lastTick=lastDraw=performance.now();lastInfo=0;
   audio.mode('game');
   canvas.focus({preventScroll:true});
-  if(to==='game')telemetry(true);
+  if(to==='game'){race?.resume();telemetry(true)}
   if(!queued)queued=requestAnimationFrame(update)
 }
 async function prepare(startsInside=!!initialVisit){
@@ -253,6 +260,7 @@ async function prepare(startsInside=!!initialVisit){
         travel:place=>travel(place,'walk')
       });
       guide=new Guide(player,atlas);
+      race=new RegattaSession({game,atlas,hud,toast,isTouch,show:()=>popup('regatta')});
       helm=new SailingPanel({hud,player,guide,game,activity,active,
         focus:()=>canvas.focus({preventScroll:true}),dock:()=>mode('walk')});
       game.fishing=new Fishing(game,{view:()=>view,guide,activity,physics,travel,mode,unlock});
@@ -263,13 +271,16 @@ async function prepare(startsInside=!!initialVisit){
       enableLook(canvas,player,{
         active,photo:()=>zoom,activity,
         moveTo:(x,y)=>{
-          if(view==='game'&&!game.fishing.busy)player.moveToPoint(game.camera,x,y);
+          if(view==='game'&&!game.fishing.busy){
+            const goal=player.moveToPoint(game.camera,x,y);
+            if(goal&&race.run)race.run.aimThrough(goal)
+          }
           else if(view==='photo')setFocus(x/innerWidth,1-y/innerHeight)
         }
       });
       enablePad($('#stick'),player,activity);
       rayOptions();
-      if(import.meta.env.DEV)window.tour={game,state,player,atlas,guide,friends,counters,indoors,enter,travel,settings,audio,view:()=>view};
+      if(import.meta.env.DEV)window.tour={game,state,player,atlas,guide,race,friends,counters,indoors,enter,travel,settings,audio,view:()=>view};
     }catch(err){problem=err;console.error(err)}
   })();
   return booting
@@ -315,6 +326,7 @@ async function enter(site,i=-1,peer,others){
       game.render(0,{force:true});game.frames?.submit()
     });
     if(!arrived)return false;
+    race.stop();
     mode('walk');zoom=1;
     loading.style.setProperty('--progress',1);
     await frame();
@@ -362,6 +374,9 @@ async function startActivity(id){
 async function travel(destination=origin,to,activity){
   if(view==='loading')return;
   const launch=!activity&&view==='title';
+  const course=activity?.race?COURSES.find(c=>c.id===activity.race):
+    launch&&state.mode==='sail'&&!invitation(location.hash)&&initialRace;
+  if(course){destination=course.start;to='sail'}
   const visit=activity?.inside?findSite(activity.inside,activity.start):launch&&state.mode==='walk'&&initialVisit;
   const table=activity?.pool||launch&&panelName!=='online'&&!invitation(location.hash)&&visit?.arrival?.id==='stiftskeller'&&link.get('pool')==='1';
   const seating=activity?.seat||launch&&state.mode==='walk'&&initialSeat;
@@ -384,6 +399,7 @@ async function travel(destination=origin,to,activity){
         return
       }
     }
+    race.stop();
     indoors.leave();
     if(to)mode(to);
     state.target=null;atlas.routeTo(null,state);zoom=1;
@@ -399,12 +415,13 @@ async function travel(destination=origin,to,activity){
     const atLake=seating?{...destination,x:28.79,z:3.62,yaw:346.73,pitch:-14}:destination;
     await game.arrive(atLake,fraction=>{
       loading.style.setProperty('--progress',.12+.84*fraction)
-    });
+    },course?()=>race.start(course):null);
     loading.style.setProperty('--progress',1);
     await frame();
     screen('game');
     if(seating&&indoors.seat)indoors.sit();
-    firstWalk();friends.welcome();
+    if(!course)firstWalk();
+    friends.welcome();
     if(visit)toast('The room is unavailable. Try the door again.',3200,'DoorOpen');
     if(view==='game'){
       if(cast&&(state.mode==='walk'||state.mode==='kayak'))game.fishing.toggle();
@@ -443,6 +460,8 @@ function assist(){
   assistanceUI()
 }
 function target(p){
+  const endTrial=p&&race.run;
+  if(endTrial)race.stop();
   if(p&&game.interior){
     travel(indoors.outside(),'walk').then(()=>{if(view==='game'&&!game.interior)target(p)});
     return
@@ -451,7 +470,7 @@ function target(p){
   state.target=p;
   atlas.routeTo(p,state);
   $('#nav').hidden=!p;
-  if(p)toast('Follow the route to '+p.name,3000,'Navigation')
+  if(p)toast((endTrial?'Course ended · Route to ':'Follow the route to ')+p.name,3000,'Navigation')
 }
 function areaName(nearest,distance){
   if(distance<Math.max(39,nearest.radius*1.51))return nearest.name;
@@ -505,7 +524,8 @@ function telemetry(start=false){
     target(null);nav=null;
     toast('Arrived · '+p.name,3500,'Check')
   }
-  $('#nav').hidden=!nav;
+  if(race.run)race.update();
+  else $('#nav').hidden=!nav;
   if(nav){
     $('#turn').style.transform='rotate('+(nav.bearing-bearing)+'deg)';
     $('#nav-info').textContent=(nav.water?'Shore near ':'')+state.target.name+' · '+(nav.distance>1000?(nav.distance/1000).toFixed(1)+' km':Math.ceil(nav.distance)+' m')
@@ -517,7 +537,7 @@ function physics(now){
   // Keep the angler at the original bank or kayak while framing a catch.
   // Turning the camera still works. Walking away would discard the catch.
   if(view==='photo'&&game.fishing.line.phase==='landed'){lastTick=now;return}
-  if(view==='photo'&&state.mode==='sail'&&!player.keys.size&&!player.goal){lastTick=now;return}
+  if(view==='photo'&&state.mode==='sail'&&(race.run||!player.keys.size&&!player.goal)){lastTick=now;return}
   const dt=Math.min(.38,(now-lastTick)/1000);
   if(dt>.0003){
     if(view==='game'&&game.fishing.busy)game.fishing.tick(dt);
@@ -527,7 +547,10 @@ function physics(now){
         assistanceUI();
         if(guide.reason==='blocked')toast('Path obstructed · continue manually');
       }
-    }else player.tick(dt);
+    }else{
+      player.tick(dt);
+      if(view==='game'&&race.run)race.tick(dt)
+    }
     lastTick=now
   }
 }
@@ -536,6 +559,7 @@ function update(){
   if(!active()||document.hidden)return;
   const now=performance.now(),ms=now-lastDraw;
   physics(now);
+  if(!active())return;
   if(now-lastInfo>65){
     if(view==='game')telemetry();else audio.update(state,player.sail);
     lastInfo=now
@@ -582,7 +606,7 @@ function popup(name,error){
   previous=panelName==='pause'&&name!=='pause'&&name!=='error'?'pause':'';
   if(view==='game'){view='pause';stop()}
   panelName=name;
-  showPage(name,{origin,settings,audio,touch,area,error},!!previous);
+  showPage(name,{origin,settings,audio,touch,area,error,race},!!previous);
   if(name==='friends')friends?.mount();
   if(name==='chat')friends.chat.mount();
   if(name==='options')rayOptions()
@@ -597,6 +621,7 @@ function dismiss(silent=false,back=false){
 function photo(){
   if(!active())return;
   game.fishing.suspend();game.snack?.quiet();
+  if(view==='game')race.suspend();
   cancelGuide();player.stop();unlock();hintOff();flash.classList.remove('visible');
   const show=view==='game'&&game.fishing.line.phase==='landed';
   $('#net-button').hidden=!show;
@@ -673,6 +698,15 @@ function dispatch(what){
     case 'join-world':joinWorld();break;
     case 'door':doorway();break;
     case 'pool':playPool();break;
+    case 'regatta':if(race?.run)popup('regatta');break;
+    case 'race-leave':
+      race.stop();dismiss();toast('Free sailing · Lake Mendota',2200,'Sailboat');break;
+    case 'race-retry':case 'race-other':{
+      if(!race?.run)break;
+      const current=race.run.course;
+      const course=what==='race-retry'?current:COURSES.find(c=>c!==current);
+      travel(course.start,'sail',{race:course.id});break
+    }
     case 'taste':if(view==='game')counters.servings.taste();break;
     case 'pack':if(view==='game')counters.servings.pack();break;
     case 'sit':if(view==='game')indoors.sit();break;
@@ -784,7 +818,7 @@ window.addEventListener('keydown',e=>{
   const sailing=active()&&state.mode==='sail';
   if(active()&&(motionKeys.has(key)||sailing&&(key==='KeyZ'||key==='KeyX'))){
     e.preventDefault();
-    if(!e.repeat){physics(performance.now());player.keys.add(key);activity()}
+    if(!e.repeat){physics(performance.now());if(active()){player.keys.add(key);activity()}}
     return
   }
   if(e.repeat)return;
@@ -827,8 +861,12 @@ window.addEventListener('keyup',e=>{
   game?.fishing?.keyUp(e);
   if(player?.keys.has(e.code)){physics(performance.now());player.keys.delete(e.code)}
 });
-window.addEventListener('blur',()=>{cancelGuide();player?.stop()});
+window.addEventListener('blur',()=>{
+  if(view==='game'&&race?.run&&!race.run.finished)popup('pause');
+  else{cancelGuide();player?.stop()}
+});
 document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&view==='game'&&race?.run&&!race.run.finished)popup('pause');
   audio.fade();player?.stop();lastTick=lastDraw=performance.now();
   photoSession.reset();
   if(!document.hidden&&active()&&!queued)queued=requestAnimationFrame(update)

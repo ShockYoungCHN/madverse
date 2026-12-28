@@ -7,7 +7,9 @@ export const activities=[
     {id:'kayak',name:'Paddle the shore',hint:'Porter Boathouse',start:'boathouse',mode:'kayak'}
   ]],
   ['Games',[
-    {id:'pool',name:'Play pool',hint:'Der Stiftskeller · Eight-ball',start:'stiftskeller',inside:'union',pool:true}
+    {id:'pool',name:'Play pool',hint:'Der Stiftskeller · Eight-ball',start:'stiftskeller',inside:'union',pool:true},
+    {id:'sprint',name:'Terrace Sprint',hint:'Sailing · 5 gates · 269 m',start:'terrace',mode:'sail',race:'terrace'},
+    {id:'reach',name:'West Reach',hint:'Sailing · 8 gates · 532 m',start:'terrace',mode:'sail',race:'reach'}
   ]],
   ['Around campus',[
     {id:'lakeshore-ride',name:'Ride the path',hint:'Howard Temin Lakeshore Path',start:'lakeshore',mode:'bike'},

@@ -86,8 +86,9 @@ try{
   const context=await browser.newContext({viewport:{width:910,height:560},offline:true,serviceWorkers:'block'});
   const page=await context.newPage();
   const pool=process.env.POOL==='1';
-  const location=pool?'union':process.env.INSIDE||'';
-  const indoorLink=pool?'?start=stiftskeller&inside=union&pool=1&quality=performance':location?'?start=rathskeller&quality=performance&mode=walk&inside='+encodeURIComponent(location):'';
+  const race=!pool&&process.env.RACE==='1';
+  const location=pool?'union':race?'':process.env.INSIDE||'';
+  const indoorLink=race?'?race=terrace&quality=performance':pool?'?start=stiftskeller&inside=union&pool=1&quality=performance':location?'?start=rathskeller&quality=performance&mode=walk&inside='+encodeURIComponent(location):'';
   let url=pathToFileURL(path).href+indoorLink;
   const trace=process.env.RT==='on';
   const errors=[],requests=[];
@@ -224,7 +225,19 @@ try{
     assert.deepEqual(requests,[]);
     console.log('Indoor module and return outdoors available without a connection.');
   }else{
-    assert.equal(await page.locator('#area').textContent(),'Memorial Union Terrace');
+    if(race){
+      await page.waitForSelector('#race-status:visible');
+      assert.match(await page.textContent('#race-status'),/Gate 1\/5/);
+      await page.keyboard.press('w');
+      await page.waitForFunction(()=>document.querySelector('.race-clock b').textContent!=='0:00.0');
+      await click('#race-status');
+      await click('[data-do=race-leave]');
+      await page.waitForSelector('#race-status',{state:'hidden'});
+      assert(await page.isVisible('#sail-panel'));
+      assert.deepEqual(requests,[]);
+      assert.deepEqual(errors,[]);
+      console.log('Verified offline start, timer and return to free sailing.')
+    }else assert.equal(await page.locator('#area').textContent(),'Memorial Union Terrace');
     await page.keyboard.press('2');
     await page.waitForSelector('#speed:visible');
     await page.keyboard.press('r');
