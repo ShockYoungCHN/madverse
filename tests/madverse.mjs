@@ -23,6 +23,13 @@ try{
     const errors=[],requests=[];
     await context.addInitScript(()=>{window.requestIdleCallback=()=>1});
     context.on('weberror',e=>errors.push(e.error()));
+    // Keep layout and availability checks independent of a live server.
+    const probes=[];
+    let health=204;
+    await context.route('**/healthz',route=>{
+      probes.push({method:route.request().method(),status:health});
+      return route.fulfill({status:health,headers:{'Access-Control-Allow-Origin':'*'}})
+    });
     await context.route('https://github.com/**',route=>{
       const r=route.request();
       requests.push({url:r.url(),referrer:r.headers().referer});
@@ -33,6 +40,25 @@ try{
     await page.goto(url);
     await page.waitForSelector('#where svg');
     await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.cover').decode()});
+    const online=page.locator('#play-online'),start=page.locator('#play');
+    const checkChoices=async available=>{
+      await online.waitFor();
+      assert.match(await online.textContent(),/Play online/);
+      if(available){
+        await page.waitForSelector('#play-online:enabled')
+      }else{
+        const status=online.locator('#online-status').filter({hasText:/^\s*Not available\s*$/});
+        await status.waitFor();
+        assert.equal(await online.evaluate(b=>b.disabled),true)
+      }
+      assert.equal(await start.isVisible(),true);
+      assert.equal(await start.isEnabled(),true);
+      assert.equal((await start.textContent()).trim(),'Play solo')
+    };
+    await page.waitForFunction(()=>document.querySelector('#play-online:enabled')||
+      document.querySelector('#online-status')?.textContent.trim()==='Not available');
+    const configured=probes.length>0;
+    await checkChoices(configured);
     const contribute=page.locator('#contribute');
     assert.match(await page.title(),/^Madverse/);
     assert.equal(await page.locator('h1').textContent(),'Madverse');
@@ -72,19 +98,24 @@ try{
       if(out&&((mobile===(height>width))||issues.length))
         await page.screenshot({path:out+'/cover-'+width+'-'+height+(mobile?'-m':'')+'.jpg',quality:96})
     }
-    const online=page.locator('#play-online');
-    const start=page.locator('#play');
-    if(await online.isVisible()){
+    const dialog=page.locator('#panel[open][data-name=online]');
+    if(configured){
       if(mobile)await online.tap();else await online.press('Enter');
-      const dialog=page.locator('#panel[open][data-name=online]');
       await dialog.locator('[data-do=join-world]').waitFor();
-      await page.evaluate(()=>{location.hash='room=23456789ABCDEFGH'});
-      await dialog.waitFor({state:'hidden'});
-      assert.equal(await online.isVisible(),false);
-      assert.equal((await start.textContent()).trim(),'Start exploring');
-      await page.evaluate(()=>{location.hash=''});
-      await online.waitFor()
-    }else assert.equal((await start.textContent()).trim(),'Start exploring');
+    }
+    await page.evaluate(()=>{location.hash='room=23456789ABCDEFGH'});
+    await dialog.waitFor({state:'hidden'});
+    await online.waitFor({state:'hidden'});
+    assert.equal((await start.textContent()).trim(),'Start exploring');
+    await page.evaluate(()=>{location.hash=''});
+    await checkChoices(configured);
+    if(configured){
+      health=503;
+      await page.reload();
+      await checkChoices(false);
+      assert.ok(probes.some(p=>p.status===503));
+      assert.ok(probes.every(p=>p.method==='GET'))
+    }
     assert.deepEqual(requests,[]);
     const open=async(link,destination)=>{
       const [child]=await Promise.all([

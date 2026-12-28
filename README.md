@@ -144,7 +144,13 @@ The [campus directory](docs/teaching.md) includes 123 buildings. It lists all 36
 
 ## Meet friends
 
-On a build with the [public world server](#host-a-public-campus) enabled, choose a starting point, then **Play online → Join campus**. Everyone on the server shares one public campus. Choose **Play solo** to start without connecting. You can join later from **Friends** (**V**) by selecting **Play online**. Private invitation links keep their own join prompt.
+Choose a starting point, then **Play online → Join campus** to visit the shared public campus. Choose **Play solo** to explore on your own. You can join later from **Friends** (**V**) by selecting **Play online**. Private invitation links keep their own join prompt.
+
+The opening screen shows **Not available** when the [public world server](#host-a-public-campus) is missing or unreachable. Solo play stays available. Reload to check again.
+
+| Server unavailable | Ready to join |
+| --- | --- |
+| ![Play solo and disabled Play online with Not available](docs/screenshots/online-unavailable.jpg) | ![Play solo and enabled Play online](docs/screenshots/play-online.jpg) |
 
 The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your in-game position, activity, travel mode, pause state and waves. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
 
@@ -166,7 +172,7 @@ On the lake, each sailor can adjust their own sail, rudder and weight. **Meet** 
 
 Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name identifies you for that visit. Your in-game location, travel mode, activity, pause state and waves are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
 
-Multiplayer is optional. The client contacts the room service only after you choose to create or join. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Private rooms have no chat, microphone or webcam access.
+Multiplayer is optional. The client contacts the private room service only after you choose to create or join a room. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Private rooms have no chat, microphone or webcam access.
 
 ## Play offline
 
@@ -176,7 +182,7 @@ Multiplayer is optional. The client contacts the room service only after you cho
 
 In a kayak, **Set route** draws a course over water to a landing near the selected landmark. **Follow** steers around piers, moored boats and the summer swim area. Switch to a land mode to step ashore. A water route ends at the shore even when the landmark is inland. [Try paddling on Lake Mendota](https://odysa.github.io/madison-simulator/?start=mendota&mode=kayak).
 
-A landmark card on the map has a link button. It copies a public starting location, or selects the link for manual copying if the clipboard is unavailable. Shared links contain the chosen landmark, travel mode and sunlight setting. A shared game URL can preselect a starting point and travel mode. Use `?start=lakeshore&mode=bike` for the lakeside ride or `?start=capitol` for the eastward view along State Street. Try `?start=avenue&mode=walk` for the sidewalk beside the University Avenue bus lane. The game waits for **Start exploring** so the visitor can still change either choice. Find landmark IDs in `src/places.js`. For classroom stops, use the link button on the map card.
+A landmark card on the map has a link button. It copies a public starting location, or selects the link for manual copying if the clipboard is unavailable. Shared links contain the chosen landmark, travel mode and sunlight setting. A shared game URL can preselect a starting point and travel mode. Use `?start=lakeshore&mode=bike` for the lakeside ride or `?start=capitol` for the eastward view along State Street. Try `?start=avenue&mode=walk` for the sidewalk beside the University Avenue bus lane. Visitors can change either choice before starting. Find landmark IDs in `src/places.js`. For classroom stops, use the link button on the map card.
 
 Choose **Settings → Sunlight** to switch between morning and late afternoon without leaving the current view. Use `?start=lakeshore&mode=bike&light=afternoon` to share the ride under the lower western sun. The two sets of light, tree and sky data load on demand. The sun directions represent two clear October looks and do not track a live clock.
 
@@ -242,7 +248,9 @@ Open [the local game](http://127.0.0.1:5173/) in two windows, choose the same st
 
 For hosting, run **one replica** behind an HTTPS proxy with WebSocket upgrades at `/api/world/v1`. Check `GET /healthz` for HTTP 204. Set `ALLOWED_ORIGINS` to comma-separated game origins, including the scheme but no path, for example `https://odysa.github.io`. If unset, the server requires an HTTP or HTTPS origin matching the request host and port. Set `PORT` (default 3000) and `MAX_PLAYERS` (default 1024) as needed. Allow enough file descriptors for one socket per player plus headroom. Use proxy connection limits for a public deployment. Origin checks limit browser access, and anyone with a compatible client can join.
 
-Build the game with `VITE_WORLD_URL=https://world.example.org npm run build`, replacing the example with the server origin. The client connects over WSS only after a player opts in. Leaving this variable unset keeps the current game and invite service unchanged. File builds stay offline.
+Build the game with `VITE_WORLD_URL=https://world.example.org npm run build`, replacing the example with the server origin. For GitHub Pages, set the repository Actions variable `VITE_WORLD_URL` to the HTTPS server origin, set `ALLOWED_ORIGINS=https://odysa.github.io` on the server and rerun **Deploy to GitHub Pages**. Both `/healthz` and `/api/world/v1` must reach the Go server.
+
+When configured, the opening screen checks `GET /healthz` with a four-second timeout. This sends no game state and takes no player slot. The browser opens a WebSocket only after the player confirms. If the first connection fails, the title shows **Not available**. Established sessions reconnect automatically after interruptions. With no server configured the title shows **Not available** immediately and makes no public server requests. File builds stay offline.
 
 The server assigns temporary IDs, validates movement against the limits in `src/room-wire.js`, and keeps the newest pose per socket in memory. Movement is client-reported. The server controls visibility and membership. Every 100 ms it searches nearby grid cells for the closest players, favoring visible avatars over those on another floor in Red Gym or overlapping the camera. Unchanged views get a heartbeat every five seconds. Slow connections can queue only one snapshot. Silent players expire after 30 seconds. A restart clears the campus and connected browsers retry with fresh IDs.
 

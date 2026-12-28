@@ -20,7 +20,7 @@ try{
   await game.goto(new URL('?quality=performance&rt=off&start=terrace&mode=walk',url).href);
   const chatButton=game.locator('[data-do="chat"]');
   const confirm=game.locator('#panel[open][data-name="online"] [data-do="join-world"]');
-  await game.waitForSelector('#play-online');
+  await game.waitForSelector('#play-online:enabled');
   assert.equal((await game.locator('#play').textContent()).trim(),'Play solo');
   assert.equal((await game.locator('#play-online').textContent()).trim(),'Play online');
   await game.click('#play-online');
@@ -186,6 +186,20 @@ try{
   await other.waitForFunction(()=>room.online===1&&!room.peers.size);
   await other.evaluate(()=>room.leave());
   assert.equal(await game.locator('.friend-label').count(),0);
+  console.log('Range, re-entry, reconnect and Go offline passed');
+
+  // Health can succeed while the reverse proxy rejects the socket.
+  await game.keyboard.press('Escape');
+  await game.click('#panel[open][data-name="pause"] [data-do="home"]');
+  await game.waitForSelector('#play-online:enabled');
+  await game.routeWebSocket('**/api/world/v1',ws=>ws.close({code:1011}));
+  await game.click('#play-online');
+  await confirm.click();
+  await game.waitForSelector('#play-online:disabled');
+  assert.equal(await game.locator('#online-status').textContent(),'Not available');
+  assert.equal(await game.locator('#play').isEnabled(),true);
+  assert.equal(await chatButton.isVisible(),false);
+  assert.equal(await game.evaluate(()=>tour.friends.room),null);
   assert.deepEqual(errors,[]);
-  console.log('Range, re-entry, reconnect and Go offline passed')
+  console.log('Failed WebSocket returns to the title with solo play available')
 }finally{await browser.close()}

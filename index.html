@@ -203,7 +203,9 @@
         </div>
         <div class="start-actions">
           <button class="primary" id="play" data-do="play">Start exploring<i data-icon="ArrowRight"></i></button>
-          <button class="primary" id="play-online" data-do="online" aria-haspopup="dialog" hidden><i data-icon="UsersRound"></i>Play online</button>
+          <button class="primary" id="play-online" data-do="online" aria-haspopup="dialog" hidden disabled>
+            <i data-icon="UsersRound"></i><span>Play online<small id="online-status" aria-live="polite"></small></span>
+          </button>
         </div>
       </div>
     </section>

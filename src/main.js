@@ -9,7 +9,7 @@ import {decorate,icon,$,all,showPage} from './interface.js';
 import {PLACES} from './places.js';
 import {dist,closest} from './geo.js';
 import {Friends} from './room-ui.js';
-import {worldEndpoint} from './world.js';
+import {worldAvailable,worldEndpoint} from './world.js';
 import {invitation,invitedPiers} from './room-meet.js';
 import {standUp} from './indoor-chair.js';
 import {Indoors} from './indoors.js';
@@ -175,30 +175,45 @@ function stop(){
   hintOff();flash.classList.remove('visible');
   audio.mode('pause')
 }
-function launchChoices(){
-  const online=!!worldEndpoint(location)&&!invitation(location.hash);
+let titleCheck=0;
+async function launchChoices(unavailable=false){
+  const check=++titleCheck;
+  const choices=location.protocol!=='file:'&&!invitation(location.hash);
   const play=$('#play'),join=$('#play-online');
-  if(play.classList.contains('solo')===online)return;
-  if(!online&&panelName==='online')dismiss();
-  join.hidden=!online;
-  play.classList.toggle('solo',online);
-  play.innerHTML=online?icon('UserRound')+'Play solo':'Start exploring'+icon('ArrowRight')
+  if(!choices&&panelName==='online')dismiss();
+  join.hidden=!choices;
+  join.disabled=true;
+  play.classList.toggle('solo',choices);
+  play.innerHTML=choices?icon('UserRound')+'Play solo':'Start exploring'+icon('ArrowRight');
+  if(!choices)return;
+  const endpoint=worldEndpoint(location),status=$('#online-status');
+  if(!endpoint||unavailable){status.textContent='Not available';return}
+  status.textContent='Checking…';
+  const available=await worldAvailable(endpoint);
+  if(check!==titleCheck)return;
+  status.textContent=available?'':'Not available';
+  join.disabled=!available
 }
 async function joinWorld(){
-  if(view!=='title'||panelName!=='online'||$('#play-online').hidden)return;
+  if(view!=='title'||panelName!=='online'||$('#play-online').disabled)return;
   await travel();
   // Let the first scene draw before the server starts waiting for a pose.
   await frame();
-  if(view==='game'&&!panelName)friends.start()
+  if(view==='game'&&!panelName)friends.start(null,()=>{
+    stop();screen('title',{unavailable:true})
+  })
 }
-function screen(to){
+function screen(to,{unavailable=false}={}){
   photoSession.reset();
   view=to;title.hidden=to!=='title';hud.hidden=to!=='game';
   $('#photo').hidden=to!=='photo';$('#tools').hidden=to==='photo';
   action('friends').hidden=to!=='game';
   action('options').hidden=to!=='title';action('pause').hidden=to!=='game';
   document.body.classList.toggle('playing',to!=='title');
-  if(to==='title'){counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();launchChoices();audio.mode('title');return}
+  if(to==='title'){
+    counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();
+    launchChoices(unavailable);audio.mode('title');return
+  }
   lastTick=lastDraw=performance.now();lastInfo=0;
   audio.mode('game');
   canvas.focus({preventScroll:true});
@@ -626,7 +641,7 @@ function dispatch(what){
   if(what!=='sound'&&audio.enabled&&!audio.ctx)audio.init();
   switch(what){
     case 'play':travel();break;
-    case 'online':if(view==='title'&&!$('#play-online').hidden)popup('online');break;
+    case 'online':if(view==='title'&&!$('#play-online').disabled)popup('online');break;
     case 'join-world':joinWorld();break;
     case 'door':doorway();break;
     case 'taste':if(view==='game')counters.servings.taste();break;
@@ -790,7 +805,8 @@ canvas.addEventListener('webglcontextlost',e=>{
 
 decorate();
 launchChoices();
-window.addEventListener('hashchange',launchChoices);
+window.addEventListener('hashchange',()=>{if(view==='title')launchChoices()});
+window.addEventListener('online',()=>{if(view==='title'&&!panelName)launchChoices()});
 $('#origin').textContent=origin.name;mode(state.mode);sound();fullIcon();
 document.body.classList.toggle('still',settings.reduce);
 if('requestIdleCallback' in window)requestIdleCallback(()=>prepare(),{timeout:1800});

@@ -154,6 +154,7 @@ export class Friends{
       (this.endpoint?invitePage:'');
     box.innerHTML=this.invite&&this.endpoint?linkedPage:options+'<p class="room-status" role="status"></p>';
     if(room?.status==='full')this.note(room.public?'The public campus is full. Try again soon.':'That room is full. Try again when someone leaves.');
+    if(room?.status==='unavailable')this.note('Not available');
     box.querySelector('.primary')?.focus({preventScroll:true})
   }
   note(text,ms=4500){
@@ -161,8 +162,9 @@ export class Friends{
     const node=this.query('.room-status');
     if(node){node.textContent=text;this.noticeUntil=performance.now()+ms}
   }
-  start(code){
+  start(code,onUnavailable){
     if(this.room&&!this.room.closed)return;
+    this.onUnavailable=onUnavailable;
     const direct=this.query('[name="direct"]')?.checked===true;
     this.clearInvite();
     const callbacks={read:this.read,change:room=>this.changed(room)};
@@ -302,6 +304,10 @@ export class Friends{
       if(this.panel.open&&this.panel.dataset.name==='chat')this.dismiss();
       this.cleanup();
       if(this.open)this.mount();
+      else if(room.status==='unavailable'){
+        if(this.onUnavailable&&this.view()==='game')this.onUnavailable();
+        else this.toast('Not available',3200,'UsersRound')
+      }
       else if(room.status==='full')this.toast(room.public?'The public campus is full':'The room is full',3200,'UsersRound');
       return
     }
