@@ -170,7 +170,12 @@ try{
   await game.waitForFunction(()=>document.querySelector('.room-size small')?.textContent==='19 nearby');
   assert.equal(await game.locator('#friend-roster li').count(),20);
   await game.click('.room-resume');
-  await other.evaluate(()=>{crowd.push(...walkers(81,28))});
+  // A single Chromium process queues concurrent handshakes. Join one ring
+  // at a time so queued sockets don't hit the initial connection timeout.
+  for(const radius of [16,22,28]){
+    await other.evaluate(r=>{crowd.push(...walkers(27,r))},radius);
+    await other.waitForFunction(()=>crowd.every(c=>c.status==='live'))
+  }
   await game.waitForFunction(()=>{
     const {room,company}=tour.friends;
     return room.online===101&&room.peers.size===100&&company.records.size===100&&
