@@ -185,6 +185,8 @@ function launchChoices(){
 async function joinWorld(){
   if(view!=='title'||panelName!=='online'||$('#play-online').hidden)return;
   await travel();
+  // Let the first scene draw before the server starts waiting for a pose.
+  await frame();
   if(view==='game'&&!panelName)friends.start()
 }
 function screen(to){

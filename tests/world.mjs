@@ -11,6 +11,7 @@ try{
   const game=await browser.newPage({viewport:{width:800,height:540}});
   const other=await browser.newPage();
   const errors=[],sockets=[];
+  const connected=()=>sockets.filter(ws=>!ws.isClosed());
   for(const p of [game,other]){
     p.setDefaultTimeout(90000);
     p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
@@ -36,7 +37,18 @@ try{
   await game.waitForFunction(()=>tour.friends.room?.public&&tour.friends.room.status==='live');
   assert.equal(await game.evaluate(()=>tour.view()),'game');
   assert.equal(await game.locator('#panel[open]').count(),0);
-  assert.equal(sockets.length,1);
+  assert.equal(connected().length,1);
+  // A reconnect should replace the first session, including on a slow first draw.
+  const firstID=await game.evaluate(()=>{
+    const room=tour.friends.room;
+    room.socket.close();
+    return room.id
+  });
+  await game.waitForFunction(id=>{
+    const room=tour.friends.room;
+    return room.status==='live'&&room.id!==id&&room.online===1
+  },firstID);
+  assert.equal(connected().length,1);
   await chatButton.waitFor();
   await game.keyboard.press('v');
   await game.waitForSelector('#panel[open][data-name="friends"] .room-size b');
@@ -45,9 +57,11 @@ try{
   await game.waitForFunction(()=>tour.view()==='game');
   await game.keyboard.press('Escape');
   await Promise.all([
-    sockets[0].waitForEvent('close'),
+    connected()[0].waitForEvent('close'),
     game.click('#panel[open][data-name="pause"] [data-do="home"]')
   ]);
+  assert.equal(connected().length,0);
+  const attempts=sockets.length;
   console.log('Title confirmation, cancel, online launch, roster and disconnect on return to title passed');
   // Reuse the loaded game to check that solo play does not rejoin the world.
   await game.click('#play');
@@ -55,10 +69,10 @@ try{
   assert.equal(await chatButton.isVisible(),false);
   await game.keyboard.press('v');
   await game.waitForSelector('[data-room="world"]');
-  assert.equal(sockets.length,1);
+  assert.equal(sockets.length,attempts);
   await game.click('[data-room="world"]');
   await game.waitForFunction(()=>tour.friends.room.status==='live');
-  assert.equal(sockets.length,2);
+  assert.equal(connected().length,1);
   assert.equal(await game.locator('.room-size b').textContent(),'1 online');
   assert.equal(await game.locator('#friend-link,[name="direct"]').count(),0);
   const state=await game.evaluate(()=>{
