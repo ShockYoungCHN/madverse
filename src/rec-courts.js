@@ -2,6 +2,11 @@
 // Coordinates in metres in the game's east/south frame. Each net shares
 // the origin and rotation of the court paint.
 export const west={x:-1229.61,z:4.09,a:.0095,width:86.09,depth:35.49,centres:[-34.74,-21.12,-7.46,7.46,21.12,34.74]};
+// The three blue courts and two blacktops share a fence. Locate the
+// north slab relative to that edge so the two surfaces meet exactly.
+export const east={x:-1157.48,z:28.22,a:.016,width:45.22,depth:36.62,centres:[-14.62,0,14.62]};
+const [bx,bz]=at(east,0,-east.depth/2-18.19);
+export const hoops={x:bx,z:bz,a:east.a,width:east.width,depth:36.38,centres:[-10.68,10.68],post:14.16,mid:.55};
 export const sand={x:-1232.74,z:36.89,a:.0079,width:57.97,depth:22.84};
 export const witte={x:303.16,z:649.44,a:.0158,width:27.54,depth:24.56};
 
@@ -37,13 +42,15 @@ export function markCourts(w){
   // Packed pitch polygons have no IDs. Check all six blue courts
   // together with the sand instead of changing every grass pitch.
   const spots=new Set([-1269.9,-1256,-1242.6,-1227.8,-1214.1,-1200.3]);
+  const eastSpots=new Map([[-1147.6,41.8],[-1162.2,41.6],[-1176.8,41.3],[-1153.2,7.4],[-1174.7,7.1]]);
   let cole,pits;
   for(const area of w.areas){
     const [k,ring]=area,p=ring[0];
     if(p.length!==8)continue;
     if(k===0&&p[0]===-1261.8&&p[1]===48.1&&p[4]===-1203.7)cole=area;
     if(k===0&&p[0]===289.2&&p[1]===661.5&&p[4]===317.1)pits=area;
-    if(k===7&&p[1]>15&&p[1]<17&&p[3]< -6)spots.delete(p[0])
+    if(k===7&&p[1]>15&&p[1]<17&&p[3]< -6)spots.delete(p[0]);
+    if(k===7&&p[1]===eastSpots.get(p[0]))eastSpots.delete(p[0])
   }
   if(pits){
     pits[0]=8;w.wittePits=pits
@@ -54,6 +61,10 @@ export function markCourts(w){
   // be assigned a spot on the asphalt between the blue rectangles.
   const slab=[7,[rectangle(west)]];
   w.coleSurfaces=[slab,cole];
+  if(!eastSpots.size){
+    w.eastCourts=[east,hoops].map(site=>[7,[rectangle(site)]]);
+    w.areas.push(...w.eastCourts)
+  }
   // Extend the path on the southwest corner to the gate. Preserve
   // its centreline, which already meets the sidewalk on Walnut.
   w.areas.push(slab,[1,[[-1277.9,16.5,-1277.9,22.55,-1271.4,22.55,-1271.4,16.5]]]);
@@ -90,6 +101,10 @@ export function gradeCourts(w){
     bed(west,w.coleSurfaces[0],3.75,.00367,.01028);
     bed(sand,w.coleSurfaces[1],3.952,.00555,-.00146)
   }
+  if(w.eastCourts){
+    bed(east,w.eastCourts[0],3.933,.00037,.00494);
+    bed(hoops,w.eastCourts[1],3.764,.00075,.0047)
+  }
   if(w.wittePits){
     bed(witte,w.wittePits,1.826,-.00068,-.00156);
     // The 2017 grid still includes two mounds from the Witte
@@ -109,7 +124,8 @@ export function gradeCourts(w){
 export function recTile(w,x,z){
   if(!w.coleSurfaces&&!w.wittePits)return false;
   const a=w.areasGrid.get(x,z);
-  return !!(w.coleSurfaces?.some(area=>a.includes(area))||w.wittePits&&a.includes(w.wittePits))
+  return !!(w.coleSurfaces?.some(area=>a.includes(area))||
+    w.eastCourts?.some(area=>a.includes(area))||w.wittePits&&a.includes(w.wittePits))
 }
 
 // Aisles around the nets are guide connections, not extra strips of
@@ -127,6 +143,16 @@ export function courtPaths(w,add){
     add(0,[...at(witte,-13.43,7.6),275.3,657.9,265.3,663.88,265.38,667.27,272.49,669.09])
   }
   if(!w.coleSurfaces)return;
+  if(w.eastCourts){
+    // The two tennis gates face the path. The basketball sideline
+    // is open to the same walk along its full length.
+    cross(east,[-21.91,-7.31,7.31,21.91],-16.95,16.95);
+    add(0,[...at(east,-21.91,-16.95),-1181.07,10.96,-1181.06,8.49]);
+    add(0,[...at(east,-21.91,16.95),-1181.41,44.18]);
+    cross(hoops,[-20.1,0,20.1],-16.48,16.48);
+    add(0,[-1180.88,-9.36,...at(hoops,-20.1,0),...at(hoops,0,0),...at(hoops,20.1,0)]);
+    add(0,[-1181.06,8.49,...at(hoops,-20.1,16.48)])
+  }
   cross(west,[-42.12,-27.93,-14.29,0,14.29,27.93,42.12],-15.65,15.89);
   add(0,[-1272.9,19.8,...at(west,-42.12,15.89)]);
   add(0,[...at(west,42.12,-15.65),-1184.4,-11.38,-1180.88,-9.36]);

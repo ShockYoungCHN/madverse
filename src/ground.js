@@ -264,7 +264,8 @@ function splat(world,x,z,scale){
     if(area[0]!==n)continue;
     // An acrylic court has asphalt relief. Its geometry still
     // belongs to the athletic layer, separate from parking lots.
-    shape(terrainColors[n===7&&world.coleSurfaces?.[0]===area?2:n],area[1]);
+    const court=n===7&&(world.coleSurfaces?.[0]===area||world.eastCourts?.includes(area));
+    shape(terrainColors[court?2:n],area[1]);
     if(world.islands.has(area))for(const p of world.islands.get(area))shape(terrainColors[0],p);
   }
   if(x===0&&(z===512||z===640)&&world.selleryCourts)

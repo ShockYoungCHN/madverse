@@ -1,6 +1,6 @@
 // Observatory Drive and Witte court furnishings. Positions are measured
 // on the same axes as the playing surface in rec-courts.js.
-import {at,west,sand,witte,lights} from './rec-courts.js';
+import {at,west,east,hoops,sand,witte,lights} from './rec-courts.js';
 import {fieldPlan,fieldLight} from './lakeshore-fields.js';
 
 export function recFixtures(w,tiles,add){
@@ -8,7 +8,7 @@ export function recFixtures(w,tiles,add){
   const {place,rail,block}=fieldPlan(w,tiles);
   const net=(site,u,v,r)=>{
     const [x,z]=at(site,u,v);
-    place('net',x,z,site.a,{tennis:site===west,r});
+    place('net',x,z,site.a,{tennis:site===west||site===east,r});
     block(x,z,site.a,r+.051,.056)
   };
   if(w.coleSurfaces){
@@ -24,6 +24,18 @@ export function recFixtures(w,tiles,add){
     rail(4.55,[-1263.2,49.25,-1202.81,49.78]);
     for(const u of [-24.64,-12.62,5.55,18.33])add('bench',...point(u,18.62),west.a,0,0xc32632);
     add('waste_basket',...point(-6.94,18.43),0)
+  }
+  if(w.eastCourts){
+    for(const u of east.centres)net(east,u,0,6.4);
+    for(const u of hoops.centres)for(const end of [-1,1])
+      add('basketball',...at(hoops,u,hoops.mid+end*hoops.post),hoops.a+(end<0?0:Math.PI));
+    const post=(u,v)=>at(east,u,v);
+    const b=east.depth/2,r=22.4;
+    // One common divider. Keep the two western corners open to the
+    // concrete path and the north sideline clear of the pine trees.
+    rail(3.45,[...post(-r,-b),...post(r,-b),...post(r,b),...post(-r,b)]);
+    rail(3.45,[...post(-r,-15.6),...post(-r,15.6)]);
+    rail(3.05,[...post(-r,-b-hoops.depth),...post(r,-b-hoops.depth),...post(r,-b)])
   }
   if(w.wittePits){
     for(const u of [-6.8,6.8])net(witte,u,0,5.25);

@@ -1,6 +1,6 @@
 // Court paint is part of the ground surface. A moving camera can
 // resolve a 5 cm stripe inside a single low-resolution terrain texel.
-import {west,sand,witte} from './rec-courts.js';
+import {west,east,hoops,sand,witte} from './rec-courts.js';
 
 function frame(o){
   const c=Math.cos(o.a).toFixed(7),s=Math.sin(o.a).toFixed(7);
@@ -35,10 +35,49 @@ vec3 hardCourt(vec3 asphalt,vec2 q,float center,vec2 aa){
   coat*=1.-.067*traffic;
   return mix(coat*tone,vec3(.931,.923,.897)*(.78+.22*tone),paint);
 }
+vec3 basketball(vec3 asphalt,vec2 q,vec2 aa){
+  // The two arcs use the same forecourt as the Sellery hoops.
+  // Tangent lines run to the end line. Keep the two rays separate
+  // at long range as the projected stripe becomes subpixel.
+  vec2 d=abs(vec2(abs(q.x)-${hoops.centres[1]},q.y-${hoops.mid}));
+  float ring=${(hoops.post-1.52).toFixed(2)};
+  float foul=ring-3.96;
+  float edge=14.34;
+  float side=7.68;
+  float paint=max(courtStripe(d.x-side,.031,aa.x)*step(d.y,edge),
+    max(courtStripe(d.y-edge,.031,aa.y),courtStripe(d.y,.034,aa.y))*step(d.x,side));
+  float radius=length(vec2(d.x,max(0.,ring-d.y)));
+  float top=length(vec2(d.x,max(0.,foul-d.y)));
+  float px=max(aa.x,aa.y);
+  float arc=max(courtStripe(radius-6.04,.032,px),courtStripe(radius-6.74,.032,px));
+  float lane=max(courtStripe(top-1.83,.031,px),
+    courtStripe(d.y-foul,.032,aa.y)*step(d.x,1.83));
+  // Wide placement marks alternate with narrower lane-space ticks.
+  float gap=edge-d.y;
+  float tick=min(abs(gap-2.14),abs(gap-3.04));
+  tick=min(tick,min(abs(gap-3.95),abs(gap-4.87)));
+  lane=max(lane,courtStripe(tick,gap<2.49?.145:.042,aa.y)*courtStripe(d.x-1.94,.115,aa.x));
+  paint=max(paint,max(lane,arc)*step(d.y,edge));
+  paint=max(paint,courtStripe(length(d)-1.83,.033,px));
+  float wear=clamp(dot(asphalt,vec3(.734,1.214,.613)),.36,1.72);
+  float traffic=1.-smoothstep(.76,2.38,radius);
+  vec3 grey=vec3(.176,.202,.232)*(.57+.497*wear+.091*traffic);
+  return mix(grey,vec3(.957,.953,.909)*(.86+.143*wear),paint);
+}
 vec3 recSurface(vec3 base,vec3 asphalt,vec3 grit,vec2 p,vec3 detail){
   vec2 aa=max(fwidth(p),vec2(.002));
   vec2 pit;
   vec2 halfSize;
+  if(p.x>-1182.&&p.x<0.){
+    vec2 q=${frame(east)};
+    if(any(greaterThan(abs(q),vec2(24.,56.))))return base;
+    if(q.y<-${east.depth/2}){
+      vec2 b=${frame(hoops)};
+      return mix(base,basketball(asphalt,b,aa),courtMask(b,${extent(hoops)},aa));
+    }
+    float middle=abs(q.x)<7.31?0.:${east.centres[2]};
+    return mix(base,hardCourt(asphalt,q,middle,aa),courtMask(q,${extent(east)},aa));
+  }
   if(p.x<0.){
     vec2 q=${frame(west)};
     vec2 side=abs(q);

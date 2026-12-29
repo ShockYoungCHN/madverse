@@ -7,7 +7,7 @@ import * as T from 'three';
 import {Campus,closest,inPolygon} from '../src/geo.js';
 import {Street} from '../src/street.js';
 import {buildGround} from '../src/ground.js';
-import {at,west,sand,witte,lights,markCourts,recTile} from '../src/rec-courts.js';
+import {at,west,east,hoops,sand,witte,lights,markCourts,recTile} from '../src/rec-courts.js';
 import {drawNet} from '../src/rec-fixtures.js';
 import {fieldFixture} from '../src/lakeshore-fixtures.js';
 import {Batch} from '../src/mesh.js';
@@ -21,13 +21,13 @@ assert(!short.coleSurfaces&&!short.wittePits);
 const w=new Campus(pack,new Int16Array(h.buffer,h.byteOffset,h.length/2),asset('backdrop'));
 const street=new Street(new T.Scene(),w,{u:{}});
 const group=[...street.tiles.cells.values()].flat();
-const areas=[...w.coleSurfaces,w.wittePits];
-assert.deepEqual(areas.map(a=>a[0]),[7,8,8]);
+const areas=[...w.coleSurfaces,...w.eastCourts,w.wittePits];
+assert.deepEqual(areas.map(a=>a[0]),[7,8,7,7,8]);
 for(const a of areas){
   for(const item of group)if(item.kind==='car')assert(!inPolygon(a[1],item.x,item.z));
   for(const [u,v] of w.trees)assert(!inPolygon(a[1],u,v))
 }
-for(const site of [west,sand,witte]){
+for(const site of [west,east,hoops,sand,witte]){
   for(let u=1-site.width*.5;u<site.width*.5-.51;u+=1.51){
     for(let v=1-site.depth*.5;v<site.depth*.5-.51;v+=1.43){
       const [p,q]=at(site,u,v);
@@ -52,7 +52,7 @@ for(let x=279;x<=317;x+=.25){
 const tiles=[];
 for(let z=-256;z<=896;z+=128)for(let x=-1536;x<=512;x+=128)
   if(recTile(w,x,z))tiles.push([x,z]);
-assert.deepEqual(tiles,[[-1280,-128],[-1280,0],[256,512],[256,640]]);
+assert.deepEqual(tiles,[[-1280,-128],[-1152,-128],[-1280,0],[-1152,0],[256,512],[256,640]]);
 const pen=new Proxy({},{get:(o,k)=>o[k]??(()=>({addColorStop(){}}))});
 globalThis.document={createElement:()=>({getContext:()=>pen})};
 for(const [x,z] of [...tiles,[-1408,0],[128,640]])for(let lod=0;lod<4;lod++){
@@ -63,11 +63,21 @@ for(const [x,z] of [...tiles,[-1408,0],[128,640]])for(let lod=0;lod<4;lod++){
 }
 delete globalThis.document;
 
-const near=o=>(o.x>=-1290&&o.x<=-1183&&o.z>=-19&&o.z<=51)||
+const near=o=>(o.x>=-1290&&o.x<=-1133&&o.z>=-28&&o.z<=51)||
   (o.x>=265&&o.x<=324&&o.z>=622&&o.z<668);
 const fields=group.filter(o=>o.kind==='sports-field'&&near(o));
 const nets=fields.filter(o=>o.model==='net');
-assert.equal(nets.filter(o=>o.detail.tennis).length,6);
+assert.equal(nets.filter(o=>o.detail.tennis).length,9);
+const baskets=group.filter(o=>o.kind==='basketball'&&near(o));
+assert.equal(baskets.length,4);
+for(const u of hoops.centres)for(const end of [-1,1]){
+  const [x,z]=at(hoops,u,hoops.mid+end*hoops.post);
+  const o=baskets.find(o=>Math.hypot(o.x-x,o.z-z)<.01);
+  assert(o&&w.collide(x,z,.14));
+  assert(Math.abs(o.y-w.floor(x,z))<.018);
+  const [a,b]=at(hoops,u,hoops.mid+end*(hoops.post-1.52));
+  assert(Math.hypot(o.x-1.52*Math.sin(o.a)-a,o.z+1.52*Math.cos(o.a)-b)<.005)
+}
 assert.equal(nets.filter(o=>!o.detail.tennis).length,6);
 assert.equal(group.filter(o=>o.kind==='bench'&&o.color&&near(o)).length,4);
 for(const [,,h,x,z] of lights){
@@ -98,9 +108,11 @@ assert(tris[0]>tris[1]&&tris[1]>tris[2]);
 for(const [x,z,u,v] of [
   [-1280.2,19.8,-1268.5,19.8],[-1192,21,-1182,21],[-1192,-11.37,-1182,-11.37],
   [-1181.1,50.1,-1181.1,-26],[-1263.2,53.28,-1201.21,53.68],
+  [-1183.43,-7.01,-1161.1,-7.01],[-1182.17,10.95,-1176.32,11.01],
+  [-1182.3,44.32,-1175,44.32],[-1181.48,52.85,-1133,53.14],
   [268,668.9,322.7,669.7],[324.06,667,325.1,622],[285,633,313,633],[293.2,627,293.2,646.14]
 ]){
-  for(let i=0;i<=180;i++)assert.equal(w.collide(x+(u-x)*i/180,z+(v-z)*i/180,.76),null)
+  for(let i=0;i<=180;i++)assert.equal(w.collide(x+(u-x)*i/180,z+(v-z)*i/180,.76),null,'Path blocked at '+[x,z,i])
 }
 
 const hooks=registerHooks({load(url,context,next){
@@ -114,6 +126,9 @@ let routes=0;
 for(const [x,z,u,v,max] of [
   [-1286.4,19.83,-1267.21,14.36,30],[-1244.5,-8.27,-1226.89,16.34,55],
   [-1270.45,-6.87,-1181.3,39.74,150],[-1256.02,43.9,-1234.92,28.61,43],
+  [-1181.08,11.05,-1157.31,19.16,46],[-1181.31,44.77,-1172.23,38.54,31],
+  [-1181.41,44.18,-1141.76,18.48,86],[-1148.12,-13.9,-1156.75,31.55,113],
+  [-1181.15,-11.82,-1144.53,-17,54],
   [296.34,657.31,305.5,669.6,100],[322.49,669.32,308.5,645.3,96]
 ]){
   for(const mode of ['walk','bike','recumbent'])for(const [a,b,c,d] of [[x,z,u,v],[u,v,x,z]]){
