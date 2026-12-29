@@ -19,7 +19,7 @@ const suites={
     browser:'ray-shaders facade-fallback'},
   roads:{node:'roadside roadside-signals life-traffic'},
   shaders:{browser:'ray-shaders'},
-  indoors:{node:'dining-doors indoor',browser:'indoor-layout'},
+  indoors:{node:'dining-doors indoor indoor-stairs running',browser:'indoor-layout'},
   foliage:{node:'tree-view',browser:'leaf-lighting ray-shaders'},
   visitors:{node:'visitor-arrival visitor-wardrobe visitor-cast visitor-attention visitor-accessories visitor-reflections visitor-lens world-avatars characters',
     browser:'visitor-grip'}

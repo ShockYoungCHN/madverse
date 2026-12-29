@@ -81,14 +81,14 @@ async function exercise(touch){
       const box=s=>document.querySelector(s)?.getBoundingClientRect();
       const clash=(a,b)=>b?.width&&b.height&&a.right>b.left+.5&&b.right>a.left+.5&&a.top<b.bottom-.5&&b.top<a.bottom-.5;
       const problems=[],feed=box('#chat-preview'),bubble=box('.chat-bubble.shown');
-      const anchors=['#map-thumb','#tools','#stick','#jump-button','#hud .modes','.shortcuts','#drone-button'];
+      const anchors=['#map-thumb','#tools','#stick','#run-button','#jump-button','#hud .modes','.shortcuts','#drone-button'];
       for(const s of anchors)if(clash(feed,box(s)))problems.push('feed overlaps '+s);
       if(feed.left<0||feed.right>innerWidth||feed.top<0||feed.bottom>innerHeight)problems.push('off screen');
       if(!bubble||clash(bubble,feed)||clash(bubble,box('.friend-label')))problems.push('speech missing or covered');
       const doors=document.querySelector('#door-actions'),hud=document.querySelector('#hud');
       const check=s=>{
         const preview=box('#chat-preview');
-        for(const other of ['#map-thumb','#stick',s]){
+        for(const other of ['#map-thumb','#stick','#run-button',s]){
           if(clash(preview,box(other))){
             const b=box(other);
             problems.push(s+' feed y '+preview.top+'..'+preview.bottom+' overlaps '+other+' y '+b.top+'..'+b.bottom)

@@ -219,6 +219,7 @@ The regular bike cruises at 16 mph and reaches 23 mph with Shift. The recumbent 
 | Move to a nearby spot | Click the ground |
 | Free look | Double-click, then Esc to release |
 | Move faster | Hold Shift |
+| Toggle running on foot | R or click Run, then move as usual |
 | Jump, on foot | Space. Land on benches, tables, planters and the Terrace stage, or clear a railing. |
 | Walk / bike / recumbent / kayak / sail | 1 / 2 / 3 / 4 / 5 or B to cycle |
 | Set sail / stop / tack / change view | W / Space or S / T / C |
@@ -236,7 +237,7 @@ The regular bike cruises at 16 mph and reaches 23 mph with Shift. The recumbent 
 | Selective focus | In photo mode, click a subject or use L to focus at the center. L again restores full depth of field. |
 | Pause / controls / fullscreen | Esc / H / F |
 
-On a touch screen, drag the left stick to move or steer. Drag past the stick to go faster. Swipe the scene to look around or tap the ground to move. The minimap opens the larger map. Tap any travel icon to switch modes. Tap the double arrow to jump. Tap the drone to launch it, then fly with the stick and the up and down buttons.
+On a touch screen, drag the left stick to move or steer. Drag past the stick to go faster. Tap **Run** to switch between walking and running, indoors or outside. Swipe the scene to look around or tap the ground to move. The minimap opens the larger map. Tap any travel icon to switch modes. Tap the double arrow to jump. Tap the drone to launch it, then fly with the stick and the up and down buttons.
 
 ### Choose your character
 
@@ -361,6 +362,8 @@ node tests/college-contacts.mjs
 node tests/college-visit.mjs
 node tests/indoor.mjs
 node tests/indoor-chair.mjs
+node tests/indoor-stairs.mjs
+node tests/running.mjs
 node tests/terrace-chair.mjs
 node tests/terrace-friends.mjs
 node tests/pocket.mjs

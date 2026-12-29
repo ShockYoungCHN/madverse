@@ -1,5 +1,5 @@
 import {
-  createElement,Footprints,Bike,ChevronDown,ArrowRight,MapPin,Gamepad2,Info,
+  createElement,Footprints,PersonRunning,Bike,ChevronDown,ArrowRight,MapPin,Gamepad2,Info,
   Volume2,VolumeX,Maximize,Minimize,Settings,Sun,Check,ArrowUp,X,Map,Keyboard,
   Camera,BellRing,Pause,ZoomIn,Play,House,ChevronRight,ChevronLeft,Armchair,
   Landmark,Trees,Sailboat,Castle,BookOpen,FlaskConical,Bell,Telescope,Flower2,
@@ -12,7 +12,7 @@ import {activityPanel,loadActivityPictures} from './activities.js';
 import {characterPanel,mountProfile} from './character-panel.js';
 import {PLACES} from './places.js';
 
-const icons={Footprints,Bike,ChevronDown,ArrowRight,MapPin,Gamepad2,Info,
+const icons={Footprints,PersonRunning,Bike,ChevronDown,ArrowRight,MapPin,Gamepad2,Info,
   Volume2,VolumeX,Maximize,Minimize,Settings,Sun,Check,ArrowUp,X,Map,Keyboard,
   Camera,BellRing,Pause,ZoomIn,Play,House,ChevronRight,ChevronLeft,Armchair,
   Landmark,Trees,Sailboat,Castle,BookOpen,FlaskConical,Bell,Telescope,Flower2,
@@ -93,6 +93,7 @@ function controls(touch){
     ${line('Look around','Swipe the view')}
     ${line('Move to a point','Tap the ground')}
     ${line('Go faster','Drag past the stick')}
+    ${line('Toggle running on foot','Tap Run')}
     ${line('Jump on or over things','Tap the double arrow')}
     ${line('Change mode','Tap a travel icon')}
     ${line('Find a landmark','Tap the minimap')}
@@ -114,6 +115,7 @@ function controls(touch){
     ${line('Walk or ride to a point','Click the ground')}
     ${line('Free look','Double-click · Esc to release')}
     ${line('Move faster','Hold '+key('Shift'))}
+    ${line('Toggle running on foot',key('R'))}
     ${line('Jump on or over things (on foot)',key('Space'))}
     ${line('Switch travel mode',key('1','2','3','4','5')+' or '+key('B'))}
     ${line('Brake / bike bell',key('Space')+' / '+key('R'))}

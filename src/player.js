@@ -243,7 +243,7 @@ export class Player {
       }
     }
   }
-  tick(dt){
+  tick(dt,runOnFoot=false){
     if(this.state.mode==='sail')return this.sail.tick(dt);
     const s=this.state,w=this.world,bike=s.mode==='bike',recumbent=s.mode==='recumbent',kayak=s.mode==='kayak',steerMode=bike||recumbent||kayak,keys=this.keys;
     const held=(...str)=>str.some(v=>keys.has(v))?1:0;
@@ -265,8 +265,10 @@ export class Player {
       }
     }
     if(steerMode&&keys.has('Space'))front=0;
-    const boost=held('ShiftLeft','ShiftRight')||this.stickBoost;
-    const top=this.inside?(boost?2.87:1.59):travelSpeed(s.mode,boost);
+    const boost=held('ShiftLeft','ShiftRight')||this.stickBoost||(walker&&runOnFoot);
+    const top=this.inside?(boost?3.45:1.95):travelSpeed(s.mode,boost);
+    // Keep eye height close to the floor profile while running up stairs.
+    const eyeResponse=this.inside?.upper&&boost?14.5:12;
     const mag=Math.max(1,Math.hypot(front,side));
     front=front/mag;side=side/mag;
     if(front<0)front*=kayak?.45:recumbent?.18:bike?.39:.72;
@@ -307,7 +309,7 @@ export class Player {
       if(walker&&!this.chair)this.rise(delta);
       else if(!this.inside)s.foot=this.base=kayak?0:bridgeFloor(s.x,s.z,w.floor(s.x,s.z),s.foot);
       const target=this.chair?this.chair.at.y+.766:this.inside?s.foot+this.hop+1.65:kayak?.86:s.foot+(recumbent?1.02:bike?1.62:1.71);
-      this.eye=mix(this.eye,target,1-Math.exp(-12*delta));
+      this.eye=mix(this.eye,target,1-Math.exp(-eyeResponse*delta));
     }
     if(blocked&&moved<.08*dt&&performance.now()>this.lastNotice){
       const words={

@@ -99,7 +99,7 @@ function persist(changed){
 }
 let view='title',panelName='',previous='',area=origin.name;
 let game,player,atlas,guide,friends,helm,pilot,counters,indoors,booting,problem,zoom=1,showed=false,zoomDirty=false;
-let pool,race;
+let pool,race,runOnFoot=false;
 let lastDraw=0,lastTick=0,lastInfo=0,queued=0,toastTimer,hintTimer,touch=isTouch;
 const active=()=>view==='game'||view==='photo';
 const flying=()=>!!game?.drone?.flying;
@@ -629,7 +629,8 @@ function physics(now){
         if(guide.reason==='blocked')toast('Path obstructed · continue manually');
       }
     }else{
-      player.tick(dt);
+      // Follow steers at its planned speed. Run is a manual pace choice.
+      player.tick(dt,runOnFoot);
       if(view==='game'&&race.run)race.tick(dt)
     }
     lastTick=now
@@ -835,6 +836,12 @@ function dispatch(what){
     case 'walk':case 'bike':case 'recumbent':case 'kayak':case 'sail':mode(what);break;
     case 'map':openMap();break;
     case 'photo':photo();break;
+    case 'run':
+      if(view==='game'&&state.mode==='walk'&&!flying()&&!game.fishing.busy){
+        hintOff();runOnFoot=!runOnFoot;
+        $('#run-button').setAttribute('aria-pressed',String(runOnFoot))
+      }
+      break;
     case 'jump':jump();break;
     case 'drone':if(flying())retrieve();else launch();break;
     case 'net':
@@ -968,7 +975,10 @@ window.addEventListener('keydown',e=>{
     if(key==='KeyG')assist();
     if(key==='KeyM')openMap();
     if(key==='KeyU'&&!e.repeat)dispatch(!flying()&&indoors.nearTable()?'pool':'drone');
-    if(key==='KeyR'&&isWheeled(state.mode))audio.ring()
+    if(key==='KeyR'&&!e.isComposing&&!e.target.isContentEditable&&!(e.target instanceof HTMLTextAreaElement)){
+      if(isWheeled(state.mode))audio.ring();
+      else if(state.mode==='walk')dispatch('run')
+    }
   }
 });
 window.addEventListener('keyup',e=>{
