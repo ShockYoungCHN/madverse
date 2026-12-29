@@ -4,6 +4,7 @@ import {emergencyFloor} from './veterinary-site.js';
 // Local datums shared by campus landmarks and their approach stairs.
 // Keep movement smooth across treads, especially in bicycle mode.
 import {unionBase,unionAxis,frontFloor,frontWall,pyleFloor,pyleWall} from './portico-floor.js';
+import {serviceFloor} from './rennebohm-site.js';
 import {stockFloor,stockWall} from './stock-steps.js';
 import {dairyFloor,dairyWall} from './babcock-steps.js';
 import {farmApproach,farmRail,lathropApproach,lathropRail,plazaFloor} from './district-climbs.js';
@@ -77,6 +78,7 @@ export function unionFloor(x,z,ground){
   if(x>116&&x<124&&z>17&&z<24)return alumniFloor(x,z,ground);
   if(x>110&&x<125&&z>169&&z<192)return libraryFloor(x,z,ground);
   if(x> -911&&x< -866&&z>846&&z<885)return plazaFloor(x,z,ground);
+  if(x> -2239&&x< -2223&&z> -200&&z< -191)return serviceFloor(x,z,ground);
   if(x> -848&&x< -827&&z>159&&z<171)return farmApproach(x,z,ground);
   if(x> -1238&&x< -1228&&z>212&&z<220)return stockFloor(x,z,ground);
   if(x> -1122&&x< -1113&&z>212&&z<227)return dairyFloor(x,z,ground);

@@ -7,6 +7,7 @@ import {academicWalks} from './academic-walks.js';
 import {vetNorth,hospitalCourt} from './veterinary-site.js';
 import {educationId,educationGround} from './education-site.js';
 import {chemistryId,chemistryCourt} from './chemistry-site.js';
+import {rennebohmGround} from './rennebohm-site.js';
 import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
 import {childrensId,childrensApproach} from './childrens-site.js';
@@ -151,6 +152,7 @@ export function gradeDistrict(w){
     // edge of the drive, where the old lawn strip crossed the doors.
     apron([-159.853,-3.481,-155.173,-3.271,-155.399,.406,-159.818,.299])
   }
+  if(ox<=-2343&&oz<=-199&&ex>=-2218&&ez>=-111)rennebohmGround(w,apron);
   if(ox<=-1740&&oz<=60){
     const vet=w.buildings.find(b=>b[0]===vetNorth);
     if(vet?.[6][0].length===50)hospitalCourt(w,vet,apron,grade)
