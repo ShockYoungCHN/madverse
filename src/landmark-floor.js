@@ -1,3 +1,4 @@
+import {emergencyFloor} from './veterinary-site.js';
 // Local datums shared by campus landmarks and their approach stairs.
 // Keep movement smooth across treads, especially in bicycle mode.
 import {unionBase,unionAxis,frontFloor,frontWall,pyleFloor,pyleWall} from './portico-floor.js';
@@ -69,6 +70,7 @@ function societyWall(x,z,r){
   return v>9.167-r&&v<14.203+r&&Math.min(Math.abs(u-2.083),Math.abs(u-5.923))<.066+r
 }
 export function unionFloor(x,z,ground){
+  if(x> -1726&&x< -1723&&z>65&&z<87)return emergencyFloor(x,z,ground);
   if(x> -289&&x< -274&&z>422&&z<427)return lutherFloor(x,z,ground);
   if(x>116&&x<124&&z>17&&z<24)return alumniFloor(x,z,ground);
   if(x>110&&x<125&&z>169&&z<192)return libraryFloor(x,z,ground);

@@ -16,6 +16,7 @@ import {heightsId} from './district-heights-site.js';
 import {heightsCenter} from './district-heights.js';
 import {stockPavilion} from './landmark-stock.js';
 import {babcockHall} from './landmark-babcock.js';
+import {veterinaryNorth} from './district-veterinary.js';
 import {grainger} from './landmark-grainger.js';
 import {morgridge} from './district-morgridge.js';
 import {dejopeFront} from './district-lakeshore.js';
@@ -188,6 +189,7 @@ export function building(m,b,w,lod){
   if(id===295708135&&rings[0].length===46)return chazen(m,b,w,lod);
   if(id===38953076&&rings[0].length===68)return agriculture(m,b,w,lod);
   if(id===37751511&&rings[0].length===100)return waters(m,b,w,lod);
+  if(id===-17899257&&rings[0].length===50&&rings[1])return veterinaryNorth(m,b,w,lod);
   if(decks[id])return parking(m,b,w,lod);
   if(streetBuilding){
     streetBuilding(m,b,w,lod);

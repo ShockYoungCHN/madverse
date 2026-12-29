@@ -1,3 +1,4 @@
+import {hospital} from './veterinary-site.js';
 // Exterior portal targets for generic facades. See docs/teaching.md.
 // OSM way (or negative relation) -> [east, south, outer ring vertex].
 // The segment runs from that vertex back to the previous vertex.
@@ -102,5 +103,5 @@ export const academicDoors = {
   174188355:[-2300.1,-72.1,1], // Cooper Hall
   484383229:[162.71,400.658,7], // Hamel Music Center
   490171328:[-1526.8,75.15,1], // Meat Science Discovery
-  '-17899257':[-1723.8,112.45,7], // Veterinary North
+  '-17899257':hospital, // Veterinary North
 };

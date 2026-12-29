@@ -1,3 +1,4 @@
+import {hospitalTrees} from './veterinary-site.js';
 import {selleryPaving} from './district-sellery.js';
 import {courtPaving,courtFloor,courtBlock,courtEntrance} from './white-site.js';
 import {finish,prepareScenery} from './scenery-build.js';
@@ -110,6 +111,7 @@ export class Campus {
     // the Waters mailbox. Keep the eastern ramp clear of the crown.
     const waters=this.trees.find(t=>t[0]===-559&&t[1]===42&&t[2]===5.5);
     if(waters){waters[0]=-576.7;waters[1]=36.8;waters[3]=1}
+    hospitalTrees(this.trees);
     yield;
     restoreLinks(this);
     this.hillWalks=hillWalks(this.roads);
