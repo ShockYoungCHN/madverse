@@ -2,6 +2,7 @@ import {chemistryId,chemistryCourt} from './chemistry-site.js';
 import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
 import {watersGround} from './district-waters-site.js';
+import {heightsGround} from './district-heights-site.js';
 
 // New construction postdating the 2017 terrain. Retain compact public
 // outlines at grade and use separate outlines for the cantilevers.
@@ -145,6 +146,7 @@ export function gradeDistrict(w){
       ...underLab(35.785,20),...underLab(30.8,20)]);
   }
   if(ox<=-666&&oz<=-48)watersGround(w,apron,grade);
+  if(ox<=-3006&&oz<=-1292)heightsGround(w,apron);
   if(ox<=-1740&&oz<=-154){
     // Observatory Drive. Restore continuous paths to both sides of the
     // Bakke entrance court, where the old Natatorium lawn had remained.
