@@ -17,8 +17,9 @@ function node(w,x,row){
     const z=trail.get(row)??row;
     return [x,w.altitude(x-.000001,z),z]
   }
-  // Retain the submerged shore samples beneath the Goodspeed deck.
-  if(x===144&&row<4)return [x,w.altitude(x,row),row];
+  // Share the submerged seam with the tile north of Goodspeed. The
+  // rest of the bank follows the graded path under the pier landing.
+  if(x===144&&row===0)return [x,w.altitude(x,row),row];
   if(row===10)return [x,deckLevel,parkStart];
   const z=x===64?park.get(row)??row:row;
   return [x,w.altitude(x+.000001,z),z]
