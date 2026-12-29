@@ -1,3 +1,4 @@
+import {underHighland} from './highland-link.js';
 import {ecbId,ecbGrade} from './ecb-site.js';
 import {loftsId,loftsGround} from './art-lofts-site.js';
 import {gradeLandings} from './academic-landings.js';
@@ -89,6 +90,7 @@ function houseWalks(w,apron){
 // Called with the elevation raster decoded, before buildings and trees
 // become obstacles. No walking or cycling centreline needs to move.
 export function gradeDistrict(w){
+  underHighland(w);
   const [ox,oz,ex,ez]=w.bounds;
   if(ox> -602||ex< -68||oz>411||ez<614)return;
   const east=w.buildings.find(b=>b[0]===1531310168);
