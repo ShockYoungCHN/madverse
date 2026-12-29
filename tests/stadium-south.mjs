@@ -9,6 +9,7 @@ import {terrainGeo} from '../src/ground.js';
 import {Drone} from '../src/drone.js';
 import {building} from '../src/architecture.js';
 import {Batch} from '../src/mesh.js';
+import {checkBreese} from './stadium-breese.mjs';
 import {checkStands} from './stadium-stands.mjs';
 
 const read=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
@@ -65,6 +66,7 @@ for(let lod=0;lod<3;lod++){
   }
   const top=(x,z)=>cast(x,52,z,-1,0)?.y;
   checkStands(lod,batch,world,top);
+  checkBreese(lod,mesh,world,stadium,drone);
   // Use oblique bays of the surveyed stadium, excluding the Operations
   // building and the walk. Do not fill in any play space around them.
   let probes=0;

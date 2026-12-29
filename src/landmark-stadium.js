@@ -1,9 +1,10 @@
 import {lowerBowl,upperDeck} from './landmark-stadium-stands.js';
 import {PI} from './geo.js';
 import {southEnd} from './landmark-stadium-south.js';
-import {arch,inscription,ivory} from './landmark-kit.js';
+import {breese,westBay} from './landmark-stadium-breese.js';
+import {inscription,ivory} from './landmark-kit.js';
 
-const stone=0xc8bba7,white=0xdad7c9,shadow=0x6f6b63,steel=0x595b56,
+const stone=0xc8bba7,white=0xdad7c9,steel=0x595b56,
       red=0xae1f26,brick=0xc99987,rail=0x323333;
 const x0=-1032,z0=778;
 
@@ -16,93 +17,18 @@ function facade(m,side,s){
   return d
 }
 
-function gate(m,h,lod,i){
-  const y=h+3.067,r=3.26;
-  m.panel(0,y-2.011,.086,r*2,4.025,0x282724);
-  const count=lod===0?14:8;
-  for(let j=0;j<count;j++){
-    const pt=i=>[r*Math.cos(PI*i/count),y+r*Math.sin(PI*i/count),.084];
-    m.tri([0,y,.084],pt(j),pt(j+1),0x282724)
-  }
-  arch(m,0,y,.112,r,.536,stone,count+1);
-  for(let s of [-1,1]){
-    m.panel(s*(r+.273),y-2.013,.185,.549,4.078,stone);
-    if(lod===0){
-      m.box(s*(r+.264),y,.234,.748,.226,.396,0xd6c9b3);
-      m.box(s*(r+.267),h+.37,.213,.786,.79,.423,stone)
-    }
-  }
-  if(lod===0){
-    for(let j=-12;j<=12;j++){
-      const x=j*.255,H=y+Math.sqrt(r*r-x*x);
-      m.panel(x,(h+H)*.5-.22,.159,.074,H-h+.44,steel)
-    }
-    m.box(0,y,.207,6.548,.104,.146,steel);
-    m.panel(0,h+1.312,.198,6.55,.086,steel);
-    if(i%3===0){
-      m.box(0,y-.542,.225,4.212,.807,.18,red);
-      inscription(m,'WISCONSIN',0,y-.54,.337,3.497,.409,ivory,.126)
-    }else if(i%2===0)m.panel(0,y-.662,.306,1.246,1.064,0xffffff,22)
-  }
-}
-
 function west(m,w,lod){
   for(let i=-8;i<=8;i++){
     const s=i*12,d=facade(m,-1,s),x=d*.5;
-    // Below the steel rakers, a curved brick arcade meets the hill.
-    const base=w.altitude(m.x,m.z)-.041;
-    m.panel(0,17.067,0,d+.032,18.177,brick,7,d/2.41,7.54);
-    m.panel(0,21.073,.043,d+.06,.253,stone);
-    m.panel(0,25.476,.087,d+.08,.555,stone);
-    m.panel(0,24.167,.056,d,.67,shadow);
-    m.panel(0,26.111,.096,d+.03,.381,0x9f9588);
-    m.box(-x,17.683,.157,1.258,16.946,.988,brick,7,2.6);
-    m.box(-x,25.857,.184,1.622,.541,1.28,stone);
-    if(lod<2){
-      gate(m,base,lod,i);
-      if(lod===0){
-        m.box(-x,11.177,.38,1.532,4.546,.886,stone,10,4);
-        m.box(-x,21.121,.18,1.461,.345,1.201,stone);
-        m.box(-x,23.764,.363,1.343,1.997,.669,white);
-        m.panel(-x,23.776,.711,1.195,1.841,0xd2c2a9);
-        m.box(0,25.936,.27,d+.071,.376,.543,stone);
-        for(let j=-5;j<=5;j++)m.panel(j*.85,23.037,.045,.569,1.777,0x3e3933);
-        if(i%3===0){
-          m.box(-x,19.479,.984,.186,9.17,.6,steel);
-          m.panel(-x,19.47,1.388,2.122,7.963,0xffffff,20);
-          m.box(-x,23.499,1.314,2.31,.081,.162,0xb99a66)
-        }
-      }
-    }
-    // Raked upper deck and structural bracing against a recessed concourse.
-    const u=i===0?39.3:39.64+.048*Math.abs(s);
     const a=j=>39.5+.043*Math.abs(j);
-    const p=(t,h,z)=>[t,h,z];
     // Mitre the overhang where two rakers meet. A fixed 27.2 m
     // projection left a wedge at the front of each pair of bays.
     const angle=t=>Math.atan2(12,edge(-1,t-6)-edge(-1,t+6));
     const tip=j=>j*x+27.2*Math.tan((angle(s+12*j)-angle(s))*.5);
     upperDeck(m,lod,tip(-1),tip(1),x,a(s-6),a(s+6));
-    m.panel(0,29.277,-14.236,d+.77,8.114,0x787069,10,d/3.1,2.4);
-    m.quad(p(-x,a(s-6)-1.41,.03),p(x,a(s+6)-1.41,.03),p(x,a(s+6)+.08,.03),p(-x,a(s-6)+.08,.03),white);
-    m.quad(p(-x,a(s-6)+.06,.03),p(x,a(s+6)+.06,.03),p(x,a(s+6)+.61,.03),p(-x,a(s-6)+.61,.03),red);
-    m.box(0,25.933,-9.83,d+.817,.554,20.12,shadow);
-    if(lod<2){
-      const end=a(s-6)-.07;
-      m.tube(p(-x,25.992,-1.343),p(-x,end-.36,-1.343),.597,.597,stone,4);
-      m.tube(p(-x,25.99,-19.02),p(-x,end,-.02),.766,.766,stone,4);
-      m.tube(p(-x,26.291,-.539),p(-x,end-5.619,-11.178),.348,.348,shadow,4);
-      m.tube(p(-x,26.446,-1.085),p(x,u-1.819,-1.085),.221,.221,stone,4);
-      m.tube(p(x,26.446,-1.085),p(-x,u-1.819,-1.085),.221,.221,stone,4);
-      m.box(0,30.68,-1.083,d+.41,.527,.682,white);
-      if(lod===0){
-        m.box(0,27.411,-.254,d+.138,.114,.219,rail);
-        for(let j=-4;j<=4;j++)m.box(j*d/9,26.795,-.261,.084,1.257,.083,rail);
-        m.box(0,35.226,-1.148,d+.47,.368,.38,shadow);
-        m.tube(p(-x,25.501,-25.87),p(-x,end-.45,.12),.318,.318,shadow,4)
-      }
-    }
+    westBay(m,lod,s,x,a(s-6),a(s+6),tip(-1),tip(1))
   }
+  breese(m,w,lod);
   // UW Athletics' empty-stadium view shows two bands of field-facing
   // windows in the west press box and the stadium name on the east side.
   // https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/uwbadgers.com/images/2020/8/13/COVID19_CRS_empty20_5070.jpg

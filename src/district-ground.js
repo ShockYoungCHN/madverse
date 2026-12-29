@@ -1,4 +1,5 @@
 import {chemistryId,chemistryCourt} from './chemistry-site.js';
+import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
 import {watersGround} from './district-waters-site.js';
 
@@ -91,7 +92,9 @@ export function gradeDistrict(w){
   // corner of Camp Randall. Coarser ground cells can cut through the
   // loading lane wall. Drop only interior samples under the 2022 club.
   // https://www.camprandallstadium.com/
-  if(ox<=-1080&&ez>=894&&w.buildings.some(b=>b[0]===-21128419)){
+  const stadium=ox<=-1080&&ez>=894&&w.buildings.find(b=>b[0]===-21128419);
+  if(stadium){
+    breeseWalk(stadium,apron);
     for(let x=-1080;x<=-1066;x+=2){
       const end=x<=-1078?888:x<=-1074?890:892;
       for(let z=880;z<=end;z+=2)grade(x,z,7.4)
