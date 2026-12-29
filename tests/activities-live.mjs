@@ -17,8 +17,8 @@ const hit=q=>phone?page.locator(q).first().tap():page.locator(q).first().click()
 const match=async fn=>page.waitForFunction(fn,null,{timeout:110000});
 const route=process.argv.slice(2);
 if(!route.length)route.push(...(phone?
-  ['flock','college','msc','terrace','pike','brat','sprint','kayak','reach','rathskeller','pool','recumbent','chicken','dinghy','brats','lakeshore-ride']:
-  ['pike','flock','reach','dinghy','sprint','rathskeller','pool','college','msc','terrace','brat','recumbent','kayak','chicken','lakeshore-ride','brats']));
+  ['flock','college','msc','terrace','angler','pike','brat','sprint','kayak','reach','rathskeller','pool','recumbent','chicken','dinghy','brats','lakeshore-ride']:
+  ['pike','flock','angler','reach','dinghy','sprint','rathskeller','pool','college','msc','terrace','brat','recumbent','kayak','chicken','lakeshore-ride','brats']));
 let current='title';
 try{
   page.setDefaultTimeout(80000);
@@ -44,7 +44,7 @@ try{
     if(spec.cast)await match(()=>tour.game.fishing.busy);
     const snapshot=await page.evaluate(()=>{
       const {game,state,counters,player,view}=tour;
-      return {mode:state.mode,course:game.regatta?.course.id,hunt:!!game.flock,room:game.interior?.slug,cast:!!game.fishing.active,
+      return {mode:state.mode,course:game.regatta?.course.id,hunt:!!game.flock,trip:game.fishing.line.trip.stop?.id,room:game.interior?.slug,cast:!!game.fishing.active,
         counter:counters.open?counters.place?.id:null,tab:counters.open?counters.tab:null,
         seat:!!player.chair,water:game.world.onWater(state.x,state.z),
         error:game.renderer.getContext().getError(),view:view(),x:state.x,z:state.z,
@@ -58,6 +58,7 @@ try{
     assert.equal(snapshot.hunt,!!spec.hunt);
     assert.equal(snapshot.seat,!!spec.seat);
     assert.equal(snapshot.cast,!!spec.cast);
+    assert.equal(snapshot.trip,spec.trip==='mendota'?'pier':undefined);
     if(['kayak','sail'].includes(spec.mode))assert(snapshot.water);
     if(!spec.inside&&!spec.seat&&!snapshot.water){
       assert(Math.hypot(snapshot.x-place.x,snapshot.z-place.z)<12)

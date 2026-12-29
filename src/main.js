@@ -5,6 +5,7 @@ import './activities.css';
 import {activityList} from './activities.js';
 import './fishing.css';
 import {Fishing} from './fishing.js';
+import {tripStop} from './fishing-trip.js';
 import {decorate,icon,$,all,showPage} from './interface.js';
 import {PLACES} from './places.js';
 import {dist,closest} from './geo.js';
@@ -85,10 +86,12 @@ let initialCast=!initialVisit&&link.get('fish')==='1';
 let initialSeat=!initialVisit&&!initialCast&&origin.id==='terrace'&&link.get('sit')==='1';
 let initialRace=!invited&&!initialVisit&&!initialSeat&&!initialCast&&COURSES.find(c=>c.id===link.get('race'));
 let initialFlock=!invited&&!initialRace&&!initialVisit&&!initialCast&&!initialSeat&&link.get('hunt')==='flamingos';
+let initialTrip=!invited&&!initialVisit&&!initialSeat&&!initialCast&&!initialRace&&!initialFlock&&tripStop(link.get('trip'));
+if(initialTrip)origin=place(initialTrip.pin);
 if(initialRace)origin=place('terrace');
 if(initialFlock)origin=place('bascom');
 const linkedMode=link.get('mode');
-const initialMode=initialRace?'sail':initialVisit||initialSeat?'walk':
+const initialMode=initialTrip?initialTrip.mode:initialRace?'sail':initialVisit||initialSeat?'walk':
   initialFlock?(onLand(linkedMode)?linkedMode:'walk'):
   MODES.includes(linkedMode)?linkedMode:initialCast?'walk':stored.mode;
 const state={
@@ -144,6 +147,7 @@ function mode(to){
   if(game?.interior&&to!=='walk'){
     if(view==='game')toast('Step outside first',2100,'DoorOpen');return
   }
+  if(view==='title'&&initialTrip)$('#origin').textContent=to===initialTrip.mode?initialTrip.name:origin.name;
   const prev=state.mode,wheeled=isWheeled(to);
   if(prev!==to){
     friends?.gestures.reset();
@@ -207,7 +211,8 @@ function stop(){
 // Keep direct-link hints for a solo retry if joining from the title fails.
 // A deliberate return home or a new destination consumes them together.
 function clearLaunchHints(){
-  initialVisit=null;initialRace=null;initialFlock=false;
+  if(initialTrip)$('#origin').textContent=origin.name;
+  initialVisit=null;initialRace=null;initialTrip=null;initialFlock=false;
   initialSeat=initialCast=false
 }
 let titleCheck=0;
@@ -287,7 +292,7 @@ async function prepare(startsInside=!!initialVisit){
       flock=new FlockSession({game,hud,atlas,toast,target,isTouch,show:()=>popup('flock')});
       helm=new SailingPanel({hud,player,guide,game,activity,active,
         focus:()=>canvas.focus({preventScroll:true}),dock:()=>mode('walk')});
-      game.fishing=new Fishing(game,{view:()=>view,guide,activity,physics,travel,mode,unlock});
+      game.fishing=new Fishing(game,{view:()=>view,guide,activity,physics,travel,unlock});
       pilot=new DronePanel({hud,player,activity:()=>{takeOver();activity()}});
       $('#map-thumb').prepend(atlas.mini);
       indoors=new Indoors({game,hud,state,audio,atlas,friends,counters,guide});
@@ -417,7 +422,10 @@ async function travel(destination=origin,to,activity){
   const visit=activity?.inside?findSite(activity.inside,activity.start):launch&&state.mode==='walk'&&initialVisit;
   const table=activity?.pool||launch&&panelName!=='online'&&!invitation(location.hash)&&visit?.arrival?.id==='stiftskeller'&&link.get('pool')==='1';
   const seating=activity?.seat||launch&&state.mode==='walk'&&initialSeat;
-  const cast=activity?.cast||launch&&initialCast;
+  const trip=activity?.trip?tripStop(activity.trip):
+    launch&&state.mode===initialTrip?.mode&&!invitation(location.hash)&&initialTrip;
+  if(trip){destination=trip;to=trip.mode}
+  const cast=trip||activity?.cast||launch&&initialCast;
   if(!launch)clearLaunchHints();
   dismiss(true);stop();endFlight();audio.init();view='loading';
   loading.querySelector('strong').textContent=destination.name;
@@ -466,7 +474,7 @@ async function travel(destination=origin,to,activity){
     if(visit)toast('The room is unavailable. Try the door again.',3200,'DoorOpen');
     if(view==='game'){
       if(journal)popup('flock');
-      else if(cast&&(state.mode==='walk'||state.mode==='kayak'))game.fishing.toggle();
+      else if(cast&&(state.mode==='walk'||state.mode==='kayak'))game.fishing.toggle(trip);
       else if(activity?.counter&&counters.here===destination)counters.show()
     }
   }catch(err){

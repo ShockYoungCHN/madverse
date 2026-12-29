@@ -90,6 +90,10 @@ Start with a rod on [the Lakeside Steps](https://odysa.github.io/madverse/?start
 - When **Strike!** appears, release and press again. Ease off in the red and reel in the green. Tap the camera beside a landed fish or press **P** to take a photo before release. Toggle **Catch** with **N** to frame just the lake.
 - Press **L** or tap the lure to change tackle or check personal bests. Press **J** again to put the rod away.
 
+For three short challenges, choose **Mendota Fishing Trip** in Activities or tap the lure and open **Trip**. [Start at Goodspeed Family Pier](https://odysa.github.io/madverse/?trip=mendota) and get a bite on the spoon. [Cast at Willow Creek](https://odysa.github.io/madverse/?trip=willow) and set a hook on the surface popper. [Fish the drop-off near Picnic Point](https://odysa.github.io/madverse/?trip=point) and wait for the jig to touch bottom before you land and release a fish on that cast. Each stop sets up the rod and gives you cues. Tap **Next** or press **Space** to continue.
+
+Completed stops are saved in this browser when storage is available. You can replay any stop or choose **Free fishing here** to get your usual lure back. The shallows and fishing tactics draw on [UW’s Willow Creek Delta guide](https://lakeshorepreserve.wisc.edu/visit/places/willow-creek-delta/) and the [Wisconsin DNR’s yellow perch guide](https://dnr.wisconsin.gov/topic/fishing/species/yperch.html). Locations, depths and fish behavior are game estimates.
+
 The [fishing guide](docs/fishing.md) covers the six lures, seven species and local catch log. Friends can see the rod and line. Your records stay on your device.
 
 ## Stop for a bite

@@ -11,6 +11,7 @@ export const activities=[
   ]],
   ['Games',[
     {id:'pool',name:'Play pool',hint:'Der Stiftskeller · Eight-ball',start:'stiftskeller',inside:'union',pool:true},
+    {id:'angler',name:'Mendota Fishing Trip',hint:'Three stops · Pier & kayak',start:'mendota',cast:true,trip:'mendota'},
     {id:'sprint',name:'Terrace Sprint',hint:'Sailing · 5 gates · 269 m',start:'terrace',mode:'sail',race:'terrace'},
     {id:'reach',name:'West Reach',hint:'Sailing · 8 gates · 532 m',start:'terrace',mode:'sail',race:'reach'}
   ]],
