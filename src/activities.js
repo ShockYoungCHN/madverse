@@ -11,6 +11,7 @@ export const activities=[
   ]],
   ['Games',[
     {id:'bags',name:'Cornhole',hint:'Alumni Park · Solo or two players',start:'terrace',game:'bags'},
+    {id:'fieldgoal',name:'Field goals',hint:'Camp Randall · Five kicks',start:'stadium',game:'fieldgoal'},
     {id:'bowling',name:'Bowling',hint:'The Sett · 1–2 players',start:'union',game:'bowling'},
     {id:'pool',name:'Play pool',hint:'Der Stiftskeller · Eight-ball',start:'stiftskeller',inside:'union',pool:true},
     {id:'angler',name:'Mendota Fishing Trip',hint:'Three stops · Pier & kayak',start:'mendota',cast:true,trip:'mendota'},

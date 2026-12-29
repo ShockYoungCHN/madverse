@@ -98,6 +98,7 @@ function controls(touch){
     ${line('Change mode','Tap a travel icon')}
     ${line('Find a landmark','Tap the minimap')}
     ${line('Invite friends','Tap the two people')}
+    ${line('Field goals','Tap Kick field goals at Camp Randall')}
     ${line('Bowling','Tap Bowl at the Sett at Union South')}
     ${line('Cornhole','Tap Play cornhole on the Alumni Park lawn')}
     ${line('Wave or dance','Tap the hand or Friends → Gestures')}
@@ -125,6 +126,7 @@ function controls(touch){
     ${line('Map / photo',key('M')+' / '+key('P'))}
     ${line('Launch or land a drone',key('U'))}
     ${line('Friends / wave',key('V')+' / '+key('Y'))}
+    ${line('Field goals at Camp Randall',key('Enter'))}
     ${line('Bowling at Union South',key('Enter'))}
     ${line('Cornhole in Alumni Park',key('Enter'))}
     ${line('Gestures / respond',key('N'))}

@@ -43,7 +43,7 @@ try{
         const overlaps=(a,b)=>a.right>b.left+.2&&a.left+.2<b.right&&a.top+.2<b.bottom&&a.bottom>b.top+.2;
         for(const game of games){
           game.hidden=false;
-          $('#area').textContent=game.id==='bags-near'?'Alumni Park':'Union South';
+          $('#area').textContent=game.id==='bags-near'?'Alumni Park':game.id==='fieldgoal-near'?'Camp Randall Stadium':'Union South';
           for(const withChat of [false,true]){
             $('#chat-preview').hidden=!withChat;
             for(const target of [game,$('#games-button'),$('#gesture-button')].filter(Boolean)){

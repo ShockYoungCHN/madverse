@@ -18,8 +18,8 @@ const hit=q=>phone?page.locator(q).first().tap():page.locator(q).first().click()
 const match=async fn=>page.waitForFunction(fn,null,{timeout:110000});
 const route=process.argv.slice(2);
 if(!route.length)route.push(...(phone?
-  ['flock','college','msc','terrace','bags','bowling','angler','pike','brat','sprint','kayak','reach','rathskeller','pool','recumbent','chicken','dinghy','brats','lakeshore-ride']:
-  ['pike','flock','bowling','bags','angler','reach','dinghy','sprint','rathskeller','pool','college','msc','terrace','brat','recumbent','kayak','chicken','lakeshore-ride','brats']));
+  ['flock','college','msc','terrace','bags','fieldgoal','bowling','angler','pike','brat','sprint','kayak','reach','rathskeller','pool','recumbent','chicken','dinghy','brats','lakeshore-ride']:
+  ['pike','flock','bowling','fieldgoal','bags','angler','reach','dinghy','sprint','rathskeller','pool','college','msc','terrace','brat','recumbent','kayak','chicken','lakeshore-ride','brats']));
 let current='title';
 try{
   page.setDefaultTimeout(80000);
@@ -31,11 +31,16 @@ try{
     await hit((current==='play'?'#panel':'#title')+' [data-do=activities]');
     await hit('[data-outing="'+id+'"]');
     await match(()=>window.tour&&document.querySelector('#loading').hidden&&
-      (tour.view()==='game'||tour.view()==='pool'||tour.view()==='bags'||tour.view()==='bowling'||(tour.view()==='pause'&&tour.flock.hunt)||tour.counters.open||document.querySelector('#panel[data-name=error][open]')));
+      (tour.view()==='game'||tour.view()==='pool'||tour.view()==='bags'||tour.view()==='bowling'||tour.view()==='fieldgoal'||(tour.view()==='pause'&&tour.flock.hunt)||tour.counters.open||document.querySelector('#panel[data-name=error][open]')));
     if(spec.hunt){
       await match(()=>tour.view()==='pause'&&tour.flock.hunt);
       await hit('#panel .primary[data-do=dismiss]');
       await match(()=>tour.view()==='game')
+    }
+    if(spec.game==='fieldgoal'){
+      await match(()=>tour.view()==='fieldgoal'&&tour.game.fieldgoal.ready&&!tour.game.fieldgoal.queued);
+      await hit('#field-goal [data-fg=leave]');
+      await match(()=>tour.view()==='game'&&!document.querySelector('#field-goal')&&!document.querySelector('#fieldgoal-near').hidden)
     }
     if(spec.game==='bowling'){
       await match(()=>tour.view()==='bowling'&&tour.game.bowling.ready&&!tour.game.bowling.queued);

@@ -114,6 +114,12 @@ On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite 
 
 The [menu guide](docs/dining.md) includes sources for the 84 items. **Game price** marks an estimate. **Archive** marks an older or seasonal item. See how the [food illustrations](docs/counter-art.md), [handheld meals](docs/snack.md) and [kitchens behind the glass](docs/shop-windows.md) were made.
 
+## Kick field goals at Camp Randall
+
+[Try five kicks](https://odysa.github.io/madverse/?start=stadium&fieldgoal=1) from 23 to 50 yards, or press **Enter** at the stadium map pin. Tap the field to aim, adjust power and press **Kick**. On a phone, swipe up from the ball to aim and set power in one motion. The arrow keys adjust aim and power, **Shift** makes smaller adjustments and **Space** kicks or advances. Watch a slow-motion replay from the sideline or take turns with a friend on the same device.
+
+This is a virtual practice session. [Real field access is limited](https://uwbadgers.com/sports/2015/8/21/GEN_2014010149). The north tunnel, suites and west upper deck follow [UW Athletics’ photos](https://uwbadgers.com/facilities/camp-randall-stadium/4) and the [2024 aerial](https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/uwbadgers.com/images/2024/10/21/AERIAL.jpg). Seating, signage, wind and ball motion are estimates.
+
 ## Bowl at the Sett
 
 [Go bowling](https://odysa.github.io/madverse/?start=union&bowling=1) or press **Enter** at the Union South map pin. Tap a pin or drag across the lane to aim. Adjust hook and speed, then tap **Bowl**. On a keyboard, aim with **←** and **→**, hold **Shift** for fine aim, set speed with **↑** and **↓**, curve the ball with **A** and **D**, then press **Space**.

@@ -23,6 +23,7 @@ import {BagsSession,BAGS_SPOT} from './bags-session.js';
 import {atBags} from './bags-sim.js';
 import {BagsCourt} from './bags-court.js';
 import {BowlingSession} from './bowling-session.js';
+import {FieldGoalSession} from './field-goal-session.js';
 import {Indoors} from './indoors.js';
 import {findSite} from './indoor-sites.js';
 import {Counters} from './counters.js';
@@ -92,9 +93,11 @@ let initialSeat=!initialVisit&&!initialCast&&origin.id==='terrace'&&link.get('si
 let initialRace=!invited&&!initialVisit&&!initialSeat&&!initialCast&&COURSES.find(c=>c.id===link.get('race'));
 let initialFlock=!invited&&!initialRace&&!initialVisit&&!initialCast&&!initialSeat&&link.get('hunt')==='flamingos';
 let initialTrip=!invited&&!initialVisit&&!initialSeat&&!initialCast&&!initialRace&&!initialFlock&&tripStop(link.get('trip'));
+const venues={bags:'terrace',bowling:'union',fieldgoal:'stadium'};
+const gameIds=Object.keys(venues);
 let initialGame=!invited&&!initialVisit&&!initialSeat&&!initialCast&&!initialRace&&!initialFlock&&!initialTrip&&
-  (link.get('bags')==='1'?'bags':link.get('bowling')==='1'?'bowling':null);
-if(initialGame)origin=place(initialGame==='bags'?'terrace':'union');
+  gameIds.find(id=>link.get(id)==='1');
+if(initialGame)origin=place(venues[initialGame]);
 if(initialTrip)origin=place(initialTrip.pin);
 if(initialRace)origin=place('terrace');
 if(initialFlock)origin=place('bascom');
@@ -119,7 +122,8 @@ let view='title',panelName='',previous='',area=origin.name;
 let game,player,atlas,guide,friends,helm,pilot,counters,indoors,booting,problem,zoom=1,showed=false,zoomDirty=false;
 let pool,race,flock,runOnFoot=false;
 const localGames={};
-const unionSouth=place('union');
+const sessions={bags:BagsSession,bowling:BowlingSession,fieldgoal:FieldGoalSession};
+const invitations=gameIds.map(id=>({id,button:$('#'+id+'-near'),pin:place(venues[id])}));
 let lastDraw=0,lastTick=0,lastInfo=0,queued=0,toastTimer,hintTimer,touch=isTouch;
 const active=()=>view==='game'||view==='photo';
 const flying=()=>!!game?.drone?.flying;
@@ -314,7 +318,7 @@ async function prepare(startsInside=!!initialVisit){
       $('#map-thumb').prepend(atlas.mini);
       indoors=new Indoors({game,hud,state,audio,atlas,friends,counters,guide});
       game.bagsCourt=new BagsCourt(game);
-      indoors.actions.append($('#bags-near'),$('#bowling-near'));
+      indoors.actions.append(...invitations.map(g=>g.button));
       friends.roomName=id=>findSite(id)?.name;
       friends.enterRoom=(id,peer,others)=>enter(findSite(id),-1,peer,others);
       const lens={
@@ -399,13 +403,14 @@ function nearbyGame(){
   if(game.interior||flying()||state.mode!=='walk'||player.raised||player.airborne||
     player.chair||game.fishing.busy||game.snack?.active||guide.active||
     indoors.seat||!indoors.action.hidden||!indoors.counter.hidden)return;
-  if(atBags(state))return 'bags';
-  if(dist(state.x,state.z,unionSouth.x,unionSouth.z)<10)return 'bowling'
+  for(const {id,pin} of invitations){
+    if(id==='bags'?atBags(state):dist(state.x,state.z,pin.x,pin.z)<10)return id
+  }
 }
 function playLocal(id){
   if(view!=='game'||nearbyGame()!==id)return;
   stop();view=id;
-  const Session=id==='bags'?BagsSession:BowlingSession;
+  const Session=sessions[id];
   try{
     const session=localGames[id]??=new Session({game,audio,mute:()=>dispatch('sound'),
       reduce:()=>settings.reduce,leave:()=>screen('game')});
@@ -656,7 +661,10 @@ function flightTelemetry(){
   pilot.update(drone);atlas.draw(at);audio.update({...at,mode:'walk'},player.sail)
 }
 function telemetry(start=false){
-  if(flying()){$('#bags-near').hidden=$('#bowling-near').hidden=true;return flightTelemetry()}
+  if(flying()){
+    for(const {button} of invitations)button.hidden=true;
+    return flightTelemetry()
+  }
   game.fishing.refresh(start);
   const {x,z,visited}=state;
   let nearest=null,best=Infinity;
@@ -676,8 +684,7 @@ function telemetry(start=false){
   counters?.update();
   const room=indoors.update();
   const nearby=nearbyGame();
-  $('#bags-near').hidden=nearby!=='bags';
-  $('#bowling-near').hidden=nearby!=='bowling';
+  for(const {id,button} of invitations)button.hidden=nearby!==id;
   const name=counters?.near?.name||room||(player.chair?'Memorial Union Terrace':areaName(nearest,best));
   if(area!==name||start){area=name;$('#area').textContent=name}
   $('#visited').textContent=room?'Campus map':visited.size+' / '+PLACES.length+' visited';
@@ -901,7 +908,7 @@ function dispatch(what){
     case 'online':if(view==='title'&&!$('#play-online').disabled)popup('online');break;
     case 'join-world':joinWorld();break;
     case 'door':doorway();break;
-    case 'bags':case 'bowling':playLocal(what);break;
+    case 'bags':case 'bowling':case 'fieldgoal':playLocal(what);break;
     case 'pool':playPool();break;
     case 'flock':
       if(!flock?.hunt)break;
@@ -1021,7 +1028,7 @@ canvas.addEventListener('wheel',e=>{
 document.addEventListener('fullscreenchange',fullIcon);
 window.addEventListener('keydown',e=>{
   const key=e.code;
-  if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||view==='pool'||view==='bags'||view==='bowling'||e.defaultPrevented)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||view==='pool'||gameIds.includes(view)||e.defaultPrevented)return;
   if(panelName){
     if(e.target.id==='player-name'&&key==='Enter'&&!e.isComposing){
       e.preventDefault();
