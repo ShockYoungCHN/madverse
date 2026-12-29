@@ -17,6 +17,12 @@ From Lakefront Green, look uphill between the Red Gym and the Alumni Center. Fro
 
 The 2017 Dane County [USGS 3DEP point cloud](https://apps.nationalmap.gov/lidar-explorer/) places the deck about 4.42 m above the game's lake datum and the lower walk around 1.3 m. The deck in the game is 4.40 m high. The rail height (1.08 m), slab thickness (0.39 m), supports, joints and plantings are estimates from the [side view](https://news.wisc.edu/content/uploads/2017/10/AlumniPark1.jpg), [rail detail](https://news.wisc.edu/content/uploads/2017/10/AlumniPark_point17_6443.jpg) and [September aerial](https://news.wisc.edu/content/uploads/2026/04/Terrace-Drone-2025-09-17AD-041.jpg).
 
+## The short staircase behind Well Red
+
+Follow the [diagonal steps](https://www.openstreetmap.org/way/565476595) up from the plaza to the brick walk. The [park photograph](https://www.alumnipark.com/wp-content/uploads/well-red-hero-1631-1024.jpg) shows two silver handrails, stone nosings and pale joints. The [Dane County point cloud](https://usgs-lidar-public.s3.amazonaws.com/WI_DaneCo_2017/ept.json) places the two approaches at roughly 1.2 and 2.1 m above the lake. The path between the mapped beds is about 2.68 m wide. Seven 13.2 cm risers, the tread depth and the rail returns are estimates. Railings farther along the upper path are outside this reconstruction.
+
+Madverse lets you ride through the park and plays a version of the lawn game seen at [Family Weekend](https://news.wisc.edu/family-weekend-a-time-to-share-campus-fun/familyweekend_terrace22_5818/). For a real visit, check [Alumni Park policies](https://www.alumnipark.com/visit/policies/) on bicycle parking and throwing games.
+
 ## Check the bearings
 
 The grid in [grid.py](../scripts/grid.py) starts at 43.077° N, 89.400° W. Its axes run east and south in approximate meters. Headings are clockwise from north.

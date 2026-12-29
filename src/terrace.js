@@ -1,3 +1,4 @@
+import {alumniSteps} from './terrace-steps.js';
 import {overlook} from './progress-overlook.js';
 import {terraceBadger} from './terrace-badger.js';
 import {sculptureMaterial} from './terrace-bronze.js';
@@ -96,6 +97,7 @@ export class Terrace{
     const b=new Batch();
     pavilion(b,w);
     overlook(b);
+    alumniSteps(b);
     terraceMenus(this.root,light);
     const settings=makeSeats(w);
     w.terraceSeats=settings;

@@ -5,6 +5,7 @@ import {farmApproach,farmRail,lathropApproach,lathropRail,plazaFloor} from './di
 import {labSlab,labRailing} from './district-arcade.js';
 export {unionBase};
 import {libraryFloor,libraryWall} from './library-steps.js';
+import {alumniFloor} from './alumni-steps.js';
 import {hallFloor,hallWall} from './hall-steps.js';
 const bc=Math.cos(-1.423),bs=Math.sin(-1.423);
 // Survey cells are larger than the curved retaining wall and average
@@ -64,6 +65,7 @@ function societyWall(x,z,r){
   return v>9.167-r&&v<14.203+r&&Math.min(Math.abs(u-2.083),Math.abs(u-5.923))<.066+r
 }
 export function unionFloor(x,z,ground){
+  if(x>116&&x<124&&z>17&&z<24)return alumniFloor(x,z,ground);
   if(x>110&&x<125&&z>169&&z<192)return libraryFloor(x,z,ground);
   if(x> -911&&x< -866&&z>846&&z<885)return plazaFloor(x,z,ground);
   if(x> -848&&x< -827&&z>159&&z<171)return farmApproach(x,z,ground);
