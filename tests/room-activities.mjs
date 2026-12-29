@@ -103,7 +103,8 @@ try{
 
   // A portrait can take longer to draw than a dance on a software GPU.
   // Start the write on the click and coalesce a stop while it is pending.
-  now+=220;
+  // The guest replied 12 ms after an ordinary poll.
+  await sync(host);now+=12;
   input.dance={kind:'step',started:now};
   const sent=host.gesture();
   assert(host.pending&&lastBody.activity>3072,'missed the first write before rendering');

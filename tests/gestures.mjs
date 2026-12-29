@@ -88,12 +88,7 @@ try{
   await page.evaluate(()=>{room.activity=0;g.offer('wave',4800)});
   assert.equal(await button.innerText(),'Wave back');
   await button.tap();
-  assert.deepEqual(await page.evaluate(()=>{
-    room.gestureQueued=true;
-    const flags=[g.waiting(g.pose.started+154),g.waiting(g.pose.started+201)];
-    g.reset();room.gestureQueued=false;g.offer('groove',4200);
-    return flags
-  }),[true,false]);
+  await page.evaluate(()=>{g.reset();g.offer('groove',4200)});
   assert.equal(await button.innerText(),'Join dance');
   await button.tap();
   await page.evaluate(()=>{game.player.speed=1;g.tick();g.tick()});

@@ -38,11 +38,6 @@ export class Gestures{
     const room=this.friends.room;
     return room?.status==='live'&&room.activity!==undefined
   }
-  // A nearby reply can arrive inside the private room's 160 ms post interval.
-  // Give that timer one slot before submitting an expensive software frame.
-  waiting(now){
-    return !!this.pose&&this.friends.room?.gestureQueued&&now-this.pose.started<200
-  }
   get dance(){return this.pose?.kind!=='wave'&&this.shared?this.pose:undefined}
   show(text){
     this.caption.textContent=text;

@@ -656,7 +656,7 @@ function update(){
   // Environment and reflection changes must be visible on the first frame
   // on resume, even if the idle renderer is currently throttled.
   const still=game.software&&view==='game'&&!game.force&&!game.snack?.busy&&!zoomDirty&&game.handling<=0&&!player.keys.size&&!player.goal&&player.speed<.02&&!player.airborne&&!(flying()&&game.drone.moving);
-  if(game.frames&&(friends.gestures.waiting(now)||!game.frames.ready(now,still))){
+  if(game.frames&&!game.frames.ready(now,still)){
     queued=requestAnimationFrame(update);
     return
   }
