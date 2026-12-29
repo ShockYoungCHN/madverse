@@ -1,4 +1,5 @@
 import {file,closest,clamp,dist} from './geo.js';
+import {travelSpeed} from './travel-speeds.js';
 import {isAfloat} from './sailing-rules.js';
 
 /** Coordinate-based environmental mix. No audio context is opened until a gesture. */
@@ -124,7 +125,7 @@ export class Outdoors {
     this.tracks.lake?.gain.setTargetAtTime(water*(s.mode==='sail'?.759+.197*clamp(s.speed/4):s.mode==='kayak'?.85:.673),t,.63);
     if(this.tracks.bike){
       const wheeled=s.mode==='bike'||s.mode==='recumbent';
-      const maxSpeed=s.mode==='recumbent'?26.82:9;
+      const maxSpeed=travelSpeed(s.mode,true);
       this.tracks.bike.gain.setTargetAtTime(wheeled?.094*clamp(s.speed/4):0,t,.15);
       this.tracks.bike.source.playbackRate.setTargetAtTime(.66+(s.mode==='recumbent'?.78:.51)*clamp(s.speed/maxSpeed),t,.21)
     }

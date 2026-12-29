@@ -1,5 +1,6 @@
 // Repeatable, ordinary input sequences for visual QA. Coordinates are player
 // starting points. Every subsequent position comes from the collision solver.
+import {travelSpeed} from '../src/travel-speeds.js';
 export const shots=[
   {id:'terrace',start:[41.15,30.75,327,-10.5],pan:[35,9.7],bearing:351,speed:1.06,seconds:4.25,time:9.6},
   {id:'stairs',start:[46.5,4.58,255,-15.3],pan:[47,6.4],bearing:311.8,speed:1.38,seconds:4,time:18.3},
@@ -19,7 +20,7 @@ export function move(player,clip,k,fps){
   const ease=t=>t*t*(3-2*t)*.84+.16*t;
   const s=ease((k+1)/frames)-ease(k/frames);
   player.turnView(clip.pan[0]*s,clip.pan[1]*s);
-  const v=clip.speed/(clip.bike?6.52:clip.inside?1.59:2.23);
+  const v=clip.speed/(clip.inside?1.59:travelSpeed(clip.bike?'bike':'walk'));
   const a=(clip.bearing-player.state.yaw)*Math.PI/180;
   player.pad=clip.bike?[0,v]:[v?Math.sin(a)*v:0,v?Math.cos(a)*v:0];
   return player.tick(1/fps);

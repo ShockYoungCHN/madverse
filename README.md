@@ -208,6 +208,8 @@ A WebGL 2 browser with JavaScript and gzip DecompressionStream support is requir
 
 ## Controls
 
+The regular bike cruises at 16 mph and reaches 23 mph with Shift. The recumbent cruises at 14 mph and tops out at 20 mph. Automatic routes slow down for turns.
+
 | Action | Desktop |
 | --- | --- |
 | Move forward or back | W / S or ↑ / ↓ |

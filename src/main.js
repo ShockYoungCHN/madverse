@@ -159,6 +159,7 @@ function mode(to){
         const top=travelSpeed(to,true);
         player.forward=wheeled?Math.max(-top,Math.min(top,front)):Math.min(2.5,Math.max(-1.5,front));
         player.side=0;player.turn=0;player.gait=0;
+        player.speed=state.speed=Math.abs(player.forward);
         if(wheeled)audio.ring();
         if(state.target)atlas.routeTo(state.target,state)
       }

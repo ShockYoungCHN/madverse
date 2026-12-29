@@ -20,7 +20,7 @@ Madverse shows the real UW–Madison. Ask three questions before you add somethi
 
 These questions are about what the game puts on campus. A visitor can still make a mistake there, such as riding through a red light.
 
-The game can stretch speed, time and money to make a visit fun. The recumbent reaches 60 mph, **Travel** jumps across campus and lunch costs play money. Everyday details such as a parked bike or a passing student are fine too. Things campus never had, such as a spaceship, are not.
+The game can stretch speed, time and money to make a visit fun. **Travel** jumps across campus and lunch costs play money. Everyday details such as a parked bike or a passing student are fine too. Things campus never had, such as a spaceship, are not.
 
 People in the game are made up. Leave out real names, faces, license plates and badge numbers.
 
