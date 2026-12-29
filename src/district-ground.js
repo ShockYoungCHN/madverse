@@ -1,4 +1,5 @@
 import {gradeLandings} from './academic-landings.js';
+import {weeksId,weeksGround} from './weeks-site.js';
 import {academicWalks} from './academic-walks.js';
 import {vetNorth,hospitalCourt} from './veterinary-site.js';
 import {educationId,educationGround} from './education-site.js';
@@ -149,6 +150,8 @@ export function gradeDistrict(w){
     const office=w.buildings.find(b=>b[0]===middletonId);
     if(office?.[6][0].length===8)middletonGround(w,office,apron,grade)
   }
+  const weeks=ez>=726&&w.buildings.find(b=>b[0]===weeksId);
+  if(weeks?.[6][0].length===22&&weeks[6][1]?.length===14)weeksGround(w,weeks,apron,grade);
   const chemistry=w.buildings.find(b=>b[0]===chemistryId);
   if(chemistry?.[6][0].length===176)chemistryCourt(w,chemistry,apron,grade);
   const lab=w.buildings.find(b=>b[0]===37749302);

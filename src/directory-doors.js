@@ -35,7 +35,7 @@ export const academicDoors = {
   103242254:[321.25,459.07,17], // Fluno Center
   39015619:[-816.929,288.649,0], // 445 Henry Mall
   39015620:[-817.78,344.45,3], // Genetics–Biotech
-  '-2071317':[-538.05,691.15,1], // Weeks Hall
+  '-2071317':[-489.448,680.628,2], // Weeks Hall, Dayton opening
   37862323:[-1515.15,-194.711,11], // Goodnight Hall
   37748615:[-1943.6,72.484,1], // Walnut Greenhouse
   107463323:[-2433.861,-60.73,23], // Health Sciences

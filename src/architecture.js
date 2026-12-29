@@ -1,3 +1,5 @@
+import {weeksId} from './weeks-site.js';
+import {weeksHall} from './district-weeks.js';
 import {educationId} from './education-site.js';
 import {educationalSciences} from './district-education.js';
 import {Batch,shade} from './mesh.js';
@@ -202,6 +204,7 @@ export function building(m,b,w,lod){
   if(id===173710620&&rings[0].length===72||id===173710621&&rings[0].length===76)return courts(m,b,w,lod);
   if(id===1543013592&&rings[0].length===50)return athletic(m,b,w,lod);
   if(id===175346220&&rings[0].length===40)return fieldHouse(m,b,w,lod);
+  if(id===weeksId&&rings[0].length===22&&rings[1]?.length===14)return weeksHall(m,b,w,lod);
   if(id===295708135&&rings[0].length===46)return chazen(m,b,w,lod);
   if(id===educationId&&rings[0].length===44)return educationalSciences(m,b,w,lod);
   if(id===38953076&&rings[0].length===68)return agriculture(m,b,w,lod);

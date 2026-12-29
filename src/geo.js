@@ -1,3 +1,4 @@
+import {weeksTrees} from './weeks-site.js';
 import {hospitalTrees} from './veterinary-site.js';
 import {clearHospital,childrensId} from './childrens-site.js';
 import {selleryPaving} from './district-sellery.js';
@@ -122,6 +123,7 @@ export class Campus {
     const babcock=this.trees.find(t=>t[0]===-1011&&t[1]===324&&t[2]===20.7);
     if(babcock){babcock[0]=-1033.84;babcock[1]=292.84;babcock[2]=5.46}
     hospitalTrees(this.trees);
+    weeksTrees(this.trees);
     yield;
     restoreLinks(this);
     this.hillWalks=hillWalks(this.roads);
