@@ -86,6 +86,16 @@ export function gradeDistrict(w){
     const i=(z-oz)*w.cols*.5+(x-ox)*.5;
     w.elevation[i]=Math.round(w.elevation[i]*(1-t)+100*h*t)
   };
+  // The 2017 raster captures the former raked seats at the southwest
+  // corner of Camp Randall. Coarser ground cells can cut through the
+  // loading lane wall. Drop only interior samples under the 2022 club.
+  // https://www.camprandallstadium.com/
+  if(ox<=-1080&&ez>=894&&w.buildings.some(b=>b[0]===-21128419)){
+    for(let x=-1080;x<=-1066;x+=2){
+      const end=x<=-1078?888:x<=-1074?890:892;
+      for(let z=880;z<=end;z+=2)grade(x,z,7.4)
+    }
+  }
   if(ox< -1281&&oz< -164)houseWalks(w,apron);
   if(w.buildings.some(b=>b[0]===39015616)){
     apron([-755.63,274.73,-749.74,274.77,-749.83,278.55,-755.76,278.49]);
