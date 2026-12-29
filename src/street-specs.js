@@ -623,10 +623,12 @@ function general(b,w,house){
   if((homes.has(kind)||kind==='yes'&&!name&&!onCampus(b)&&!amongShops(b,w)||kind==='apartments')&&h<13.5&&n<=3&&b.r<17)return houseSpec(b,w,house);
   return null
 }
+// Fieldstone shows its blocks. Stone is smooth, as on shops and new blocks.
+const walls={brick:B,fieldstone:9,stone:S,concrete:S,panel:P,stucco:SIDING,clapboard:SIDING,shingle:SIDING};
 /** The same choice, corrected by what a photograph shows. Anything that
  * the photograph does not show is left to the general type. */
 function finished(b,w,seen){
-  const {wall,roof,porch,dormer}=seen,tile=wall==='brick'?B:wall==='stone'||wall==='concrete'?S:wall==='panel'?P:SIDING;
+  const {wall,roof,porch,dormer}=seen,tile=walls[wall];
   const tint=paint(b[0],wall,seen.color),trim=seen.trim&&paint(b[0],'stone',seen.trim);
   const house={tint,tile,brick:tile===B,trim,hip:roof&&roof==='hip',flat:roof&&roof==='flat',
     porch:porch===undefined?undefined:porch>0,two:porch===undefined?undefined:porch===2,dormer,floors:4};

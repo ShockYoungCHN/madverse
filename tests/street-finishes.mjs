@@ -13,7 +13,7 @@ import {STREET_BRICK,CUT_STONE,PANELS,SIDING} from '../src/landmark-surfaces.js'
 
 const load=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
 const h=load('height'),world=new Campus(JSON.parse(load('campus')),new Int16Array(h.buffer,h.byteOffset,h.length/2));
-const tiles={brick:STREET_BRICK,stone:CUT_STONE,concrete:CUT_STONE,panel:PANELS,stucco:SIDING,clapboard:SIDING,shingle:SIDING};
+const tiles={brick:STREET_BRICK,fieldstone:9,stone:CUT_STONE,concrete:CUT_STONE,panel:PANELS,stucco:SIDING,clapboard:SIDING,shingle:SIDING};
 const types=new Set([undefined,'house','walkup','slab','modern','shop']);
 const mapped=new Map(world.buildings.map(b=>[b[0],b])),count={};
 for(const [id,seen] of finishes){
