@@ -20,7 +20,7 @@ const suites={
   rides:{node:'recumbent-fit paddler',browser:'recumbent kayak'},
   layout:{node:'launch-touch',browser:'madverse launch-pad-dom indoor-layout vehicle-layout sailing-layout flamingo-layout two-tabs'},
   entry:{node:'asset-recovery',browser:'release-recovery madverse'},
-  campus:{node:'arrival arrival-worker multipart roof-coverage horizon quay terrace-level terrace-botany terrace-sculpture landmarks armory-exterior armory-shadow armory-ray ray-budget landmark-shadow jump drone',
+  campus:{node:'arrival arrival-worker multipart roof-coverage horizon quay terrace-level terrace-botany terrace-sculpture landmarks stair-walk armory-exterior armory-shadow armory-ray ray-budget landmark-shadow jump drone',
     browser:'ray-shaders facade-fallback auto-quality'},
   point:{node:'progress-point'},
   alumni:{node:'alumni-steps'},
@@ -93,7 +93,7 @@ const rules=[
   [/^src\/(arbor|botany|foliage|leaf-|tree|twig-|grass-|lawn-|meadow|fescue|near-canopy|shoot\.|petiole|scaffolds|woodbine|woodland|landscape|groves|understory)/, 'foliage'],
   [/^src\/(ray-|light-|optics|temporal|irradiance|penumbra|distant-shadow|local-light|aperture|weather|closeup)/, 'campus foliage visitors optics'],
   [/^src\/(ground-view|stamp|wildlife)/, 'foliage'],
-  [/^src\/(architect|armory-|arrival-|building-|landmark|hall-steps|terrace|quay|library-|portico-|horizon|porter-|union-|street-|monuments|shop-windows)/, 'campus'],
+  [/^src\/(architect|armory-|arrival-|building-|landmark|hall-steps|dead-end|terrace|quay|library-|portico-|horizon|porter-|union-|street-|monuments|shop-windows)/, 'campus'],
   [/^src\/(bandstand|temin-bridge|mall-furniture|enamel|frances|scenery-build|ashman|white-site|state-street|partitions)/, 'campus'],
   [/^src\/(highlights|photo-session|pocket|[^/]+\.css$)/, 'layout'],
   [/^(survey\.html|src\/survey\.js)$/, 'travel rides campus']

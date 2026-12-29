@@ -8,6 +8,7 @@ import {sailingWater} from './sailing-chart.js';
 import {isAfloat,boatClearance} from './sailing-rules.js';
 import {sailingView} from './sailing-view.js';
 import {bridgeBlocked,bridgeDeck,bridgeFloor} from './park-bridge.js';
+import {deadEnd} from './dead-end.js';
 import {clamp,dist,mix,RAD,TAU,wrap} from './geo.js';
 
 // A safe seat can still face a bow stop, finger pier or the water. Keep
@@ -43,7 +44,7 @@ export class Player {
     this.world=world;this.state=state;this.audio=audio;this.notice=notice;
     this.keys=new Set();this.speed=0;this.turn=0;this.tilt=0;this.bob=0;this.distance=0;this.gait=0;
     this.recumbentTravel=0;
-    this.forward=this.side=0;this.pad=[0,0];this.stickBoost=false;
+    this.forward=this.side=this.stuck=0;this.pad=[0,0];this.stickBoost=false;
     this.goal=null;this.warnings={};this.touchDown();
     this.sail=new Sailing(this);
   }
@@ -315,6 +316,7 @@ export class Player {
       const target=this.chair?this.chair.at.y+.766:this.inside?s.foot+this.hop+1.65:kayak?.86:s.foot+(recumbent?1.02:bike?1.62:1.71);
       this.eye=mix(this.eye,target,1-Math.exp(-eyeResponse*delta));
     }
+    const noWay=deadEnd(this,blocked==='wall'&&moved<.08*dt,front||side,dt,recumbent?.33:bike?.302:WALK_RADIUS);
     if(blocked&&moved<.08*dt&&performance.now()>this.lastNotice){
       const words={
         lake:'Water’s edge · try a pier, Kayak or Sail',
@@ -324,7 +326,8 @@ export class Player {
         mooring:'Steer around the moored boats',
         boundary:'You’ve reached the edge of the campus tour',
         building:'Follow the wall to a public entrance',
-        table:'Steer around the tables'
+        table:'Steer around the tables',
+        wall:noWay&&'No way through here'
       };
       if(words[blocked]){this.notice(words[blocked]);this.lastNotice=performance.now()+5700}
     }

@@ -137,8 +137,17 @@ class Paths {
       Math.max(a.z,b.z)>243 && Math.min(a.z,b.z)<260;
     const nearWall=bridge && bridgeBlocked(a.x,a.z,.331);
     const radius=nearWall && bridgeBlocked(a.x,a.z,.302) ? .219 : .302;
+    // A walker can stand closer to a wall, a tree or a door than a route
+    // keeps. Start with that distance and widen it within the first step.
+    const tight=a.mode==='walk'&&this.world.collide(a.x,a.z,.385);
+    const room=(x,z)=>tight?Math.min(.385,.219+.2*dist(a.x,a.z,x,z)):.385;
     const length=distance(a,b),n=Math.ceil(length/(bridge?.047:.49));
     const dx=(b.x-a.x)/n,dz=(b.z-a.z)/n;
+    // At first there is no room to spare, not even for the end of a rail.
+    if (tight) for (let d=.01;d<Math.min(.5,length);d+=.01) {
+      const x=a.x+(b.x-a.x)*d/length,z=a.z+(b.z-a.z)*d/length;
+      if (this.world.collide(x,z,room(x,z))) return false;
+    }
     // Shortcuts to a nearby road must also respect the embankment and
     // railings. Mapped bridge edges already connect at the correct level.
     const cut=!a.edges&&(nearOverpass(a.x,a.z)||nearOverpass(b.x,b.z));
@@ -150,12 +159,13 @@ class Paths {
       // a 49 cm interval in open space. Near obstacles, sample every
       // 9.8 cm to catch the square ends of walls and stair railings.
       if (bridge||length<=.1) {
-        if (this.world.collide(x,z,.385)) return false;
+        if (this.world.collide(x,z,room(x,z))) return false;
       } else if (this.world.collide(x-dx*.5,z-dz*.5,.58)) {
         for (let j=0;j<5;j++) {
-          if (this.world.collide(x-dx*j*.2,z-dz*j*.2,.385)) return false;
+          const u=x-dx*j*.2,v=z-dz*j*.2;
+          if (this.world.collide(u,v,room(u,v))) return false;
         }
-      } else if (i===n&&this.world.collide(x,z,.385)) return false;
+      } else if (i===n&&this.world.collide(x,z,room(x,z))) return false;
       if(cut){
         const g=this.world.floor(x,z);
         if(Math.abs(g-last)>.233||bridgeBlocked(x,z,.331,last))return false;
@@ -745,7 +755,7 @@ export class Atlas {
     this.base.k=this.miniBase.k=0
   }
   plan(place,state) {
-    const start={x:state.x,z:state.z};
+    const start={x:state.x,z:state.z,mode:state.mode};
     if(isAfloat(state.mode)){
       const chart=this.world.waterways,sail=state.mode==='sail';
       if(!this.channel||this.channel.chart!==chart||!!this.channel.sailing!==sail)

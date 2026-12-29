@@ -100,7 +100,52 @@ const loader=registerHooks({load(url,context,next) {
   return next(url,context);
 }});
 const {Atlas}=await import('../src/atlas.js');
+const {AtlasDirectory}=await import('../src/atlas-directory.js');
 loader.deregister();
+
+// Two tabs save the switches for the names on the map and in the scene
+// together. A click changes one and keeps what another tab saved for the
+// other. Storage may be damaged, full or switched off.
+{
+  let save=null,full=false,off=false;
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem(){if(off)throw Error('denied');return save},
+    setItem(key,text){if(off||full)throw Error('denied');save=text}
+  }});
+  const tab=()=>{
+    const shown={},button=key=>({setAttribute:(_,on)=>{shown[key]=on==='true'}});
+    const d=Object.assign(Object.create(AtlasDirectory.prototype),
+      {atlas:{action:button,request(){}},mapLabels:true,sceneLabels:false});
+    d.load();d.switches();
+    const read=()=>[shown['map-labels'],shown['scene-labels']];
+    return {read,map(){d.act('map-labels');return read()},scene(){d.act('scene-labels');return read()}}
+  };
+  const a=tab(),b=tab();
+  assert.deepEqual(a.map(),[false,false]);
+  assert.deepEqual(b.scene(),[false,true],'the other tab put the map names back');
+  assert.deepEqual(tab().read(),[false,true]);
+  // A click always flips what this tab shows, whatever was saved.
+  assert.deepEqual(a.map(),[true,true]);
+  assert.deepEqual(b.map(),[true,true]);
+  assert.deepEqual(b.map(),[false,true]);
+  full=true;
+  assert.deepEqual(b.map(),[true,true]);
+  assert.deepEqual(b.scene(),[true,false],'a click that could not be saved is lost');
+  full=false;
+  for(const text of ['{',']','5','null','[]','{"map":1}']){
+    save=text;
+    assert.deepEqual(tab().read(),[true,false],text);
+    const c=tab();
+    assert.deepEqual(c.map(),[false,false]);
+    save=text;
+    assert.deepEqual(c.scene(),[false,true],text);
+    assert.equal(save,'{"map":false,"scene":true}')
+  }
+  off=true;
+  const c=tab();
+  assert.deepEqual([c.read(),c.map(),c.scene(),c.map()],[[true,false],[false,false],[false,true],[true,true]]);
+  delete globalThis.localStorage
+}
 const asset=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
 const h=asset('height');
 const world=new Campus(JSON.parse(asset('campus')),new Int16Array(h.buffer,h.byteOffset,h.byteLength/2));
