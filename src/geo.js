@@ -105,6 +105,10 @@ export class Campus {
     // before indexing the tree for walking, shadows and reflections.
     const pyle=this.trees.find(t=>t[0]===165&&t[1]===110&&t[2]===15.2);
     if(pyle){pyle[0]=168.8;pyle[1]=112}
+    // UW Housing's 2024 entrance view places a small evergreen by
+    // the Waters mailbox. Keep the eastern ramp clear of the crown.
+    const waters=this.trees.find(t=>t[0]===-559&&t[1]===42&&t[2]===5.5);
+    if(waters){waters[0]=-576.7;waters[1]=36.8;waters[3]=1}
     yield;
     restoreLinks(this);
     this.hillWalks=hillWalks(this.roads);

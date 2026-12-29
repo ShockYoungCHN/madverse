@@ -1,4 +1,5 @@
 import {labEdge,underLab} from './district-arcade.js';
+import {watersGround} from './district-waters-site.js';
 
 // New construction postdating the 2017 terrain. Retain compact public
 // outlines at grade and use separate outlines for the cantilevers.
@@ -127,13 +128,7 @@ export function gradeDistrict(w){
     apron([...underLab(30.8,4.66),...underLab(36.24,4.66),
       ...underLab(35.785,20),...underLab(30.8,20)]);
   }
-  if(ox<=-666&&oz<=-48){
-    // Waters Hall. The gridded survey cuts off the two sides of the
-    // central Observatory Drive landing, dropping the outside doors
-    // almost a metre below the stair hall. Retain the lower side paths.
-    apron([-574.7,30,-561.1,30.88,-560.9,37.86,-574.81,37.16]);
-    for(let x=-572;x<=-564;x+=2)for(let z=30;z<=36;z+=2)grade(x,z,26.735);
-  }
+  if(ox<=-666&&oz<=-48)watersGround(w,apron,grade);
   if(ox<=-1740&&oz<=-154){
     // Observatory Drive. Restore continuous paths to both sides of the
     // Bakke entrance court, where the old Natatorium lawn had remained.

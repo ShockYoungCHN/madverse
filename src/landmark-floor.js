@@ -4,6 +4,7 @@ import {unionBase,unionAxis,frontFloor,frontWall,pyleFloor,pyleWall} from './por
 import {stockFloor,stockWall} from './stock-steps.js';
 import {farmApproach,farmRail,lathropApproach,lathropRail,plazaFloor} from './district-climbs.js';
 import {labSlab,labRailing} from './district-arcade.js';
+import {watersFloor} from './district-waters-site.js';
 import {lutherFloor,lutherWall} from './luther-site.js';
 import {libraryFloor,libraryWall} from './library-steps.js';
 import {alumniFloor} from './alumni-steps.js';
@@ -74,6 +75,7 @@ export function unionFloor(x,z,ground){
   if(x> -848&&x< -827&&z>159&&z<171)return farmApproach(x,z,ground);
   if(x> -1238&&x< -1228&&z>212&&z<220)return stockFloor(x,z,ground);
   if(x> -258&&x< -234&&z>377&&z<398)return lathropApproach(x,z,ground);
+  if(x> -562&&x< -553&&z>31&&z<46)return watersFloor(x,z,ground);
   if(x> -262&&x< -220&&z> -40&&z< -31)return labSlab(x,z,ground);
   if(x> -320&&x< -292&&z>171&&z<203)return summitFloor(x,z,ground);
   if(z>141&&z<214&&x>26&&x<44)return societyFloor(x,z,ground);
