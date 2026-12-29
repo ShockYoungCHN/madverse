@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import * as T from 'three';
 import {Campus,RAD,closest,dist} from '../src/geo.js';
 import {stand} from '../src/foliage.js';
+import {STOP} from '../src/life-enamel.js';
 import {Street} from '../src/street.js';
 import {Terrace} from '../src/terrace.js';
 import {stopApproaches} from '../src/stops.js';
@@ -91,7 +92,40 @@ for(const {x,z} of signs){
   assert(doors.every(([a,b])=>dist(a,b,x,z)>3),at+'blocks a door');
 }
 
-// The white of a sign lies 8 mm behind its red face. This order keeps it there.
+// Check the actual batched panels at all three distances. The front has a
+// single continuous texel scale, and the same triangles show the metal back.
+{
+  const sign=props.find(o=>o.kind==='stop'&&dist(o.x,o.z,-1932.41,836.86)<.4);
+  const step=street.tiles.step,x=Math.floor(sign.x/step)*step,z=Math.floor(sign.z/step)*step;
+  const key=street.tiles.key(x,z);
+  for(const [lod,d] of [[0,-5],[1,34],[2,97]]){
+    street.update(x-d,z+step/2,0);
+    while(street.todo.length)street.update(x-d,z+step/2,0);
+    const entry=street.visible.get(key);
+    assert.equal(entry.lod,lod);
+    const {geometry:g,material}=entry.mesh;
+    const {position,normal,uv,tile}=g.attributes;
+    assert.equal(material,street.surface);
+    const stops=entry.items.filter(o=>o.kind==='stop');
+    const face=i=>tile.getX(i)===STOP;
+    assert.equal(tile.array.filter(t=>t===STOP).length,8*stops.length);
+    let triangles=0;
+    const P=i=>new T.Vector3().fromBufferAttribute(position,i);
+    for(let i=0;i<g.index.count;i+=3){
+      const a=g.index.getX(i);
+      if(!face(a))continue;
+      const b=g.index.getX(i+1),c=g.index.getX(i+2);
+      assert(face(b)&&face(c));
+      const n=P(b).sub(P(a)).cross(P(c).sub(P(a))).normalize();
+      assert(n.dot(new T.Vector3().fromBufferAttribute(normal,a))>.999);
+      for(const j of [b,c])assert(Math.abs(P(j).distanceTo(P(a))-
+        .762*Math.hypot(uv.getX(a)-uv.getX(j),uv.getY(a)-uv.getY(j)))<.0003);
+      triangles++
+    }
+    assert.equal(triangles,6*stops.length)
+  }
+}
+// Retain world-to-view precision along distant approaches.
 assert.match(street.surface.vertexShader,/gl_Position=projectionMatrix\*\(viewMatrix\*p\)/);
 
 const near=(x,z,r)=>signs.filter(s=>dist(s.x,s.z,x,z)<r);

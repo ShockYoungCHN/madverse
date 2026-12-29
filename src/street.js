@@ -10,7 +10,7 @@ import {Batch,shade} from './mesh.js';
 import {PI, TAU, RAD, bbox, clamp, closest, dist, Grid, inPolygon, random} from './geo.js';
 import {lamp as mallLamp,planter as mallPlanter,furnishMall,shelter} from './mall-furniture.js';
 import {car} from './life-motor.js';
-import {finish} from './life-enamel.js';
+import {finish,STOP} from './life-enamel.js';
 import {StreetShadows} from './life-shadows.js';
 import {tourer,parkBicycle} from './commuter.js';
 import {completeSignals,crossing,setSignalClock} from './signals.js';
@@ -256,25 +256,14 @@ function daytonPole(m,lod){
   m.box(0,2.075,.16,.078,.144,.013,0xcbb796)
 }
 
-function stopSign(m,level){
+// R1-1, measured across the flats. All six triangles share an
+// enamel face and continuous UVs. Its rear is bare metal.
+function stopSign(m){
   m.cyl(0,1.27,-.044,.031,2.727,0x899089,5);
-  for(const [r,z,c] of [[.388,0,0xf4ece2],[.359,.008,0xcc1925]]){
-    const pt=i=>[r*Math.cos((i+.5)*PI/4),2.31+r*Math.sin((i+.5)*PI/4),z];
-    for(let i=0;i<8;i++)m.tri([0,2.31,z],pt(i),pt(i+1),c)
-  }
-  if(level===0){
-    const letters=[[[1,1.74],[.8,2],[.19,2],[0,1.8],[0,1.32],[1,.78],[1,.22],[.81,0],[.18,0],[0,.22]],
-      [[0,2],[1,2],[.5,2],[.5,0]],[[.22,0],[.78,0],[1,.26],[1,1.74],[.78,2],[.22,2],[0,1.74],[0,.26],[.22,0]],
-      [[0,0],[0,2],[.76,2],[1,1.75],[1,1.21],[.76,.95],[0,.95]]];
-    letters.forEach((points,j)=>{
-      let prev;
-      for(const [x,y] of points){
-        const pt=[-.229+j*.122+.088*x,2.227+y*.084,.021];
-        if(prev)rail(m,prev,pt,.012,0xfff8e8,5);
-        prev=pt
-      }
-    })
-  }
+  const a=.381,b=a*(Math.SQRT2-1),start=m.tile.length;
+  for(const [x,y] of [[a,b],[b,a],[-b,a],[-a,b],[-a,-b],[-b,-a],[b,-a],[a,-b]])
+    m.v([x,2.31+y,0],[0,0,1],[1,1,1],.5+x/(2*a),.5+y/(2*a),STOP);
+  for(let i=1;i<=6;i++)m.idx.push(start,start+i,start+i+1)
 }
 function bus(m){
   m.cyl(0,1.33,0,.039,2.925,0x69757d,6);
@@ -356,7 +345,7 @@ function renderProps(group,surface,lod,world){
       case 'street_lamp': lantern(m,lod,o.side); break;
       case 'traffic_signals': crossing(m,o,lod); break;
       case 'utility-pole': daytonPole(m,lod);break;
-      case 'stop': stopSign(m,lod); break;
+      case 'stop': stopSign(m); break;
       case 'bus_stop': bus(m); break;
       case 'flagpole': pole(m); break;
       case 'car': if(lod<2)car(m,o,lod); break;
