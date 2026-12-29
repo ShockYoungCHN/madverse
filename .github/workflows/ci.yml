@@ -5,14 +5,43 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    outputs:
+      world: ${{ steps.plan.outputs.world }}
+      node: ${{ steps.plan.outputs.node }}
+      browser: ${{ steps.plan.outputs.browser }}
+      portable: ${{ steps.plan.outputs.portable }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check CI selection and plan this build
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          node --test tests/ci.mjs
+          node scripts/ci.mjs
+      - name: Verify film links, sharing and timelines
+        if: steps.plan.outputs.film == 'true'
+        run: |
+          node tests/watch.mjs
+          node tests/watch-share.mjs
+          node tests/reel-check.mjs
+
   world:
     name: Public world server
+    needs: build
+    if: needs.build.outputs.world == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,127 +65,72 @@ jobs:
           go run ./cmd/load -players 20 -rounds 30 -chat
           go run ./cmd/load -players 101 -dense -rounds 30 -chat
 
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build production bundle
-        run: npm run build
-
   test:
     name: E2E & Vehicle Tests
-    runs-on: ubuntu-latest
     needs: build
+    if: needs.build.outputs.node || needs.build.outputs.browser || needs.build.outputs.portable == 'true'
+    runs-on: ubuntu-latest
+    env:
+      NODE_TESTS: ${{ needs.build.outputs.node }}
+      BROWSER_TESTS: ${{ needs.build.outputs.browser }}
+      GAME_URL: http://127.0.0.1:5174
+      URL: http://127.0.0.1:5174
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm run build
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check lake activities and building entry
+      - name: Run selected Node checks
+        if: env.NODE_TESTS
         run: |
-          node --test tests/pool-sim.mjs tests/pool-opponent.mjs
-          node tests/regatta.mjs
-          node tests/regatta-log.mjs
-          node tests/regatta-marks.mjs
-          node tests/sailing.mjs
-          node tests/sailing-geometry.mjs
-          node tests/sailing-traffic.mjs
-          node tests/fishing-sim.mjs
-          node tests/fishing-view.mjs
-          node tests/fishing-water.mjs
-          node tests/launch-touch.mjs
-          node tests/arrival.mjs
-          node tests/watch.mjs
-          node tests/watch-share.mjs
-          node tests/reel-check.mjs
-          node tests/arrival-worker.mjs
-          node tests/multipart.mjs
-          node tests/roof-coverage.mjs --all
-          node tests/quay.mjs
-          node tests/terrace-level.mjs
-          node tests/terrace-sculpture.mjs
-          node tests/tree-view.mjs
-          node tests/armory-shadow.mjs
-          node tests/armory-ray.mjs
-          node tests/landmark-shadow.mjs
-          node tests/roadside.mjs
-          node tests/roadside-signals.mjs
-          node tests/life-traffic.mjs
-          node tests/dining-doors.mjs
-          node tests/indoor.mjs
-          node tests/asset-recovery.mjs --node
-
-      - name: Check visitor models, clothing, contacts and reflections
-        run: |
-          node tests/visitor-arrival.mjs
-          node tests/visitor-wardrobe.mjs
-          node tests/visitor-cast.mjs
-          node tests/visitor-attention.mjs
-          node tests/visitor-accessories.mjs
-          node tests/visitor-reflections.mjs
-          node tests/visitor-lens.mjs
-          node tests/world-avatars.mjs
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Build & verify standalone portable package
-        run: |
-          npm run build
-          mkdir -p /tmp/mendota-dist
-          npm run package -- /tmp/mendota-dist
-          npm run test:portable -- /tmp/mendota-dist
-
-      - name: Check WebGL texture limits and run vehicle tests
-        env:
-          GAME_URL: http://127.0.0.1:5174
-        run: |
-          npx vite --host 127.0.0.1 --port 5174 --strictPort &
-          SERVER_PID=$!
-          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
-          for i in $(seq 1 30); do
-            if curl -sf "$GAME_URL/" >/dev/null; then
-              break
-            fi
-            sleep 1
+          for test in $NODE_TESTS; do
+            file="tests/$test.mjs"
+            echo "Checking $test"
+            case "$test" in
+              asset-recovery) node "$file" --node ;;
+              roof-coverage) node "$file" --all ;;
+              *) node "$file" ;;
+            esac
           done
-          export CHROME="$(node -p "require('playwright').chromium.executablePath()")"
-          URL="$GAME_URL" node tests/pool-view.mjs
-          URL="$GAME_URL" node tests/regatta-map.mjs
-          URL="$GAME_URL" RACE=1 node tests/sailing-layout.mjs
-          node tests/launch-pad-dom.mjs
-          node tests/release-recovery.mjs
-          node tests/madverse.mjs
-          node tests/visitor-grip.mjs
-          node tests/leaf-lighting.mjs
-          URL="$GAME_URL" node tests/ray-shaders.mjs
-          URL="$GAME_URL" OUT="$RUNNER_TEMP" node tests/facade-fallback.mjs
-          URL="$GAME_URL" STYLES=dist/assets node tests/indoor-layout.mjs
-          MOBILE=1 node tests/vehicle-layout.mjs
-          MOBILE=0 node tests/vehicle-layout.mjs
-          if [ -f tests/recumbent.mjs ]; then
-            node tests/recumbent.mjs
+
+      - name: Use Chrome on the runner or the pinned Playwright Chromium
+        if: env.BROWSER_TESTS || needs.build.outputs.portable == 'true'
+        run: |
+          if ! chrome=$(command -v google-chrome); then
+            npx playwright install --no-shell chromium
+            chrome=$(node -p "require('playwright').chromium.executablePath()")
           fi
-          if [ -f tests/kayak.mjs ]; then
-            node tests/kayak.mjs
-          fi
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+
+      - name: Verify standalone portable package
+        if: needs.build.outputs.portable == 'true'
+        run: |
+          npm run package -- "$RUNNER_TEMP/mendota-dist"
+          npm run test:portable -- "$RUNNER_TEMP/mendota-dist"
+
+      - name: Run selected browser checks
+        if: env.BROWSER_TESTS
+        run: |
+          node_modules/.bin/vite --host 127.0.0.1 --port 5174 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused "$GAME_URL/" >/dev/null
+          for test in $BROWSER_TESTS; do
+            file="tests/$test.mjs"
+            echo "Checking $test"
+            case "$test" in
+              sailing-layout) RACE=1 node "$file" ;;
+              facade-fallback) OUT="$RUNNER_TEMP" node "$file" ;;
+              indoor-layout) STYLES=dist/assets node "$file" ;;
+              vehicle-layout)
+                MOBILE=1 node "$file"
+                MOBILE=0 node "$file" ;;
+              *) node "$file" ;;
+            esac
+          done

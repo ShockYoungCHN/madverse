@@ -1,0 +1,128 @@
+// Node built-ins only: the planning job runs before npm ci. Keep each test's
+// name here so a change to the test itself always runs that check.
+import {execFileSync} from 'node:child_process';
+import {appendFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+
+const suites={
+  rooms:{node:'rooms friends world-avatars room-profiles player-profile'},
+  pool:{node:'pool-sim pool-opponent',browser:'pool-view'},
+  lake:{node:'regatta regatta-log regatta-marks sailing sailing-geometry sailing-traffic fishing-sim fishing-view fishing-water',
+    browser:'regatta-map sailing-layout'},
+  travel:{node:'jump drone characters riding-speeds guide launch-touch',
+    browser:'launch-pad-dom vehicle-layout'},
+  rides:{browser:'recumbent kayak'},
+  layout:{node:'launch-touch',browser:'madverse launch-pad-dom indoor-layout vehicle-layout sailing-layout'},
+  entry:{node:'asset-recovery',browser:'release-recovery madverse'},
+  campus:{node:'arrival arrival-worker multipart roof-coverage quay terrace-level terrace-sculpture armory-shadow armory-ray landmark-shadow jump drone',
+    browser:'ray-shaders facade-fallback'},
+  roads:{node:'roadside roadside-signals life-traffic'},
+  shaders:{browser:'ray-shaders'},
+  indoors:{node:'dining-doors indoor',browser:'indoor-layout'},
+  foliage:{node:'tree-view',browser:'leaf-lighting ray-shaders'},
+  visitors:{node:'visitor-arrival visitor-wardrobe visitor-cast visitor-attention visitor-accessories visitor-reflections visitor-lens world-avatars characters',
+    browser:'visitor-grip'}
+};
+const client=Object.keys(suites).join(' ');
+const full='world film portable '+client;
+
+// First matching rule per path. Unclassified files (including new CI or
+// configuration) run everything. A mixed PR gets the union, never just one.
+const rules=[
+  [/^(docs\/(watch\/|reels\.md$)|tests\/(watch|reel)[.-])/, 'film'],
+  [/^(docs\/screenshots\/|\.github\/(ISSUE_TEMPLATE\/|pull_request_template\.md$))|^((docs|tests)\/)?[^/]+\.md$/, ''],
+  [/^(server\/go\/|\.dockerignore$)/, 'world'],
+  [/^(server\/(local\.mjs|meeting\.js|site\.js)$|drizzle\/|scripts\/build-rooms\.mjs$|vite\.rooms\.config\.js$)/, 'rooms'],
+  // The Go world mirrors the profile, character, wire and floor definitions.
+  [/^src\/profile\.js$/, 'world rooms'],
+  [/^src\/characters\.js$/, 'world rooms visitors travel rides'],
+  [/^src\/world\.js$/, 'world rooms entry'],
+  [/^src\/room-wire\.js$/, 'world rooms travel rides layout'],
+  [/^src\/(indoor-level|redgym-plan)\.js$/, 'world rooms indoors campus travel film'],
+  [/^src\/(room-ui\.|world-chat\.|chat-|player-profile\.)/, 'rooms layout'],
+  [/^src\/(room-|friend-room\.)/, 'rooms'],
+  [/^(scripts\/(package|standalone)\.mjs|tests\/portable\.mjs|public\/credits\.txt)$/, 'portable'],
+  [/^index\.html$/, 'film portable '+client],
+  [/^(package(-lock)?\.json|vite\.config\.js|src\/(main|runtime|game-assets|texture-loader|[^/]+-worker)\.js|scripts\/visitor-packs\.mjs)$/, 'portable '+client],
+  [/^src\/activities\.js$/, 'portable entry layout'],
+  [/^public\/(art\/characters\/|world\/visitors\.gz$)/, 'portable visitors rooms'],
+  [/^public\//, 'portable '+client],
+  [/^src\/(geo|player|interface|stream|people|light|mesh|surface|frame-gate)\.js$/, client],
+  [/^src\/(places|destinations|teaching-data|dining|indoor-sites|rathskeller-plan)\.js$/, 'film indoors travel rooms layout'],
+  [/^(scripts\/(activities|menu-guide)\.mjs|tests\/(seasons|share)\.mjs)$/, 'entry travel layout'],
+  [/^(scripts\/portraits\.mjs|tests\/friends-)/, 'rooms visitors'],
+  [/^src\/character/, 'rooms travel rides visitors layout'],
+  [/^src\/(travel-speeds|bicycle|recumbent|commuter|cockpit-|ride-icons)/, 'travel rides'],
+  [/^src\/(kayak|lake\.)/, 'travel rides lake shaders'],
+  [/^src\/guide\./, 'travel'],
+  [/^src\/(atlas|drone|wayfinding)/, 'travel layout'],
+  [/^src\/pool[.-]/, 'pool indoors'],
+  [/^src\/(sailing|regatta|fishing|water-|waterfront|paddle-|mendota-|ripples|shallows|creek|audio\.)/, 'lake travel layout'],
+  [/^src\/(indoor|college-|redgym|rathskeller|snack|servings|counters|directory-)/, 'indoors layout'],
+  [/^src\/life-traffic-surface\.js$/, 'roads shaders'],
+  [/^(src\/(road|oneway|signals|life-traffic|crossings)|scripts\/oneway\.mjs)/, 'roads'],
+  [/^src\/(ground\.|street\.|henry|district-|campus-surfaces|overpasses|walk-|park-bridge|hill-paths|ramp|trail)/, 'roads campus travel'],
+  [/^src\/(life[.-]|visitor-)|^scripts\/visitor-/, 'visitors rooms'],
+  [/^src\/(arbor|botany|foliage|leaf-|tree|twig-|grass-|lawn-|meadow|fescue|near-canopy|shoot\.|petiole|scaffolds|woodbine|woodland|landscape|groves|understory)/, 'foliage'],
+  [/^src\/(ray-|light-|optics|temporal|irradiance|penumbra|distant-shadow|local-light|aperture|weather|closeup)/, 'campus foliage visitors'],
+  [/^src\/(ground-view|stamp|wildlife)/, 'foliage'],
+  [/^src\/(architect|armory-|arrival-|building-|landmark|terrace|quay|library-|portico-|horizon|porter-|union-|street-|monuments|shop-windows)/, 'campus'],
+  [/^src\/(bandstand|temin-bridge|mall-furniture|enamel|frances|scenery-build|ashman|white-site|state-street|partitions)/, 'campus'],
+  [/^src\/(highlights|photo-session|pocket|[^/]+\.css$)/, 'layout'],
+  [/^(survey\.html|src\/survey\.js)$/, 'travel rides campus']
+];
+
+const words=s=>s?s.split(' '):[];
+for(const [,names] of rules)for(const name of words(names))
+  if(!words(full).includes(name))throw Error('Unknown CI suite '+name);
+const known=new Map();
+for(const suite of Object.values(suites))
+  for(const [kind,tests] of Object.entries(suite))
+    for(const name of words(tests))known.set('tests/'+name+'.mjs',{kind,name});
+
+export function select(files){
+  const run=new Set(),checks={node:new Set(),browser:new Set()};
+  for(const path of files??['']){
+    const test=known.get(path);
+    if(test)checks[test.kind].add(test.name);
+    else{
+      // Non-CI helpers such as tests/recumbent-live.mjs exercise the
+      // corresponding source family. Never run a path supplied by the diff.
+      const source=path.replace(/^tests\/(.+)\.mjs$/,'src/$1.js');
+      const match=rules.find(([pattern])=>pattern.test(path)||pattern.test(source));
+      for(const lane of words(match?.[1]??full))run.add(lane)
+    }
+  }
+  for(const [name,suite] of Object.entries(suites))if(run.has(name))
+    for(const [kind,tests] of Object.entries(suite))
+      for(const test of words(tests))checks[kind].add(test);
+  return {world:run.has('world'),film:run.has('film'),portable:run.has('portable'),
+    node:[...checks.node].join(' '),browser:[...checks.browser].join(' ')}
+}
+
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+export function changed(event,before,run=git){
+  try{
+    let base;
+    if(event==='pull_request'){
+      run('rev-parse','--verify','HEAD^2'); // require GitHub's synthetic merge
+      base='HEAD^1'
+    }else if(event==='push'&&/^[a-f0-9]{40}$/.test(before)&&!/^0+$/.test(before)){
+      run('merge-base','--is-ancestor',before,'HEAD');
+      base=before
+    }else return null;
+    // Treat a rename as deletion + addition, including unusual filenames.
+    return run('diff','--name-only','--no-renames','-z',base,'HEAD','--').split('\0').filter(Boolean)
+  }catch{
+    // A shallow checkout can lack the old tip of a multi-commit push.
+    return null
+  }
+}
+
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const files=changed(process.env.GITHUB_EVENT_NAME,process.env.BEFORE);
+  const plan=select(files);
+  console.log(files?files.length+' changed paths':'Full verification',plan);
+  if(process.env.GITHUB_OUTPUT)for(const [key,value] of Object.entries(plan))
+    appendFileSync(process.env.GITHUB_OUTPUT,key+'='+value+'\n')
+}
