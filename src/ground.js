@@ -151,7 +151,9 @@ void main(){
   #endif
   vec3 color1=mix(mix(gravel,blocks,m.r),mix(forest,vec3(.98,.69,.23),m.r),m.g);
   base=mix(mix(color0,color1,m.b),understory,woodland);
-  #ifdef REC_COURTS
+  #ifdef NIELSEN_COURTS
+    base=nielsenSurface(base,asphalt,p);
+  #elif defined(REC_COURTS)
     base=recSurface(base,asphalt,gravel,p,detail);
   #endif
   ${walkEdges}
@@ -264,7 +266,7 @@ function splat(world,x,z,scale){
     if(area[0]!==n)continue;
     // An acrylic court has asphalt relief. Its geometry still
     // belongs to the athletic layer, separate from parking lots.
-    const court=n===7&&(world.coleSurfaces?.[0]===area||world.eastCourts?.includes(area));
+    const court=n===7&&(world.coleSurfaces?.[0]===area||world.eastCourts?.includes(area)||world.nielsenCourts===area);
     shape(terrainColors[court?2:n],area[1]);
     if(world.islands.has(area))for(const p of world.islands.get(area))shape(terrainColors[0],p);
   }
@@ -379,7 +381,8 @@ export function buildGround(w,light,x,z,lod,walk){
   const extra=bank?{shoulders:{value:bank},tileOrigin:{value:new T.Vector2(x,z)}}:{};
   const defines=bank?{TEMIN:1}:{};
   if((z===128&&x>=128)||(z===256&&x>=768))defines.STATE_MALL=1;
-  if(recTile(w,x,z))defines.REC_COURTS=1;
+  if(w.nielsenCourts&&w.areasGrid.get(x,z).includes(w.nielsenCourts))defines.NIELSEN_COURTS=1;
+  else if(recTile(w,x,z))defines.REC_COURTS=1;
   if(fieldTile(w,x,z))defines.LAKESHORE_FIELDS=1;
   extra.grassMap={value:grassField()};
   if(!lod&&walk){defines.WALK_FIELD=1;Object.assign(extra,walk.u)}

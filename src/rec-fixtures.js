@@ -1,16 +1,21 @@
-// Observatory Drive and Witte court furnishings. Positions are measured
+// Cole, Witte and Nielsen court furnishings. Positions are measured
 // on the same axes as the playing surface in rec-courts.js.
-import {at,west,east,hoops,sand,witte,lights} from './rec-courts.js';
+import {at,west,east,hoops,sand,witte,lights,nielsen} from './rec-courts.js';
+import {outdoorTennis} from './rec-nielsen.js';
 import {fieldPlan,fieldLight} from './lakeshore-fields.js';
 
 export function recFixtures(w,tiles,add){
-  if(!w.coleSurfaces&&!w.wittePits)return;
+  if(!w.coleSurfaces&&!w.wittePits&&!w.nielsenCourts)return;
   const {place,rail,block}=fieldPlan(w,tiles);
   const net=(site,u,v,r)=>{
     const [x,z]=at(site,u,v);
-    place('net',x,z,site.a,{tennis:site===west||site===east,r});
+    place('net',x,z,site.a,{tennis:site===west||site===east||site===nielsen,r});
     block(x,z,site.a,r+.051,.056)
   };
+  if(w.nielsenCourts){
+    for(const u of nielsen.centres)net(nielsen,u,0,6.4);
+    outdoorTennis(w,tiles,{place,rail,block})
+  }
   if(w.coleSurfaces){
     for(const [,,h,x,z,a] of lights)fieldLight(w,tiles,x,z,h,a,Math.abs(x+1230)>8);
     for(const u of west.centres)net(west,u,0,6.4);

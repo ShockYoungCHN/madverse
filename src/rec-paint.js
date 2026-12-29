@@ -1,6 +1,6 @@
 // Court paint is part of the ground surface. A moving camera can
 // resolve a 5 cm stripe inside a single low-resolution terrain texel.
-import {west,east,hoops,sand,witte} from './rec-courts.js';
+import {west,east,hoops,sand,witte,nielsen} from './rec-courts.js';
 
 function frame(o){
   const c=Math.cos(o.a).toFixed(7),s=Math.sin(o.a).toFixed(7);
@@ -9,7 +9,7 @@ function frame(o){
 const extent=o=>'vec2('+o.width/2+','+o.depth/2+')';
 
 export const recPaint=`
-#ifdef REC_COURTS
+#if defined(REC_COURTS) || defined(NIELSEN_COURTS)
 float courtStripe(float d,float radius,float px){
   return clamp(.5+(radius-abs(d))/px,0.,min(1.,2.*radius/px));
 }
@@ -21,7 +21,11 @@ vec3 hardCourt(vec3 asphalt,vec2 q,float center,vec2 aa){
   vec2 d=vec2(abs(abs(q.x)-center),abs(q.y));
   float wear=clamp(dot(asphalt,vec3(.753,1.164,.591)),.35,1.95);
   float tone=.61+.475*wear;
-  vec3 blue=vec3(.278,.381,.475),green=vec3(.374,.461,.377);
+  #ifdef NIELSEN_COURTS
+    vec3 blue=vec3(.204,.343,.518),green=vec3(.322,.428,.343);
+  #else
+    vec3 blue=vec3(.278,.381,.475),green=vec3(.374,.461,.377);
+  #endif
   vec3 coat=mix(green,blue,courtMask(d,vec2(5.485,11.885),aa));
   float baseLine=courtStripe(d.y-11.851,.035,aa.y);
   float side=max(courtStripe(d.x-5.457,.028,aa.x),courtStripe(d.x-4.087,.026,aa.x));
@@ -35,6 +39,19 @@ vec3 hardCourt(vec3 asphalt,vec2 q,float center,vec2 aa){
   coat*=1.-.067*traffic;
   return mix(coat*tone,vec3(.931,.923,.897)*(.78+.22*tone),paint);
 }
+#endif
+#ifdef NIELSEN_COURTS
+vec3 nielsenSurface(vec3 base,vec3 asphalt,vec2 p){
+  vec2 aa=max(fwidth(p),vec2(.002));
+  vec2 q=${frame(nielsen)};
+  vec2 slab=q-vec2(0.,${nielsen.mid});
+  if(any(greaterThan(abs(slab),${extent(nielsen)}+vec2(1.))))return base;
+  float pitch=${nielsen.centres[4]*2};
+  float centre=(min(floor(abs(q.x)/pitch),3.)+.5)*pitch;
+  return mix(base,hardCourt(asphalt,q,centre,aa),courtMask(slab,${extent(nielsen)},aa));
+}
+#endif
+#ifdef REC_COURTS
 vec3 basketball(vec3 asphalt,vec2 q,vec2 aa){
   // The two arcs use the same forecourt as the Sellery hoops.
   // Tangent lines run to the end line. Keep the two rays separate

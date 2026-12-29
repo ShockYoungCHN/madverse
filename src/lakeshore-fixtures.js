@@ -1,4 +1,5 @@
 import {ShaderMaterial,DoubleSide} from 'three';
+import {tennisStand} from './rec-nielsen.js';
 
 // Street-batch geometry. Meter-scale dimensions inferred from the RecWell
 // south entrance photo and the 2024/26 field plans in tests/lakeshore-fields.md.
@@ -36,6 +37,7 @@ function boundary(m,w,o,lod,wire){
   const {length,height:h,end}=o.detail,n=Math.ceil(length/(lod===2?6.25:3.19));
   const c=Math.cos(o.a),s=Math.sin(o.a),grade=x=>w.altitude(o.x+x*c,o.z+x*s)-o.y;
   const step=length/n,screen=o.detail.finish==='wind',picket=o.detail.finish==='iron';
+  const curtain=o.detail.finish==='tennis',cloth=curtain?h-.219:screen?1.985:0;
   if(wire)wire.at(o.x,o.y,o.z,o.a);
   let y=grade(-length/2);
   for(let i=0;i<n;i++){
@@ -57,13 +59,13 @@ function boundary(m,w,o,lod,wire){
       if(h>5)bar(2.22,2.297,rail);
       if(!o.detail.wall)bar(.11,.162,rail)
     }
-    if(screen){
-      m.quad([a,y+.13,.027],[b,Y+.13,.027],[b,Y+1.985,.027],[a,y+1.985,.027],
-        i%2?0x333a3b:0x353c40);
-      if(!lod)bar(1.924,1.994,black)
+    if(cloth){
+      m.quad([a,y+.13,.027],[b,Y+.13,.027],[b,Y+cloth,.027],[a,y+cloth,.027],
+        curtain?(i%2?0x202531:0x232934):i%2?0x333a3b:0x353c40);
+      if(!lod)bar(cloth-.061,cloth+.009,black)
     }
     if(wire){
-      const bottom=screen?1.985:o.detail.wall?.412:.162,top=h-.076;
+      const bottom=cloth||(o.detail.wall?.412:.162),top=h-.076;
       // Anchor UVs to the run so separate 52 m street tiles meet.
       const u=o.x*c+o.z*s+a;
       wire.quad([a,y+bottom,.009],[b,Y+bottom,.009],[b,Y+top,.009],[a,y+top,.009],
@@ -230,6 +232,7 @@ function entrance(m,lod){
 
 export function fieldFixture(m,w,o,lod,wire){
   switch(o.model){
+    case 'nielsen':return tennisStand(m,o,lod);
     case 'light':return mast(m,lod,o.detail);
     case 'rail':return boundary(m,w,o,lod,wire);
     case 'gate':return entrance(m,lod);

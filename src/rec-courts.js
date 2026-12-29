@@ -1,4 +1,4 @@
-// Observatory Drive Recreation Area and Witte. See tests/rec-courts.md.
+// Cole, Witte and Nielsen. See tests/rec-courts.md and tests/nielsen-courts.md.
 // Coordinates in metres in the game's east/south frame. Each net shares
 // the origin and rotation of the court paint.
 export const west={x:-1229.61,z:4.09,a:.0095,width:86.09,depth:35.49,centres:[-34.74,-21.12,-7.46,7.46,21.12,34.74]};
@@ -10,6 +10,13 @@ export const hoops={x:bx,z:bz,a:east.a,width:east.width,depth:36.38,centres:[-10
 export const sand={x:-1232.74,z:36.89,a:.0079,width:57.97,depth:22.84};
 export const witte={x:303.16,z:649.44,a:.0158,width:27.54,depth:24.56};
 
+// The net is offset from the footprint centre. Keep v=0 at the net
+// so the 8 pairs of posts and the stripes agree. North is the only
+// opening on the perimeter with a mapped approach and a visible gate.
+export const nielsen={
+  x:-2467.43,z:-367.62,a:.01335,width:134.1,depth:36.52,mid:.82,gate:-27.77,
+  centres:[-57.4,-41,-24.6,-8.2,8.2,24.6,41,57.4]
+};
 export function at(site,u,v){
   const c=Math.cos(site.a),s=Math.sin(site.a);
   return [site.x+c*u-s*v,site.z+s*u+c*v]
@@ -43,6 +50,8 @@ export function markCourts(w){
   // together with the sand instead of changing every grass pitch.
   const spots=new Set([-1269.9,-1256,-1242.6,-1227.8,-1214.1,-1200.3]);
   const eastSpots=new Map([[-1147.6,41.8],[-1162.2,41.6],[-1176.8,41.3],[-1153.2,7.4],[-1174.7,7.1]]);
+  const outdoor=new Map([[-2519.2,-355.6],[-2502.8,-355.4],[-2486.4,-355.1],[-2469.8,-354.9],
+    [-2453.4,-354.6],[-2437,-354.5],[-2420.5,-354.4],[-2404,-354]]);
   let cole,pits;
   for(const area of w.areas){
     const [k,ring]=area,p=ring[0];
@@ -50,7 +59,26 @@ export function markCourts(w){
     if(k===0&&p[0]===-1261.8&&p[1]===48.1&&p[4]===-1203.7)cole=area;
     if(k===0&&p[0]===289.2&&p[1]===661.5&&p[4]===317.1)pits=area;
     if(k===7&&p[1]>15&&p[1]<17&&p[3]< -6)spots.delete(p[0]);
-    if(k===7&&p[1]===eastSpots.get(p[0]))eastSpots.delete(p[0])
+    if(k===7&&p[1]===eastSpots.get(p[0]))eastSpots.delete(p[0]);
+    if(k===7&&p[1]===outdoor.get(p[0])&&p[5]< -377.5)outdoor.delete(p[0])
+  }
+  if(!outdoor.size&&w.buildings?.some(b=>b[0]===38064535)){
+    const {mid,depth,width}=nielsen;
+    const pad=(u,v,r,h)=>[...at(nielsen,u-r,v-h),...at(nielsen,u-r,v+h),
+      ...at(nielsen,u+r,v+h),...at(nielsen,u+r,v-h)];
+    w.nielsenCourts=[7,[pad(0,mid,width/2,depth/2)]];
+    // Narrow concrete apron under the grandstand and the double gate
+    // at the end of the parking aisle. The west verge remains grass.
+    w.areas.push(w.nielsenCourts,[1,[pad(0,23.98,67.05,4.92)]],
+      // Path between the eastern screen and the garage, turning
+      // north toward the covered landing. No east court gate.
+      [1,[[-2395.6,-394.12,-2396.12,-387.12,-2396.29,-385.4,-2398.18,-383.12,
+        -2398.71,-381.82,-2399.77,-337.59,-2397.55,-337.59,-2396.52,-381.52,
+        -2396.18,-382.18,-2394.37,-384.41,-2394.05,-386.65,-2393.52,-394.12]]],
+      [1,[[-2497.28,-389.21,-2497.28,-385.22,-2493.19,-385.17,
+        -2493.19,-387.72,-2491.96,-387.72,-2491.96,-389.21]]],
+      [2,[[-2505.2,-390.1,-2505.2,-385.45,-2497.28,-385.35,
+        -2497.28,-389.12,-2491.86,-389.12,-2491.86,-390]]])
   }
   if(pits){
     pits[0]=8;w.wittePits=pits
@@ -97,6 +125,17 @@ export function gradeCourts(w){
       w.elevation[i]=Math.round(w.elevation[i]*(1-t)+y*100*t)
     }
   };
+  // 2024 USGS ground returns, tile 16TCN302772. A single plane
+  // rising 0.975% to the south fits all eight baselines.
+  if(w.nielsenCourts){
+    // Continue the surveyed plane beneath the bleachers. The packed
+    // surface drops by almost a metre under the eastern switchback.
+    const site={x:nielsen.x+2,z:nielsen.z+5.5,width:139.6,depth:47.95};
+    bed(site,w.nielsenCourts,1.873+5.5*.00975-2*.000096,-.000096,.00975);
+    // The garage passage continues south past the switchback. Ease
+    // into the lower ground here over 12 m instead of one grid cell.
+    bed({x:-2401,z:-331,width:12,depth:6},w.nielsenCourts,1.688,0,-.07)
+  }
   if(w.coleSurfaces){
     bed(west,w.coleSurfaces[0],3.75,.00367,.01028);
     bed(sand,w.coleSurfaces[1],3.952,.00555,-.00146)
@@ -136,6 +175,16 @@ export function courtPaths(w,add){
     for(const v of [north,south])add(0,lanes.flatMap(u=>pt(u,v)));
     for(const u of lanes)add(0,[...pt(u,north),...pt(u,0),...pt(u,south)])
   };
+  if(w.nielsenCourts){
+    const pt=(u,v)=>at(nielsen,u,v);
+    // Leave space for the benches beside each umpire position.
+    cross(nielsen,[-65.97,-48.1,-31.7,-15.3,1.1,17.5,33.9,50.3,65.6],-14.26,15.12);
+    add(0,[-2495,-391.3,-2494.3,-388.5,...pt(nielsen.gate,-18.89),
+      ...pt(nielsen.gate,-14.26),...pt(-31.7,-14.26)]);
+    // Reach the gate around the outside of the west wall. Only the
+    // service lane and footway are paved, not the grass shortcut.
+    add(0,[-2544.3,-388.2,-2534.38,-389.64,-2509.5,-388.35,-2494.3,-388.5])
+  }
   if(w.wittePits){
     cross(witte,[-13.43,0,13.43],-7.6,7.6);
     add(0,[...at(witte,13.43,-7.6),319.24,640.6,320.79,629.8,320.84,621.14,325.2,621]);
