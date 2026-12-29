@@ -109,7 +109,7 @@ The number is the OpenStreetMap way or relation used in the game.
 
 ## Ordinary buildings downtown
 
-The 249 buildings below keep a general type. `src/street-finishes.js` gives each one the type, wall material and wall color seen in the photographs, plus the roof shape and porch of a house where they can be seen. Windows, doors, balcony positions and shop signs still follow the general type. Stucco uses the clapboard surface, because the general types have no plain plaster one. A porch is left out where the mapped outline leaves no room for it before the sidewalk.
+The 249 buildings below keep a general type. `src/street-finishes.js` gives each one the type, wall material and wall color seen in the photographs, plus the roof shape and porch of a house where they can be seen. Windows, doors, balcony positions and shop signs still follow the general type. Stucco uses the clapboard surface, because the general types have no plain plaster one. A porch is left out where the mapped outline leaves no room for it before the sidewalk. Ten houses with a deep corner missing from their outline have a low roof that follows the walls instead of the gable or hip in the photograph.
 
 Colors are matched by eye to a short list of color words. Evening light and shade affect some photographs, so a shade can be off. The camera headings are off by up to about 20 degrees. Each building was matched by its place in the row, its height and its neighbors, and left out when the match was unclear. The photographs are by hobbesvsboyle under CC BY-SA 4.0. `node tests/street-finishes.mjs` checks that the models show the listed walls. It does not verify the reading of a photograph.
 

@@ -172,7 +172,8 @@ export function houseSpec(b,w,o={}){
   const shed=/garage|shed/.test(kind)||q.size<50||h<3.4;
   const brick=o.brick??(mat==='brick'||!shed&&r()<.13);
   const tint=o.tint??(brick?choose(r,[0x8a5a45,0x9c5a45,0xb18d66]):choose(r,boards)),skin=[o.tile??(brick?STREET_BRICK:SIDING),tint];
-  const box=q.fill>.7,flat=o.flat??(roof==='flat'||!box&&q.w>15);
+  // One roof over the whole lot would float above a deep missing corner.
+  const box=q.fill>.7&&!(o.snug&&(1-q.fill)*q.size>60),flat=o.flat??(roof==='flat'||!box&&q.w>15);
   const hip=o.hip??(!shed&&r()<.3),cover=choose(r,roofs);
   let rise=flat?0:Math.min(q.w*(hip?.36:.44),h*.45,4.6);
   if(!box)rise=Math.min(rise,2.1);

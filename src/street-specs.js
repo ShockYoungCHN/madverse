@@ -631,7 +631,7 @@ function finished(b,w,seen){
   const {wall,roof,porch,dormer}=seen,tile=walls[wall];
   const tint=paint(b[0],wall,seen.color),trim=seen.trim&&paint(b[0],'stone',seen.trim);
   const house={tint,tile,brick:tile===B,trim,hip:roof&&roof==='hip',flat:roof&&roof==='flat',
-    porch:porch===undefined?undefined:porch>0,two:porch===undefined?undefined:porch===2,dormer,floors:4};
+    porch:porch===undefined?undefined:porch>0,two:porch===undefined?undefined:porch===2,dormer,floors:4,snug:true};
   const r=random(b[0]^0x1f35);
   for(let i=0;i<3;i++)r();
   const spec=seen.type?observed(b,w,r,seen,house):general(b,w,house);
