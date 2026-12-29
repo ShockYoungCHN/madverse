@@ -4,6 +4,8 @@
 // https://bernersschober.com/project/university-of-wisconsincamp-randall-stadium/
 // Deck heights interpolate between the existing field, west grandstand and
 // north gable of the Field House. Row pitch and openings are estimates.
+import {cross,rgb,unit,vec} from './mesh.js';
+import {BLEACHERS} from './landmark-bleachers.js';
 import {BASCOM_STONE as sandstone} from './building-masonry.js';
 import {CUT_STONE,ENAMEL,IRON_SASH,LOUVRES} from './landmark-surfaces.js';
 import {belt,face} from './landmark-corridor-kit.js';
@@ -136,32 +138,17 @@ function corner(m,side,lod){
   }
   const l=[31.4,6.39,844],r=[32.7,14.22,865.7];
   const u=[28,18.09,873.8],v=[28,deck,880.54];
-  // Cut the existing four triangles at shared elevations. Each end
-  // narrows to the service aisle at a different rate, so interpolating
-  // straight between edges would bend the rows up the corner.
-  const rows=lod===2?1:lod?14:33;
-  const dy=(b[1]-a[1])/rows;
-  function clip(points,h,above){
-    const out=[];
-    for(let i=0;i<points.length;i++){
-      const A=points[i],B=points[(i+1)%points.length],y=A[1]-h,Y=B[1]-h;
-      if(above?y>=0:y<=0)out.push(A);
-      if(y*Y<0)out.push([A[0]+(B[0]-A[0])*y/(y-Y),h,A[2]+(B[2]-A[2])*y/(y-Y)])
-    }
-    return out
-  }
+  // Equal elevations follow the same course through all four cuts.
+  // The 45° boundary shares the 70-row V coordinates of the sides.
   for(const tri of [[b,a,l],[b,l,r],[r,u,v],[r,v,b]]){
-    for(let i=0;i<rows;i++){
-      const y=a[1]+dy*i,h=i===rows-1?b[1]:a[1]+dy*(i+1);
-      const cut=clip(clip(tri,y,true),h,false);
-      if(cut.length<3)continue;
-      const color=lod===2?0xa45751:i%2?0xbdafa3:0x9f4846;
-      for(let j=2;j<cut.length;j++){
-        const first=p(cut[0]),left=p(cut[j-1]),right=p(cut[j]);
-        if(side>0)m.tri(first,left,right,color);
-        else m.tri(first,right,left,color)
-      }
+    const [A,B,C]=(side>0?tri:tri.reverse()).map(p);
+    if(lod===2){m.tri(A,B,C,0xaaa7a0);continue}
+    const k=m.tile.length,n=unit(cross(vec(A,B),vec(A,C)));
+    for(const point of [A,B,C]){
+      const [x,y,z]=point;
+      m.v(point,n,rgb(0xd4d3cd),(Math.abs(x)-z+778)*1.39,70*(y-a[1])/(b[1]-a[1]),BLEACHERS)
     }
+    m.idx.push(k,k+1,k+2)
   }
   ramp(a,l,[31.4,4,844],[a[0],4,a[2]],shade);
   ramp(l,[31.4,3,844],[32.7,3,865.7],r,shade);

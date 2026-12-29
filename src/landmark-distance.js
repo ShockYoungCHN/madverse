@@ -2,13 +2,14 @@ import {common,material,objVert} from './light.js';
 import {sashShadow} from './landmark-reflections.js';
 import {wallField} from './building-masonry.js';
 import {windowField,apertureVertex} from './building-glazing.js';
+import {benchShader} from './landmark-bleachers.js';
 import {picketShader} from './landmark-pickets.js';
 
 // Most distant city blocks have no cutouts at all. In that case remove
 // every discard at compile time so buildings hidden by the hill, foliage
 // and nearer wings can use early depth rejection. Keep the same wall and
 // sash atlas coordinates at all three geometry levels.
-const fragment=facade=>sashShadow+(facade?picketShader:'')+`
+const fragment=facade=>sashShadow+(facade?picketShader+benchShader:'')+`
 varying vec3 vP,vN,vColor;
 varying vec2 vUv;
 varying float vTile;
@@ -176,6 +177,7 @@ void main(){
   else if(id==-49.)base*=.98;
   else if(id==-50.)base*=cutPickets(vUv);
   else if(id==-54.)base=streetBrick(base);
+  else if(id==-55.)base*=benches(vUv);
   else if(id<=-51.&&id>=-53.){
     if(id==-51.)base=streetBrick(base);
     // Box-filter the opening so the rows fade out instead of shimmering.

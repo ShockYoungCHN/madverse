@@ -1,4 +1,5 @@
-import {PI,TAU} from './geo.js';
+import {lowerBowl,upperDeck} from './landmark-stadium-stands.js';
+import {PI} from './geo.js';
 import {southEnd} from './landmark-stadium-south.js';
 import {arch,inscription,ivory} from './landmark-kit.js';
 
@@ -8,9 +9,9 @@ const x0=-1032,z0=778;
 
 // The two grandstands bow away from the field along different curves.
 // Each segment gets a local facade facing the street to align all its bays.
+const edge=(side,t)=>(side<0?93.58:96.85)-.00177*t*t-.0069*Math.max(0,Math.abs(t)-55)**2;
 function facade(m,side,s){
-  const edge=t=>(side<0?93.58:96.85)-.00177*t*t-.0069*Math.max(0,Math.abs(t)-55)**2;
-  const a=edge(s-6),b=edge(s+6),d=Math.hypot(b-a,12);
+  const a=edge(side,s-6),b=edge(side,s+6),d=Math.hypot(b-a,12);
   m.at(x0+side*(a+b)*.5,0,z0+s,Math.atan2(12,side*(b-a))+(side>0?PI:0));
   return d
 }
@@ -46,7 +47,6 @@ function gate(m,h,lod,i){
 }
 
 function west(m,w,lod){
-  const y=26.141;
   for(let i=-8;i<=8;i++){
     const s=i*12,d=facade(m,-1,s),x=d*.5;
     // Below the steel rakers, a curved brick arcade meets the hill.
@@ -78,8 +78,11 @@ function west(m,w,lod){
     const u=i===0?39.3:39.64+.048*Math.abs(s);
     const a=j=>39.5+.043*Math.abs(j);
     const p=(t,h,z)=>[t,h,z];
-    m.quad(p(-x,25.953,-27.2),p(-x,a(s-6),0),p(x,a(s+6),0),p(x,25.953,-27.2),0xb7afa2,10,8,4);
-    m.quad(p(-x,a(s-6)+.26,0),p(-x,26.212,-27.2),p(x,26.212,-27.2),p(x,a(s+6)+.26,0),0xb14542);
+    // Mitre the overhang where two rakers meet. A fixed 27.2 m
+    // projection left a wedge at the front of each pair of bays.
+    const angle=t=>Math.atan2(12,edge(-1,t-6)-edge(-1,t+6));
+    const tip=j=>j*x+27.2*Math.tan((angle(s+12*j)-angle(s))*.5);
+    upperDeck(m,lod,tip(-1),tip(1),x,a(s-6),a(s+6));
     m.panel(0,29.277,-14.236,d+.77,8.114,0x787069,10,d/3.1,2.4);
     m.quad(p(-x,a(s-6)-1.41,.03),p(x,a(s+6)-1.41,.03),p(x,a(s+6)+.08,.03),p(-x,a(s-6)+.08,.03),white);
     m.quad(p(-x,a(s-6)+.06,.03),p(x,a(s+6)+.06,.03),p(x,a(s+6)+.61,.03),p(-x,a(s-6)+.61,.03),red);
@@ -96,24 +99,25 @@ function west(m,w,lod){
         m.box(0,27.411,-.254,d+.138,.114,.219,rail);
         for(let j=-4;j<=4;j++)m.box(j*d/9,26.795,-.261,.084,1.257,.083,rail);
         m.box(0,35.226,-1.148,d+.47,.368,.38,shadow);
-        m.tube(p(-x,25.974,-25.979),p(-x,end+.615,.251),.482,.482,shadow,4)
+        m.tube(p(-x,25.501,-25.87),p(-x,end-.45,.12),.318,.318,shadow,4)
       }
     }
   }
-  // The press box crowns the middle of the upper deck.
-  m.at(x0-88.869,0,z0+2.757,PI*.5);
+  // UW Athletics' empty-stadium view shows two bands of field-facing
+  // windows in the west press box and the stadium name on the east side.
+  // https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/uwbadgers.com/images/2020/8/13/COVID19_CRS_empty20_5070.jpg
+  m.at(x0-88.869,0,z0+2.757,-PI*.5);
   m.box(0,42.154,0,60.881,8.693,17.751,0xc3beb3,10,3.58);
   m.box(0,46.733,0,62.007,.673,18.593,white);
-  m.panel(0,44.656,8.956,57.958,2.607,0xf4faff,18,18,1);
-  m.box(0,41.111,9.204,61.712,3.619,.92,red);
-  if(lod<2){
-    inscription(m,'CAMP RANDALL STADIUM',0,41.163,9.753,49.33,1.949,ivory,.151);
-    for(const j of [-1,1])m.panel(j*28.273,41.111,9.777,3.326,2.881,0xffffff,22)
-  }
   m.box(0,38.978,8.664,62.089,.505,2.871,white);
   m.box(0,43.032,8.862,62.023,.383,1.894,white);
-  if(lod===0){
-    for(let j=-8;j<=8;j++)m.box(j*3.233,44.688,9.106,.164,2.848,.414,white)
+  for(const [y,h] of [[41.04,3.58],[44.74,2.98]]){
+    m.panel(0,y,9.076,59.8,h,0xc8d3db,18,24,1);
+    if(lod===0)for(let j=-12;j<=12;j++)m.panel(j*2.486,y,9.14,.14,h,white)
+  }
+  if(lod<2){
+    m.panel(0,46.65,9.379,32,.98,red);
+    inscription(m,'COMMUNICATIONS CENTER',0,46.65,9.427,24.71,.779,ivory)
   }
 }
 
@@ -127,7 +131,20 @@ function east(m,lod){
     m.panel(0,39.392,.147,d+.225,1.336,white);
     m.box(-x,22.135,.041,1.027,35.79,.711,stone);
     m.box(0,40.104,-8.667,d+1.495,.394,19.254,white);
-    m.panel(0,29.399,-17.912,d+.829,20.893,0xc7c0b5,142,3,5);
+    // Face inward. Three continuous suite galleries sit behind the
+    // sideline seats. The old panel was back-facing, showing the street
+    // glazing through the open wall.
+    m.at(m.x,0,m.z,Math.atan2(m.sin,m.cos)+PI);
+    const angle=t=>Math.atan2(12,edge(1,t+6)-edge(1,t-6));
+    function band(y,h,z,col,tile,u,v){
+      const a=j=>j*x-z*Math.tan((angle(12*(i+j))-angle(12*i))*.5);
+      m.panel((a(-1)+a(1))*.5,y,z,a(1)-a(-1),h,col,tile,u,v)
+    }
+    band(30.294,19.384,17.912,0xc7b9a2,10,3,5);
+    if(lod===2)band(30.92,13.5,18.067,0xbfd3df,18,7,3);
+    else for(const y of [25.82,30.92,36.02])band(y,3.31,18.067,0xbfd3df,18,7,1);
+    if(i===0&&lod<2)inscription(m,'CAMP RANDALL STADIUM',0,38.868,18.151,11.35,.798,rail);
+    facade(m,1,i*12);
     if(lod<2){
       for(let k=0;k<=4;k++)m.box(0,22.629+3.881*k,.152,d+.107,.542,.47,0x9f9b92);
       m.box(0,14.649,.188,d+.041,.56,.77,stone);
@@ -182,15 +199,7 @@ function ends(m,lod){
 function field(m,lod){
   m.at(x0,5.041,z0);
   m.box(0,-.036,0,64.917,.263,118.28,0x487740);
-  // The lower seating bowl, including the sideline aisles.
-  // Six 7.5 degree sectors either side of due south give way to
-  // the straight stands and their splays at the two corners.
-  for(let i=6,n=48;i<n-6;i++){
-    const a=TAU*i/n,b=TAU*(i+1)/n;
-    const p=(t,f)=>[Math.sin(t)*(34.271+43.78*f),1.081+19.858*f,Math.cos(t)*(68.8+49.8*f)];
-    m.quad(p(a,1),p(b,1),p(b,0),p(a,0),i%3?0xa04b45:0xb3574f);
-    if(lod===0)m.quad(p(a,1),p(a+.009,1),p(a+.017,0),p(a,0),stone)
-  }
+  lowerBowl(m,lod);
   if(lod!==0)return;
   m.box(0,.113,0,48.918,.041,109.73,0x50884c);
   for(let j=-10;j<=10;j++)m.box(0,.144,j*4.572,48.917,.019,.102,0xdedfcc);
