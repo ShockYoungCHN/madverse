@@ -10,7 +10,7 @@ import {closest,random} from './geo.js';
 import {shade} from './mesh.js';
 import {ENAMEL,CUT_STONE,PAINTED_SASH,IRON_SASH,STREET_BRICK,PANELS,SIDING,GRANITE,OAK,LOUVRES} from './landmark-surfaces.js';
 import {offset,course,lettering,entrance} from './street-kit.js';
-import {face,doors} from './landmark-corridor-kit.js';
+import {face,doors,recess,canopy} from './landmark-corridor-kit.js';
 import {houseSpec,lot} from './street-house.js';
 import {towers} from './street-towers.js';
 import {students} from './street-students.js';
@@ -548,13 +548,35 @@ const balconies=(brick,trim)=>({
 function observed(b,w,r,{type,balcony},house){
   const [,,,,h,n]=b,trim=house.trim??stone;
   // Drawn first, so that a block with shops keeps the signs it had.
-  if(type==='shop')return shopRow(r,n);
+  if(type==='shop'){
+    const s=shopRow(r,n);
+    // State Street has an apartment block over a glazed shop. Keep the
+    // original frontage, including its unit widths and recessed door.
+    if(balcony){
+      s.zones[0].belt=trim;
+      s.zones[1]=apartments(r,3).zones[1];
+      s.zones[1].sill=trim;
+      s.crown={type:'coping',tint:trim}
+    }
+    return s
+  }
   const brick=pickOne(r,bricks);
   if(type==='house'){const s=houseSpec(b,w,house);if(s)return s}
   if(type==='slab')return balcony?slab(r):seventies(brick,pickOne(r,[0x776657,0x8b7a66]));
   if(type==='modern'){
-    const s=h>19&&r()<.5?tower(r,1+Math.floor(r()*2)):apartments(r,3+Math.floor(r()*2));
-    if(balcony===false)for(const z of s.zones)z.bays=z.bays?.filter(q=>!q.balcony);
+    // A modern residential address never rolls the mixed-use tower.
+    const s=h>19&&r()<.5?tower(r,2):apartments(r,3+Math.floor(r()*2));
+    const [base,upper]=s.zones;
+    // Keep the surveyed floor count above the lobby. On shorter floors
+    // leave enough height for the upper balcony doors and lintels.
+    upper.n=Math.max(1,n-1);
+    base.h=Math.min(base.h,Math.max(2.9,h-upper.n*2.55));
+    if(house.trim){
+      base.belt=upper.trim=s.crown.tint=trim;
+      if(base.wall[0]===S&&h>19)base.wall[1]=trim;
+      if(upper.sill)upper.sill=trim
+    }
+    if(balcony===false)upper.bays=upper.bays.filter(q=>!q.balcony);
     return s
   }
   return balcony?balconies(brick,trim):walkups(r,brick,trim)
@@ -627,6 +649,28 @@ function general(b,w,house){
 }
 // Fieldstone shows its blocks. Stone is smooth, as on shops and new blocks.
 const walls={brick:B,fieldstone:9,stone:S,concrete:S,panel:P,stucco:SIDING,clapboard:SIDING,shingle:SIDING};
+// The two Langdon apartment entrances face the short ends of their
+// lots. The street survey otherwise prefers the much longer side walls.
+function langdonLobby(s,id,trim){
+  const brown=id===102343067,edge=brown?5:0,[base,upper]=s.zones;
+  const lobby={...base,draw(m,e,h,level,foot){
+    const x=e.len/2,y=level(x),d=m.buildingLod?0:.47;
+    const l=x-1.09,r=x+1.09,t=y+2.48;
+    face(m,0,l,foot,h,trim,S);
+    face(m,r,e.len,foot,h,trim,S);
+    face(m,l,r,foot,y,trim,S);
+    face(m,l,r,t,h,trim,S);
+    recess(m,l,r,y,t,d,trim);
+    face(m,l,r,y,t,black,ENAMEL,-d);
+    doors(m,x,y,-d+.03,1,0x373739,0xaeb7b9);
+    if(!brown)canopy(m,x-2.1,x+2.1,t+.16,-.03,1.1,0x34383b)
+  }};
+  const side={...upper,bays:upper.bays.filter(q=>!q.balcony)};
+  const front=brown?{...upper,bays:[door(5.2,3.6,{d:1.14,w:4.9,tint:charcoal,slab:trim})]}:upper;
+  s.pick=e=>!e.ring&&e.index===edge?1:0;
+  s.zones=[[base,side],[lobby,front]];
+  return s
+}
 /** The same choice, corrected by what a photograph shows. Anything that
  * the photograph does not show is left to the general type. */
 function finished(b,w,seen){
@@ -637,7 +681,11 @@ function finished(b,w,seen){
   const r=random(b[0]^0x1f35);
   for(let i=0;i<3;i++)r();
   const spec=seen.type?observed(b,w,r,seen,house):general(b,w,house);
-  return spec&&!spec.eave?painted(spec,[tile,tint]):spec
+  if(spec&&!spec.eave){
+    painted(spec,[tile,tint]);
+    if(b[0]===102322712||b[0]===102343067)return langdonLobby(spec,b[0],trim)
+  }
+  return spec
 }
 // A relation can describe several detached footprints. House plans
 // close over their own roof coordinates, slope and entrance height.

@@ -109,9 +109,20 @@ The number is the OpenStreetMap way or relation used in the game.
 
 ## Ordinary buildings downtown
 
-The 249 buildings below keep a general type. `src/street-finishes.js` gives each one the type, wall material and wall color seen in the photographs, plus the roof shape and porch of a house where they can be seen. Windows, doors, balcony positions and shop signs still follow the general type. Stucco uses the clapboard surface, because the general types have no plain plaster one. A porch is left out where the mapped outline leaves no room for it before the sidewalk. Ten houses with a deep corner missing from their outline have a low roof that follows the walls instead of the gable or hip in the photograph.
+The 249 buildings below use the general street models. `src/street-finishes.js` records the type, wall material and wall color seen in photographs, plus the roof shape and porch where visible. Windows, doors, balcony positions and shop signs are approximate. Stucco uses the clapboard surface. The modern apartment model has a residential ground floor. The gray State Street block at 359839965 has a shop and apartments above it. The shop lies beyond the walking limit, in view from the east end of the playable street. On Langdon, the lobbies at 102322712 and 102343067 face the short street sides of the buildings. Glazing, the red building’s canopy and the dark brown building’s central balcony stack are estimates from the linked views.
 
-Colors are matched by eye to a short list of color words. Evening light and shade affect some photographs, so a shade can be off. The camera headings are off by up to about 20 degrees. Each building was matched by its place in the row, its height and its neighbors, and left out when the match was unclear. The photographs are by hobbesvsboyle under CC BY-SA 4.0. `node tests/street-finishes.mjs` checks that the models show the listed walls. It does not verify the reading of a photograph.
+At street detail the 163 houses have 31 porches or open decks. The mapped street frontage, grade, room for steps and neighboring buildings limit which porches fit. House 102727337 only fits a single deck below its eaves. The three columns on the right count geometry in the game.
+
+| Surveyed porch | Houses | Omitted | One deck | Two decks |
+| --- | ---: | ---: | ---: | ---: |
+| One level | 79 | 62 | 17 | 0 |
+| Two levels | 53 | 42 | 1 | 10 |
+| None | 21 | 21 | 0 | 0 |
+| Unspecified | 10 | 7 | 3 | 0 |
+
+Of 127 requested gables and 32 requested hips, 7 gable and 4 hip plans have a deep recess. These 11 get a low roof with an inset flat crown following the outline. Four roofs are unspecified. The Langdon Street house at 102332624 has a fitted hip, a shorter rear ridge and a rounded street-facing dormer. Its open deck, ridge heights and dormer dimensions are estimates based on the street views below and the [Dane County 2024 aerial](https://dcimapapps.danecounty.gov/arcgisimg/rest/services/ColorOrtho3Inch2024Web/ImageServer/exportImage?bbox=-89.39480599%2C43.07551485%2C-89.39357809%2C43.07641494&bboxSR=4326&imageSR=3857&size=512%2C512&format=jpg&f=image).
+
+Colors are matched by eye to a short list of color words. Evening light and shade affect some photographs, so a shade can be off. The camera headings are off by up to about 20 degrees. Each building was matched by its place in the row, its height and its neighbors, and left out when the match was unclear. The photographs are by hobbesvsboyle under CC BY-SA 4.0. `node tests/street-finishes.mjs` checks the wall materials and colors, modern trim, shop doors, Langdon roof and the counts above. It does not verify the reading of a photograph.
 
 | Building | Seen in the photographs | Photographs |
 | --- | --- | --- |
@@ -123,7 +134,7 @@ Colors are matched by eye to a short list of color words. Evening light and shad
 | 102316447 | House, tan brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=1e38b0a0-39ef-4694-a83f-d0996aa01606), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=f02ba1be-b1a0-4c90-8309-7582930e5efa) |
 | 102318295 | House, dark gray clapboard | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=2883e76d-e080-4592-a06d-46748218a606), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=80d70f1f-e329-43df-80fd-cc2080f41a63) |
 | 102318297 | House, brown brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=0ef82078-61f4-43a5-a898-b115978c46a7), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=1a1239e7-5be6-48ab-89cf-ec820bfd3f4a) |
-| 102322712 | Recent apartments, red brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=e90052ee-d9b3-4631-a8d2-09966326107b), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=a8c71b67-1486-4e40-80b0-72f121b3423f) |
+| 102322712 | Red brick apartments with a cream base | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=e90052ee-d9b3-4631-a8d2-09966326107b), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=a8c71b67-1486-4e40-80b0-72f121b3423f) |
 | 102323470 | House, tan fieldstone | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=ffacaf6b-8eae-463a-8c8d-f135e7ef609c), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=27d0300f-b5d7-45af-9fdc-756baf742262) |
 | 102323477 | Walk-up apartments, gray fieldstone | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=7501fdca-06cf-48c2-8507-729a112f8fcf), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=b48df873-78aa-4408-9a5e-57d298bc7b44) |
 | 102323479 | House, tan fieldstone | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=055f73eb-4bd9-4664-8666-05bdf8efecdc), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=d2cb8db9-ef72-4e4a-bb9f-231f7ed62d42) |
@@ -132,7 +143,7 @@ Colors are matched by eye to a short list of color words. Evening light and shad
 | 102327506 | House, cream brick | [2025-11-02](https://api.panoramax.xyz/#focus=pic&pic=729478f2-19db-47e4-91f7-5faf1532e6f1), [2025-11-02](https://api.panoramax.xyz/#focus=pic&pic=1e73494a-4972-48d1-a2c9-a76b7d073a55) |
 | 102332619 | House, dark red brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=ea64a7f4-a36a-4a21-9deb-91c997b6a3a6), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=7c609597-e20c-493a-a272-2f2e4dd8999b) |
 | 102332622 | Walk-up apartments, brown brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=f02ba1be-b1a0-4c90-8309-7582930e5efa), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=7501fdca-06cf-48c2-8507-729a112f8fcf) |
-| 102332624 | House, light blue clapboard | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=001322e4-b8f6-4ae3-84a0-17418b8c9910), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=a5e11232-3fac-4166-b8c2-1ef0ca3f319b) |
+| 102332624 | Light blue clapboard house, open deck and hipped roof with a rounded dormer | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=001322e4-b8f6-4ae3-84a0-17418b8c9910), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=a5e11232-3fac-4166-b8c2-1ef0ca3f319b) |
 | 102332625 | House, yellow stucco | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=16ebe068-b578-4f2b-aed2-01726ceb105f), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=f02ba1be-b1a0-4c90-8309-7582930e5efa) |
 | 102332626 | Walk-up apartments, dark brown brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=0b2b164e-73cb-433b-b0ae-88adbd5f70da), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=d2cb8db9-ef72-4e4a-bb9f-231f7ed62d42) |
 | 102332628 | House, yellow clapboard | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=b50228cb-51f6-4f17-948b-5b59635551c1), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=c497decb-3c95-4583-9e6a-b13049f98d1e) |
@@ -142,7 +153,7 @@ Colors are matched by eye to a short list of color words. Evening light and shad
 | 102332637 | House, tan brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=810cc4c7-0d03-4dec-84ee-e5634fab35de), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=a3b884e9-5348-4b98-b741-513f61fd25a8) |
 | 102332640 | Walk-up apartments, dark brown brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=b48df873-78aa-4408-9a5e-57d298bc7b44), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=0b2b164e-73cb-433b-b0ae-88adbd5f70da) |
 | 102343065 | Walk-up apartments, white stucco | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=fc4a24d5-94ca-443a-830c-57ec25966a46), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=5f6de582-0383-4dba-8b0c-9e49f50dc0a2) |
-| 102343067 | Recent apartments, dark brown brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=6bb84ed7-3c48-4cdc-a132-28bfa44eb3bb), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=4413ecb4-edfe-41da-9cf1-96d9efc62e56) |
+| 102343067 | Dark brown brick apartments with a pale stone base | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=6bb84ed7-3c48-4cdc-a132-28bfa44eb3bb), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=4413ecb4-edfe-41da-9cf1-96d9efc62e56) |
 | 102343077 | House, tan brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=36f6b8de-6a21-4ee5-a19c-cbb89ceedab7), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=c58510be-0294-49e3-8aae-07f7acae454d) |
 | 102343083 | House, dark red brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=ab5eab03-994b-4429-b962-8f1d64fdc16a), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=d6c0fadd-10cb-4c76-a08c-f7d78bf4d1e5) |
 | 102343094 | Walk-up apartments, brown brick | [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=b1e57d5c-f56d-4c8c-91e0-32406d3ba2df), [2025-10-20](https://api.panoramax.xyz/#focus=pic&pic=e0e62fad-5205-478e-b91c-1e066d4072a4) |
@@ -324,7 +335,7 @@ Colors are matched by eye to a short list of color words. Evening light and shad
 | 320455061 | Recent apartments, red brick | [2026-04-21](https://api.panoramax.xyz/#focus=pic&pic=e607af10-e164-40d0-9ce3-c9b727f18244) |
 | 359839961 | Shops below, rooms above, orange brick | [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=2fe35ca2-13e8-4905-b0bf-c83517430454), [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=d7723b40-2579-487a-b737-f9c553db2130) |
 | 359839962 | Shops below, rooms above, cream stone | [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=d7723b40-2579-487a-b737-f9c553db2130) |
-| 359839965 | Recent apartments, gray stone | [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=3550b422-0ec9-42f0-927b-7fb030222de3), [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=a6acd821-2795-484a-8680-946aac7cfe01) |
+| 359839965 | Gray stone apartments above a shop | [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=3550b422-0ec9-42f0-927b-7fb030222de3), [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=a6acd821-2795-484a-8680-946aac7cfe01) |
 | 359839966 | Shops below, rooms above, brown brick | [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=3292a0d5-f9ba-4ef7-9dc8-5373761da06f), [2025-10-10](https://api.panoramax.xyz/#focus=pic&pic=38fe0c69-5064-467c-a01e-01d245d1f390) |
 | 386655192 | House, gray clapboard | [2025-11-02](https://api.panoramax.xyz/#focus=pic&pic=04e0657b-8c38-4082-b508-0beaf4e5b6bc), [2025-11-02](https://api.panoramax.xyz/#focus=pic&pic=f3f07e50-3c09-4c11-91ee-46874dfc6cc6) |
 | 386655193 | House, dark red shingle | [2025-11-02](https://api.panoramax.xyz/#focus=pic&pic=95df4261-b857-4e91-abc6-682788c9278b), [2025-11-02](https://api.panoramax.xyz/#focus=pic&pic=c0f1f1bf-0482-41f3-b38b-cac588b5b3db) |
