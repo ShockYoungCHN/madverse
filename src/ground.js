@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {fieldTile} from './lakeshore-fields.js';
+import {lakeshorePaint} from './lakeshore-paint.js';
 import {selleryPaint} from './district-sellery.js';
 import {mallBase,treeWells,mallFunctions,mallJoints,mallFinish,stateCrossing} from './state-street.js';
 import {shoulderField} from './trail.js';
@@ -39,6 +41,7 @@ float seam(vec2 uv,float w){
   return (1.-edge.x*edge.y);
 }
 ${mallFunctions}
+${lakeshorePaint}
 void main(){
   if(vP.y<.001)discard;
   // A separate continuous mesh owns the Terrace and the hard water's edge.
@@ -113,6 +116,9 @@ void main(){
   }
   ${mallFinish}
   ${grassFinish}
+  #ifdef LAKESHORE_FIELDS
+    lawn=turfAt(lawn,grassTone,p);
+  #endif
   // Preserve the irregular breaks in the woodland and leaf covering.
   vec3 patchwork=tex(31.,mat2(.864,.503,-.503,.864)*p*.186+detail.xy*.062).rgb-.5;
   vec2 tuftUV=mat2(.677,.736,-.736,.677)*sod*.813;
@@ -363,6 +369,7 @@ export function buildGround(w,light,x,z,lod,walk){
   const extra=bank?{shoulders:{value:bank},tileOrigin:{value:new T.Vector2(x,z)}}:{};
   const defines=bank?{TEMIN:1}:{};
   if((z===128&&x>=128)||(z===256&&x>=768))defines.STATE_MALL=1;
+  if(fieldTile(w,x,z))defines.LAKESHORE_FIELDS=1;
   extra.grassMap={value:grassField()};
   if(!lod&&walk){defines.WALK_FIELD=1;Object.assign(extra,walk.u)}
   const shader=material({...light.u,...extra,groundMap:{value:t}},vert,frag,{defines});

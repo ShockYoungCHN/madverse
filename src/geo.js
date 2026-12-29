@@ -1,3 +1,4 @@
+import {prepareFields,reserveFields} from './lakeshore-fields.js';
 import {weeksTrees} from './weeks-site.js';
 import {loftsTrees} from './art-lofts-site.js';
 import {hospitalTrees} from './veterinary-site.js';
@@ -141,6 +142,7 @@ export class Campus {
     francesSidewalks(this);
     courtPaving(this);
     selleryPaving(this);
+    prepareFields(this);
     yield;
     const [a,b,c,d]=this.bounds,cols=this.cols=(c-a)/2+1;
     for(let i=0;i<elevation.length;i+=cols)for(let j=i+1;j<i+cols;j++)elevation[j]+=elevation[j-1];
@@ -182,6 +184,7 @@ export class Campus {
     for (const r of this.roads)this.street.extent(r,r[4],r[1]/2+2);
     for (const p of this.areas)if([1,2,3,4,7,9].includes(p[0]))this.paved.extent(p,p[1][0]);
     reserveSpans(this.paved);
+    reserveFields(this);
     yield;
     gradePorticoes(this);
     gradeDairy(this);

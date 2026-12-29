@@ -398,6 +398,14 @@ export class StreetShadows{
           if(!o.rental)spot(o,x,-.344,.161,.175,-.112,.449)
         }
         for(const {x,z,a} of o.wheels||[])spot({x,z,a,covered:o.covered},0,0,.096,.194,-.18,.52)
+      }else if(o.kind==='sports-field'){
+        // A rail span or open gate has no upright at its midpoint.
+        // Anchor contact to the actual supports and leave the walk clear.
+        if(o.model==='gate'){
+          for(const x of [-2.56,2.56])spot(o,x,0,.697,.667,.565,.427,3)
+        }else if(o.model==='stand')spot(o,0,-.58,1.535,2.179,.694,.389,5);
+        else if(o.model==='light')spot(o,0,0,.591,.591,-.427,.429,2);
+        else if(o.model==='board')for(const x of [-.93,.93])spot(o,x,0,.214,.214,-.27,.434);
       }else if(o.kind==='bus_shelter'){
         // The front posts stand in the gutter, which rises 2 cm above the ground.
         for(const x of [-span,span])for(const z of [back,front])

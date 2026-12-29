@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {galleryRacks} from './union-plaza.js';
+import {lakeshoreFixtures} from './lakeshore-fields.js';
+import {fieldFixture,fieldWire} from './lakeshore-fixtures.js';
 import {courtFurniture} from './white-site.js';
 import {selleryPosts,selleryHoop,selleryGlass} from './district-sellery.js';
 import {Batch,shade} from './mesh.js';
@@ -314,10 +316,14 @@ function lots(w,tiles){
 }
 function renderProps(group,surface,lod,world){
   const m=new Batch();
-  let glass,panes;
+  let glass,panes,wire;
   for(const o of group){
     m.at(o.x,o.y,o.z,o.a);
     switch(o.kind){
+      case 'sports-field':
+        if(!lod&&o.model==='rail')wire??=new Batch();
+        fieldFixture(m,world,o,lod,wire);
+        break;
       case 'basketball':
         selleryHoop(m,lod);
         if(lod<2)selleryGlass(panes??=new Batch(),o);
@@ -342,6 +348,7 @@ function renderProps(group,surface,lod,world){
   if(!m.idx.length)return null;
   const obj=m.mesh(surface,lod<2);
   if(glass)attachPane(obj,glass);
+  if(wire)attachPane(obj,fieldWire(wire));
   if(panes){
     const tint=new T.MeshBasicMaterial({color:0x78aec0,transparent:true,opacity:.16,
       depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
@@ -513,6 +520,7 @@ function gather(w){
   postStops(w,tiles,add);
   selleryPosts(w,add);
   galleryRacks(w,tiles);
+  lakeshoreFixtures(w,tiles);
   return tiles
 }
 
