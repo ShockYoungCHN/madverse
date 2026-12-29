@@ -11,6 +11,7 @@ import {Batch,shade} from './mesh.js';
 import {PI, TAU, RAD, bbox, clamp, closest, dist, Grid, inPolygon, random} from './geo.js';
 import {lamp as mallLamp,planter as mallPlanter,furnishMall,shelter} from './mall-furniture.js';
 import {car} from './life-motor.js';
+import {placeCarts,foodCart,cartPrint} from './food-carts.js';
 import {finish,STOP} from './life-enamel.js';
 import {StreetShadows} from './life-shadows.js';
 import {tourer,parkBicycle} from './commuter.js';
@@ -320,7 +321,7 @@ function lots(w,tiles){
     }
   }
 }
-function renderProps(group,surface,lod,world){
+function renderProps(group,surface,lod,world,small){
   const m=new Batch();
   let glass,panes,wire;
   for(const o of group){
@@ -339,6 +340,10 @@ function renderProps(group,surface,lod,world){
       case 'basketball':
         selleryHoop(m,lod);
         if(lod<2)selleryGlass(panes??=new Batch(),o);
+        break;
+      case 'food-cart':
+        if(lod<2)cartPrint(surface,small);
+        foodCart(m,o,lod,lod<2?(panes??=new Batch()):null);
         break;
       case 'mall-pot': mallPlanter(m,o,lod); break;
       case 'mall-light': mallLamp(m,lod); break;
@@ -534,6 +539,7 @@ function gather(w){
   postStops(w,tiles,add);
   selleryPosts(w,add);
   galleryRacks(w,tiles);
+  placeCarts(w,tiles);
   courtProps(w,tiles);
   lakeshoreFixtures(w,tiles);
   recFixtures(w,tiles,add);
@@ -547,7 +553,7 @@ export class Street{
     this.group=new T.Group();this.group.name='Street life';scene.add(this.group);
     this.surface=finish(light);this.world=world;
     this.contact=new StreetShadows(this.group,world);
-    this.tiles=gather(world);
+    this.tiles=gather(world);this.compact=!!light.compact;
     this.visible=new Map();
     this.x=Infinity;this.z=Infinity;this.todo=[]
   }
@@ -558,6 +564,7 @@ export class Street{
     let shadows=false,rebatch=false;
     if(delta>8||this.q!==q){
       rebatch=true;
+      if(this.q!==q&&this.surface.uniforms.cartPrint.value)cartPrint(this.surface,this.compact||!q);
       const grid=this.tiles,s=grid.step,range=[110,176,215][q]||176;
       this.x=x;this.z=z;this.q=q;
       const keep=new Set();this.todo=[];
@@ -583,7 +590,7 @@ export class Street{
       const {key,items,lod,d}=this.todo.shift();
       const old=this.visible.get(key)?.mesh;
       if(old){this.group.remove(old);old.geometry.dispose()}
-      const mesh=renderProps(items,this.surface,lod,this.world);
+      const mesh=renderProps(items,this.surface,lod,this.world,this.compact||!q);
       if(mesh)this.group.add(mesh);
       this.visible.set(key,{mesh,lod,items});
       if(!lod)rebatch=true;
