@@ -10,6 +10,7 @@ import {followSun} from './light-grid.js';
 import {Batch} from './mesh.js';
 import {angle,origin,floor} from './redgym-plan.js';
 import {nielsenId,nielsenShadow} from './district-nielsen-site.js';
+import {luckysId,luckysShadow} from './street-luckys-site.js';
 
 function volume(m,rings,base,top,parapet=top){
   m.flat(rings,top,0xffffff);
@@ -148,6 +149,7 @@ export class DistantShadow{
       if(b[0]===-17672451)bascom(blocks,b,w);
       else if(b[0]===nielsenId&&b[6][0].length===32)nielsenShadow(blocks,b,volume);
       else if(b[0]===rennebohmId&&b[6][0].length===58)rennebohmShadow(blocks,b,volume);
+      else if(b[0]===luckysId&&b[6][0].length===80)luckysShadow(blocks,b,volume);
       else if(b[0]===37804098)redGym(blocks);
       else if(b[0]===loftsId&&b[6][0].length===26)loftsShadow(blocks,b);
       else if(b[0]===ecbId&&b[6][0].length===40)ecbShadow(blocks,b,volume);

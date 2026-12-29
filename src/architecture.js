@@ -83,6 +83,8 @@ import {olive} from './landmark-oliv.js';
 import {northModels} from './henry-north.js';
 import {gorhamModels} from './henry-gorham.js';
 import {fuguExterior} from './fugu-exterior.js';
+import {luckysId} from './street-luckys-site.js';
+import {luckys} from './street-luckys.js';
 
 const streetLandmarks=new Map([
   [eastStop,eastCanopy],[lutherId,luther],
@@ -223,6 +225,11 @@ export function building(m,b,w,lod){
   if(id===ecbId&&rings[0].length===40)return engineeringCenters(m,b,lod);
   if(id===skywalkId&&rings[0].length===8)return engineeringBridge(m,b,lod);
   if(id===highlandLink&&rings[0].length===8)return highlandSkywalk(m,lod);
+  if(id===luckysId&&rings[0].length===80){
+    luckys(m,b,w,lod);
+    (m.street||=[]).push([start,m.tile.length]);
+    return
+  }
   if(id===484383229&&rings[0].length===52)return hamel(m,lod);
   if(id===weeksId&&rings[0].length===22&&rings[1]?.length===14)return weeksHall(m,b,w,lod);
   if(id===rennebohmId&&rings[0].length===58)return rennebohm(m,b,w,lod);
