@@ -79,3 +79,13 @@ node tests/kayak-guide.mjs --all
 The Henry test checks the full State Street approach, the survey seam, eight terrain tiles, both doorway rays and 18 directed trips between Library Mall and the two doors across all three land modes. It also visits 40 named entrances from the junction in each land mode, checks the pub terrace collision and samples the station aisle.
 
 In the browser, start at Library Mall and follow State Street east. Turn left at N Henry for The Globe or right onto W Johnson for Ovation. Use the map to check the stepped boundary. The main menu, multiplayer meeting limits and interiors are separate work.
+
+## Capitol view east of the station
+
+The last streamed ground tile ends at x = 1024. The horizon continues the visible slope beyond the shops toward the west portico. The walking and flight limit stays at x = 874.
+
+- [Dane County 2024 orthophoto](https://dcimapapps.danecounty.gov/arcgisimg/rest/services/ColorOrtho3Inch2024Web/ImageServer/exportImage?bbox=-89.38774558%2C43.07378668%2C-89.38406189%2C43.07558686&bboxSR=4326&size=1050%2C700&imageSR=3857&format=jpg&f=image) shows the wide paved end of State Street, the diagonal cross streets around the lawn and the straight central path.
+- The six profiles in `src/henry.js` use the same [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) one-third arc-second source as `scripts/backdrop.py`. Sample every 32 m from x = 1024 east, subtract 259.04 m and round to 0.1 m. The first column comes directly from the Henry terrain to meet the walking grid.
+- Panoramax views at the [shops](https://api.panoramax.xyz/#focus=pic&pic=b51f99f1-153d-4a8d-9b5f-a93036e0b7a9), [plaza](https://api.panoramax.xyz/#focus=pic&pic=7ee00a66-9380-41ef-8d31-3c915dbbcbe3) and [crossing](https://api.panoramax.xyz/#focus=pic&pic=62c345ea-4c13-4c4e-a1a5-3cb42c39cdb5) from October and November 2025 informed the tree spacing and lamppost silhouettes. The slope between samples, corner radii, paving, window heights, trees and fixtures are approximate. The scene omits temporary construction.
+
+See `node tests/horizon.mjs` for the 129 edge samples and overhead rays. For the street view stand on the roadway north of the eastbound shelter and look east along State Street.
