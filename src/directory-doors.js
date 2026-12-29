@@ -13,7 +13,7 @@ export const academicDoors = {
   37550805:[-1200.673,88.95,14], // Animal Science
   153660089:[-548.451,696.56,10], // Atmospheric Sciences
   38856035:[-1090.2,219.1,19], // Babcock Hall
-  37516023:[-1017.808,294.45,19], // Biochemistry Labs
+  37516023:[-1009,323.15,17], // Biochemistry Labs
   412585896:[-862.179,351.518,11], // DeLuca Biochemistry
   37691896:[-1835.1,84.05,6], // Biotron Laboratory
   38856044:[-906.18,224.1,0], // Bock Laboratories

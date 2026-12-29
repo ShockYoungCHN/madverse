@@ -1,0 +1,104 @@
+// The double flight faces Babcock. The lower five steps wrap the
+// corner while the upper five end at the ramp's retaining wall.
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {Drone} from '../src/drone.js';
+import {academicDoors} from '../src/directory-doors.js';
+import {GLASS,IRON_SASH,STAIR,PAVING} from '../src/landmark-surfaces.js';
+import {labId,axis,labPoint,delucaGround} from '../src/deluca-site.js';
+
+export function checkDeluca(w,levels){
+  assert.deepEqual(academicDoors[labId],[-1009,323.15,17]);
+  const clear=p=>assert(!w.collide(...p,.39)&&!w.onLawn(...p),'blocked path '+p);
+  const close=(v,gap=.006)=>assert(Math.abs(v)<gap,'height mismatch '+v);
+  // The highest piers extend past the drone body's 0.9 m radius.
+  // Check the actual facade outside the packed flat roof as well.
+  const flight=new Drone(w);
+  for(const a of [2.016,7.163])for(const d of [1.03,1.4])
+    assert(flight.lowest(...labPoint(a,d))>35.19,'unprotected stone pier');
+  const ray=new T.Raycaster();
+  for(const [lod,mesh] of levels.entries()){
+    assert(mesh.geometry.index.count<=[5370,480,270][lod]*3);
+    const hit=([x,z],y,dx=0,dz=0)=>{
+      ray.ray.origin.set(x,y,z);ray.ray.direction.set(dx,dx||dz?0:-1,dz);
+      const h=ray.intersectObject(mesh,false)[0];
+      assert(h,'gap '+[x,z,lod]);return [h,mesh.geometry.attributes.tile.getX(h.face.a)]
+    };
+    // The west wall has seven single bays. Each of the seven pairs
+    // along the south wall has two upper and two lower windows.
+    const windowAt=(x,z,a,s)=>{
+      const u=Math.cos(a),v=Math.sin(a);
+      for(const height of [11.83,24.04]){
+        const [h,tile]=hit([x+u*s-v*2,z+v*s+u*2],height,v,-u);
+        assert.equal(tile,IRON_SASH);
+        close(h.distance-1.924,.045)
+      }
+    };
+    for(let i=0;i<7;i++){
+      windowAt(-1017.8,292.2,Math.atan2(29,-.1),2.76+(i+.5)*23.48/7);
+      for(const d of [-.749,.749])
+        windowAt(-1006.1,328.1,Math.atan2(20.4,48.8),3.04+(i+.5)*46.812/7+d)
+    }
+    // Cast from the landing between the handrails toward each door.
+    for(const a of [4.12,5.08]){
+      const [door,tile]=hit(labPoint(a,2.58),11.4,Math.sin(axis),-Math.cos(axis));
+      close(door.distance-2.413,.081);
+      if(!lod)assert.equal(tile,GLASS)
+    }
+    for(const p of [labPoint(4.59,1.78),labPoint(4.59,6.05),[-1021.51,322.81],[-1014.47,322.92],
+      [-1021.38,294],[-1021.47,302.83],[-1021.5,319.64]]){
+      const [h,tile]=hit(p,10.26);
+      assert.equal(tile,PAVING);
+      close(h.point.y-w.floor(...p));
+      assert(w.altitude(...p)<h.point.y)
+    }
+    if(!lod){
+      const tread=(p,y)=>{
+        const [h,tile]=hit(p,10.3);
+        assert.equal(tile,STAIR);
+        close(h.point.y-y);close(w.floor(...p)-y);
+        assert(w.altitude(...p)<y-.01,'terrain above tread '+p)
+      };
+      for(let i=1;i<5;i++){
+        for(const a of [1.61,4.59,8.21]){
+          tread(labPoint(a,3.6+i*.32),9.72-i*.148);
+          tread(labPoint(a,6.69+i*.32),8.98-i*.148)
+        }
+        tread([-1017.075-i*.32,326.17],8.98-i*.148)
+      }
+    }
+    mesh.geometry.dispose()
+  }
+  // Both sides of the ramp, across the top, the three stair aisles,
+  // and the exposed west return, with a bicycle's clearance.
+  const traverse=(points,grade)=>{
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[X,Z]=points[i];
+      const d=Math.hypot(X-x,Z-z),n=Math.ceil(d/.107);
+      if(d<1e-6)continue;
+      let y=w.floor(x,z);
+      for(let j=0;j<=n;j++){
+        const p=[x+(X-x)*j/n,z+(Z-z)*j/n];
+        clear(p);const Y=w.floor(...p);
+        close(y-Y,grade*d/n);y=Y
+      }
+    }
+  };
+  for(const a of [1.61,4.59,8.19])
+    traverse([labPoint(a,10.35),labPoint(a,2.21),labPoint(4.59,2.21),labPoint(4.59,.57)],.467);
+  traverse([[-1023.82,326.78],[-1019.64,326.22],[-1016.33,326.22],labPoint(1.54,5.94)],.467);
+  for(const dx of [-.628,0,.628])
+    traverse([[-1031.5,290.4],[-1021.4+dx,290.6],[-1021.5+dx,322.8],
+      [-1014.5,322.9],labPoint(4.59,2.1),labPoint(4.59,.57)],.106);
+  traverse([[-1025.8,324.8],[-1024,326.8],[-1022,328.4],[-1009.1,334.3]],.139);
+  for(const p of [labPoint(3.07,4),labPoint(6.83,7),[-1022.76,308],[-1020.19,308],[-1016,325.03]])
+    assert.equal(w.collide(...p,.13),'railing');
+  assert.equal(w.collide(...labPoint(9.73,7.7),.12),'wall');
+  assert.equal(w.collide(...labPoint(2.01,.776),.12),'wall');
+  clear([-1011,324]);
+  assert(w.onLawn(-1026,307),'west garden covered');
+  // Unrelated fragments of the world pack must not acquire this apron.
+  const unexpected=()=>assert.fail('incomplete DeLuca pack');
+  delucaGround({bounds:w.bounds,buildings:[]},unexpected,unexpected);
+  delucaGround({bounds:[-1012,320,0,550],buildings:w.buildings},unexpected,unexpected)
+}

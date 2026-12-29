@@ -8,6 +8,7 @@ import {Campus,bbox} from '../src/geo.js';
 import {Batch} from '../src/mesh.js';
 import {building} from '../src/architecture.js';
 import {rises} from '../src/district-roofs.js';
+import {labId} from '../src/deluca-site.js';
 import {lutherId} from '../src/luther-site.js';
 
 const read=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
@@ -49,7 +50,9 @@ function record(b){
   }
   // The old flat roof still clears the camera near plane unless the
   // model rises at least 2 m above it (2.4 m clearance, .4 m near).
-  if(high-b[3]-b[4]<2&&!rises[b[0]])return;
+  // DeLuca's tall stone piers project past the standard 0.9 m
+  // footprint guard, even though the roof height is unchanged.
+  if(high-b[3]-b[4]<2&&!rises[b[0]]&&b[0]!==labId)return;
   // Use 1 m cells at steep ridges, 2 m for the stadium bowl, flat
   // survey plates and ordinary city roofs with a small plant room.
   const step=b[0]===-21128419||rises[b[0]]||Math.abs(high-b[3]-b[4]-3.6)<.001?2:1;

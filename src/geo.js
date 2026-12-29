@@ -117,6 +117,10 @@ export class Campus {
     // nearby canopy in the lower south garden before indexing trees.
     const garden=this.trees.find(t=>t[0]===-665&&t[1]===260&&t[2]===6.7);
     if(garden){garden[0]=-665.15;garden[1]=264.62}
+    // The high return over DeLuca's stair is at the entrance, not
+    // a tree. Restore the young tree beside the north walk instead.
+    const babcock=this.trees.find(t=>t[0]===-1011&&t[1]===324&&t[2]===20.7);
+    if(babcock){babcock[0]=-1033.84;babcock[1]=292.84;babcock[2]=5.46}
     hospitalTrees(this.trees);
     yield;
     restoreLinks(this);

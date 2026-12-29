@@ -6,6 +6,7 @@ import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
 import {childrensId,childrensApproach} from './childrens-site.js';
 import {middletonId,middletonGround} from './district-middleton-site.js';
+import {delucaGround} from './deluca-site.js';
 import {watersGround} from './district-waters-site.js';
 import {heightsGround} from './district-heights-site.js';
 
@@ -163,6 +164,7 @@ export function gradeDistrict(w){
     apron([...underLab(30.8,4.66),...underLab(36.24,4.66),
       ...underLab(35.785,20),...underLab(30.8,20)]);
   }
+  delucaGround(w,apron,grade);
   if(ox<=-666&&oz<=-48)watersGround(w,apron,grade);
   if(ox<=-3006&&oz<=-1292)heightsGround(w,apron);
   if(ox<=-1740&&oz<=-154){

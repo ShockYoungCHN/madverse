@@ -37,6 +37,8 @@ import {fieldHouse} from './district-field-house.js';
 import {kohl} from './district-kohl.js';
 import {mcardle} from './district-mcardle.js';
 import {lathrop} from './district-lathrop.js';
+import {delucaLobby} from './district-deluca.js';
+import {labId} from './deluca-site.js';
 import {waters} from './district-waters.js';
 import {waterScience} from './district-water-science.js';
 import {hasler} from './district-hasler.js';
@@ -233,11 +235,13 @@ export function building(m,b,w,lod){
   const langdon=id===37965574?pyleWall:null;
   // Both sites have a modelled main entrance and a separate west
   // entrance in the standard wall. Keep the original Shain door.
+  const deluca=id===labId&&rings[0].length===44;
+  if(deluca)delucaLobby(m,b,w,lod,top);
   const chemistry=id===chemistryId&&rings[0].length===176;
   if(chemistry)chemistryLobby(m,b,w,lod,top);
   const portal=near&&!hasLandmark(id)&&id!==101606150&&id!==484383229&&
     (id===56997838?westPortal:chemistry?shainDoor:academicDoors[id]);
-  const frontage=near&&id!==37965212&&(!decorated||portal)&&!small&&!langdon?streetFrontages(rings[0],w,portal):null;
+  const frontage=near&&!deluca&&id!==37965212&&(!decorated||portal)&&!small&&!langdon?streetFrontages(rings[0],w,portal):null;
   if(id===173709889&&frontage?.entry>=28&&frontage.entry<=32)frontage.front=null;
   const site=frontage?.front;
   const entryCut=site?.[4]==null?null:{
@@ -249,6 +253,7 @@ export function building(m,b,w,lod){
       const x=p[i],z=p[i+1],X=p[j],Z=p[j+1],a=dist(x,z,X,Z);
       if(a<.012)continue;
       const dx=(X-x)/a,dz=(Z-z)/a,nx=-dz,nz=dx,midX=(x+X)*.5,midZ=(z+Z)*.5;
+      if(deluca&&p===rings[0]&&i>=30&&i<=38)continue;
       if(chemistry&&p===rings[0]&&(i<=6||i>=156))continue;
       if(useCustomFace(id,midX,midZ))continue;
       if(id===56997838&&p===rings[0]&&i===10){engineeringFront(m,b,w,lod);continue}
