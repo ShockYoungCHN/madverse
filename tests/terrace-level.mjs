@@ -54,17 +54,36 @@ for(const x of [10.2,18.84,34.09,46.54,56.25])
     assert.equal(world.collide(x,z,.05),'railing');
     assert(!world.collide(x,z,.05,world.floor(x,z)+1.2),'no jump over the handrail at '+[x,z])
   }
-// Four steps and two handrails at each end of the stage.
+// Walk the centre and run near both rails. Check the top tread and
+// the deck separately, then turn around and descend without a jump.
 const stage=(x,z)=>[26.54+x*Math.cos(.129)-z*Math.sin(.129),10.483+x*Math.sin(.129)+z*Math.cos(.129)];
 for(const [s,yaw] of [[-1,97.4],[1,277.4]]){
-  const [x,z]=stage(s*7,1.32);
-  walk('Stage steps',x,z,yaw,3,1.1,.05);
-  assert(state.foot>topOfStairs+.3,'feet inside the stage steps');
-  for(let j=0;j<4;j++)for(let v=.35;v<2.3;v+=.1){
-    const p=stage(s*(5.15+.301*j),v);
-    if(!world.collide(...p,.219))assert(Math.abs(world.floor(...p)-topOfStairs-(4-j)*.148)<.08)
+  const along=()=>s*((state.x-26.54)*Math.cos(.129)+(state.z-10.483)*Math.sin(.129));
+  for(const v of [.54,1.32,2.1]){
+    const [x,z]=stage(s*7,v);
+    player.relocate({x,z,yaw,pitch:-14});
+    for(const inward of [true,false]){
+      if(!inward)state.yaw=(yaw+180)%360;
+      player.keys.add('KeyW');
+      let tread=inward?3:0;
+      for(let i=0;i<126;i++){
+        const eye=player.eye;
+        player.tick(1/90,v!==1.32);
+        assert(!player.airborne&&Math.abs(player.eye-eye)<.045,'missed a stage step');
+        const u=along();
+        if(tread>=0&&tread<4&&Math.abs(u-(5.15+.301*tread))<.03){
+          assert(Math.abs(state.foot-topOfStairs-(4-tread)*.148)<.04,'stage tread '+tread);
+          tread+=inward?-1:1
+        }
+        if(inward?u<4.4:u>6.6)break
+      }
+      player.stop();
+      assert.equal(tread,inward?-1:4,'cross all four treads');
+      assert(inward?along()<4.4&&player.perched:along()>6.6&&!player.perched);
+      near(state.foot,topOfStairs+(inward?.6:0))
+    }
   }
-  for(let x=5;x<6.23;x+=.03)for(const v of [.135,2.49])assert(world.collide(...stage(s*x,v),.05))
+  for(let x=5;x<6.23;x+=.03)for(const v of [.135,2.49])assert.equal(world.collide(...stage(s*x,v),.05,3),'wall')
 }
 walk('East path',66.45,16.1,270,5,4,.012);
 walk('Lower walk',63,7.67,90,27,24,.001);

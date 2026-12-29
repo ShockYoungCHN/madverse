@@ -203,7 +203,10 @@ export function pavilion(b,w){
     w.circle(x,arc(x)+.079,.281,'railing',{top:landing+1.09});
   }
   for(let i=0;i<=14;i++)for(let j=0;j<=10;j++){
-    const x=i*.703-4.921,z=j*.633-3.167;
+    const u=i*.703-4.921,z=j*.633-3.167;
+    // Recess just the circles beside the two stairs. With the walker's
+    // radius, support starts at 5.00–5.08 m, on the flat top tread.
+    const x=Math.abs(z-1.32)<1.24+.46?clamp(u,-4.4,4.4):u;
     w.circle(ox+x*Math.cos(angle)-z*Math.sin(angle),oz+x*Math.sin(angle)+z*Math.cos(angle),.46,'stage',{top:landing+.6})
   }
   // Lower straight steps are separated by stainless handrails.
