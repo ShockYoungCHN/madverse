@@ -1,3 +1,4 @@
+import {letterBlend,letterShader,letterVertex} from './landmark-letters.js';
 import {common,material,objVert} from './light.js';
 import {sashShadow} from './landmark-reflections.js';
 import {wallField} from './building-masonry.js';
@@ -15,6 +16,7 @@ varying vec2 vUv;
 varying float vTile;
 #ifdef LANDMARK
 uniform sampler2D letterMask;
+${letterShader}
 #endif
 
 ${wallField}
@@ -125,11 +127,7 @@ void main(){
   }
   #ifdef LANDMARK
   else if(id==-12.){
-    float k=texture2D(letterMask,vUv).a;
-    if(k<.29)discard;
-    vec3 eye=normalize(cameraPosition-vP);
-    float glint=sat(.31+dot(normalize(sun+eye),n));
-    gl_FragColor=vec4(fogged(base*(.761+.189*glint)*(.911+.089*k),vP),1.);
+    gl_FragColor=inscription(vUv,base,n,normalize(cameraPosition-vP),vP);
     return;
   }else if(id==-1.||id==-13.||id==-14.||id==-15.||id==-26.){
     // Filter the narrow muntins to retain the architectural rhythm from
@@ -227,7 +225,7 @@ export function distantFacade(light,landmark,mask){
   if(!shaders[index]){
     const flags=landmark?'#define LANDMARK\n':'';
     const uniforms=landmark?{...light.u,letterMask:{value:mask}}:light.u;
-    const shader=material(uniforms,apertureVertex(objVert),flags+common+fragment(landmark));
+    const shader=material(uniforms,apertureVertex(landmark?letterVertex(objVert):objVert),flags+common+fragment(landmark),landmark?letterBlend:undefined);
     shader.defaultAttributeValues.opening=[0,0,0,0];
     shader.name=landmark?'Distant landmarks':'Distant masonry';
     shaders[index]=shader

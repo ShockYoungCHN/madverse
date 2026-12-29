@@ -5,8 +5,24 @@ import assert from 'node:assert/strict';
 import {Campus} from '../src/geo.js';
 import {Batch} from '../src/mesh.js';
 import {building} from '../src/architecture.js';
-import {STAIR,ENAMEL} from '../src/landmark-surfaces.js';
+import {LETTERS,STAIR,ENAMEL} from '../src/landmark-surfaces.js';
 import {halls} from '../src/hall-steps.js';
+import {letterBlend,letterVertex} from '../src/landmark-letters.js';
+import {objVert} from '../src/light.js';
+import {CustomBlending,NoBlending} from 'three';
+
+// Partitions share attributes but have independent indices and alternate
+// on one material. An inscription in a neighbor must not enable blending.
+{
+  const surface={...letterBlend},attributes={tile:{array:[LETTERS,LETTERS,LETTERS,ENAMEL,ENAMEL,ENAMEL]}};
+  const part=array=>({attributes,userData:{},index:{array}});
+  const shop=part([3,4,5,0,1,2]),plain=part([3,4,5]);
+  for(const g of [shop,plain,shop,plain]){
+    surface.onBeforeRender(null,null,null,g);
+    assert.equal(surface.blending,g===shop?CustomBlending:NoBlending)
+  }
+  assert(letterVertex(objVert).includes('projectionMatrix*(viewMatrix*p)'))
+}
 
 function load(name){
   return gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz', import.meta.url)))
