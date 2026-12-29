@@ -22,10 +22,10 @@ const read=file=>readFileSync(new URL(file,root));
 const samples=JSON.parse(read('scripts/campus-buildings.json'));
 const campus=new Map(samples.buildings.map(row=>[row[0],row]));
 const recent=new Set([
-  1531310168,1391651477,153060482,916831421,484383229,1000383053,
+  38856035,1531310168,1391651477,153060482,916831421,484383229,1000383053,
   490171328,894733524,-17899257,1543013592,1595830796,907777252,153640713,153630414
 ]);
-const special=new Set([175346220,37516017,56997838,412588608,37965574,-18858953,153060483,153060489,-2075103,
+const special=new Set([175346220,38856035,37516017,56997838,412588608,37965574,-18858953,153060483,153060489,-2075103,
   39201164,153640713,153063316,1531310168,1391651477,916831421,173709889,
   37749302,37749299,37751511,173710620,173710621,37965212,39201161,38953076,39015616,49982700,38856039,37748615,39201160,295708135,-18849422,1543013592,153630414]);
 const flags=new Set([101606146,484383229,193492268,1000383053,101606150]);
@@ -204,6 +204,7 @@ export function report({rows}){
     '',
     '| Site | Evidence and interpretation |',
     '| --- | --- |',
+    '| [Babcock Hall](https://www.openstreetmap.org/way/38856035) | The [Dairy Store approach](https://api.panoramax.xyz/#focus=pic&pic=375b22ec-e670-4830-a67d-ac742a4e0aa0) and [west frontage](https://api.panoramax.xyz/#focus=pic&pic=c15643b0-975e-439e-89a9-78c62318fb7b) distinguish the raised retail entrance from the academic stop. UW documents the [three-storey research addition](https://news.wisc.edu/uw-madison-celebrates-completion-of-new-and-improved-babcock-hall/) after the survey. Treads, signs and glazing are estimates. See the [survey notes](../tests/babcock.md). |',
     '| [Stock Pavilion](https://www.openstreetmap.org/way/37516017) | The [National Register description](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85001504_text), [historic elevations](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/85001504_photos), [north entrance](https://api.panoramax.xyz/#focus=pic&pic=39ac7765-a0ad-49f2-b251-60f91fd9b6a9) and [west return](https://api.panoramax.xyz/#focus=pic&pic=90680b9b-6b17-4bd0-b70f-43e8be8671fc) inform the gables, concrete trim and segmental arches. The 2024 county aerial and 2017 survey show a mixed membrane and tile roof. Fine details, rear doors and stair dimensions are estimated on the packed outline. |',
     '| [Witte Residence Hall](https://www.housing.wisc.edu/undergraduate/residence-halls/witte/) | The [courtyard view](https://www.housing.wisc.edu/wp-content/uploads/sites/168/2026/05/2025-11-03-witte-exterior-1-1600x1067.jpg) and [11th floor](https://www.housing.wisc.edu/wp-content/uploads/sites/168/2026/06/Witte_11th_floor-1237x1600.png) show the double-height lounges, glazed top floor and stair towers. Dimensions are estimated on the packed outline. |',
     '| [Morgridge Hall](https://cai.wisc.edu/morgridge-hall/) and [Levy Hall](https://ls.wisc.edu/irving-and-dorothy-levy-hall) | [Morgridge aerial](https://news.wisc.edu/content/uploads/2025/08/CONSTRUCtION-Drone-CDIS-2025-06-05AD-36.jpg) and [Levy aerial](https://news.wisc.edu/content/uploads/2025/08/CONSTRUCTION-Drone-Irving-Dorothy-Levy-Hall-College-of-Letters-Science-2025-06-05AD-76.jpg) informed setbacks, cantilevers, screen walls and sheltered approaches. Dimensions and completed finishes are estimates. |',

@@ -8,6 +8,7 @@ import {onStateMall} from './state-street.js';
 import {addHenry,buildHenryHeight,henryFixtures,henryHeight,terrain} from './henry.js';
 import {unionFloor,unionWall,summitGrade} from './landmark-floor.js';
 import {gradePorticoes,porticoRings} from './portico-floor.js';
+import {gradeDairy} from './babcock-steps.js';
 import {libraryId,prepareLibrary,registerArcade} from './library-site.js';
 import {creekLevel,reserveSpans,restoreSurfaces} from './campus-surfaces.js';
 import groves from './groves.json' with {type:'json'};
@@ -162,6 +163,7 @@ export class Campus {
     reserveSpans(this.paved);
     yield;
     gradePorticoes(this);
+    gradeDairy(this);
     // OSM plaza outlines may contain landscaped traffic islands as separate
     // features. Preserve those islands without painting over smaller footpaths.
     this.islands=new Map();
