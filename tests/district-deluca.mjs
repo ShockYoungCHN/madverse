@@ -2,6 +2,7 @@
 // corner while the upper five end at the ramp's retaining wall.
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {inPolygon} from '../src/geo.js';
 import {Drone} from '../src/drone.js';
 import {academicDoors} from '../src/directory-doors.js';
 import {GLASS,IRON_SASH,STAIR,PAVING} from '../src/landmark-surfaces.js';
@@ -140,7 +141,21 @@ export function checkDeluca(w,levels){
   assert.equal(w.collide(...terrace(29,5.08),.12),'wall');
   assert.equal(w.collide(...east(2.574,.861),.12),'wall');
   assert(!w.trees.some(t=>t[0]===-951&&t[1]===349));
-  assert(w.onLawn(...terrace(43.66,8.84)),'Babcock tree pit covered');
+  // County orthophoto well centres, with room for the difference
+  // between the pit and its trunk. Check the walk on both sides.
+  for(const a of [7.32,13.31,19.52,25.77,31.77,37.76,43.82]){
+    const [x,z]=terrace(a,8.98);
+    const found=w.treesGrid.get(x,z).filter(t=>Math.hypot(t[0]-x,t[1]-z)<.46);
+    assert.equal(found.length,1,'expected one Babcock tree at '+a);
+    const [tree]=found;
+    assert.equal(w.trees[tree.id],tree);
+    assert(!tree[3]&&!tree.shore&&tree[2]>=4&&tree[2]<=6);
+    assert.equal(w.collide(tree[0],tree[1],.12),'tree');
+    const wells=w.areasGrid.get(x,z).filter(([type,p])=>type===5&&inPolygon(p,x,z));
+    assert.equal(wells.length,1,'missing Babcock well near '+a);
+    assert(w.onLawn(...terrace(a-.34,8.82)),'Babcock tree pit covered at '+a);
+    for(const side of [-1,1])clear(terrace(a+1.15*side,8.82))
+  }
   clear(east(.981,1.651));
   // Unrelated fragments of the world pack must not acquire this apron.
   const unexpected=()=>assert.fail('incomplete DeLuca pack');

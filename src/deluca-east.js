@@ -34,16 +34,34 @@ export function eastLabFloor(x,z,y){
   return Math.max(y,h-.237*Math.max(0,e-run*4))
 }
 
+// Young deciduous trees at the six western pits. Estimated heights
+// and 2026 county orthophoto offsets in tests/deluca.md. The seventh
+// tree already has an entry in the survey, relocated in geo.js.
+export const streetTrees=[
+  [-1002.8,339.17,4.08],[-997.27,341.5,4.01],[-991.55,343.91,4.31],
+  [-985.79,346.33,4.15],[-980.27,348.66,4.1],[-974.75,351.02,4.14]
+];
+
 // Preserve the crown of the road and the sloping junction. Shift
 // the steep bank off OSM 174311672 and under its retaining wall.
 export function eastLabGround(w,apron,grade,guard){
   if(w.bounds[2]< -933||w.bounds[3]<368)return;
-  // The apron reaches from the toe of the wall to the curb. Leave
-  // the easternmost tree pit open on its street side.
-  apron([...terrace(.04,4.85),...terrace(bank,4.85),...terrace(bank,0),
+  // The street edge turns slightly away from the wall. Trace the
+  // seven tree pits from east to west, clear of the through path.
+  const curb=a=>terrace(a,9.86+.00784*a);
+  const walk=[...terrace(.04,4.85),...terrace(bank,4.85),...terrace(bank,0),
     -957.3,348.5,-955.9,345.8,-949.6,349,-941.8,349,-936.01,349.12,
-    -935.84,368.99,...terrace(44.72,10.21),...terrace(44.72,8.46),
-    ...terrace(43.38,8.46),...terrace(43.38,10.2),...terrace(.04,9.86)]);
+    -935.84,368.99];
+  const pits=streetTrees.map(([x,z])=>c*(x+1006.1)+s*(z-328.1));
+  pits.push(44.05);
+  for(const a of pits.reverse()){
+    const well=[...curb(a+.67),...terrace(a+.67,8.46),...terrace(a-.67,8.46),...curb(a-.67)];
+    // Same dark tree-well surface as State Street. Keep grass out
+    // of the square opening without raising the ground beneath it.
+    w.areasGrid.extent([5,[well]],well,2);
+    walk.push(...well)
+  }
+  apron([...walk,...curb(.04)]);
   for(let z=326;z<=364;z+=2)for(let x=-1008;x<=-936;x+=2){
     const a=c*(x+1006.1)+s*(z-328.1),d=c*(z-328.1)-s*(x+1006.1);
     if(x===-938&&z>=350&&z<=356){

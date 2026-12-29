@@ -187,7 +187,9 @@ export function hardwood(t,ground,lod,trunk,crown,traits,tips,world,layered=fals
   const frame=trunkFrame(t,ground,traits,world);
   const {rng,H,s,species,Y,h,W,clipped,taper,groundPt,fork,head,foot,belly,column,
     bark,skin,path,trail,walk,nx,nz,form}=frame;
-  const tint=random(s+5149),small=random(s+9866),near=lod===0;
+  // Trained saplings have short forks. Use the middle tier's
+  // tapered stems, with a live lower shoot at walking distance.
+  const tint=random(s+5149),small=random(s+9866),near=lod===0&&!t.crownScale;
   // The size of the leaf-bearing tips levels off sooner than the spread
   // of a mature tree. Keep buds fairly close together at the ends of
   // longer, exposed boughs so each fork still reads as a single flush.
@@ -251,8 +253,9 @@ export function hardwood(t,ground,lod,trunk,crown,traits,tips,world,layered=fals
         spurGrowth(limb,trunk,crown,R,a,primary,species,s+i*491+21861,!!trail);
     }else{
       const root=attach<.5?lerp(fork,column,attach*2):lerp(column,head,attach*2-1);
-      branch(trunk,root,elbow,R*1.19,R*.792,4);
-      branch(trunk,elbow,meet,R*.826,.024,3);
+      branch(trunk,root,elbow,R*1.19,R*.792,t.crownScale?3:4);
+      if(t.crownScale)stem(trunk,elbow,meet,R*.826,.024);
+      else branch(trunk,elbow,meet,R*.826,.024,3);
       if(h>9.6&&i<(trail?4:2)&&W>2.78)
         spurGrowth([root,elbow],trunk,crown,R,a,primary,species,s+i*491+21861,!!trail,true)
     }
@@ -311,7 +314,7 @@ export function hardwood(t,ground,lod,trunk,crown,traits,tips,world,layered=fals
         // bare wood. It leans out towards the tip, covering only the
         // supporting chord, with the leader's angle left intact.
         const bridging=near?0:clamp((Math.abs(p[0]-tip[0])+Math.abs(p[1]-tip[1])+Math.abs(p[2]-tip[2])-.67)*.719);
-        const full=clipped?3:4,sprays=near?full:2;
+        const full=clipped?3:4,sprays=near?full:t.crownScale?1:2;
         const ext=Math.min(W,5.41+1.316*maturity);
         const ageColor=age+form*(flush+.13*normal[1]);
         const vigor=1+form*(.024+.063*sunward+.024*normal[1])+.091*maturity;
@@ -375,7 +378,7 @@ export function hardwood(t,ground,lod,trunk,crown,traits,tips,world,layered=fals
           shoot(crown,contact,axis,span,theta,col,paired?tile+.25:tile,broad,fold);
           // Real branches spread and bend downwards through the lower
           // hemisphere. Each terminus hosts an additional leaf-bearing twig.
-          if(near&&u<extra&&age<.591){
+          if(lod===0&&u<extra&&age<.591){
             const angle=ang+1.12+small()*.72;
             const length=clamp(w*(.917+.354*small()),.85,1.727);
             const vertical=Math.max(-.59,(small()-.671)*1.22+.39*normal[1]);

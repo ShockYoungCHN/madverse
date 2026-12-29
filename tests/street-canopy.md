@@ -8,7 +8,7 @@ For a headroom reference, the U.S. Access Board's [pedestrian clearance guidelin
 
 For young broadleaves 4–6 m tall, use the higher of the planting pit and nearby sidewalk grades. A sidewalk here means a mapped walk at least 1.25 m wide with its edge within 1.8 m of the trunk and a named street edge within 6 m. The [State Street pedestrian mall](roadside-references.md#state-street-east-of-north-lake-street) has broad paved sidewalks and taller overhanging trees, so include the full mall and trees 4–11 m tall there. These distances and height bands are modeling estimates. The Howard Temin Lakeshore Path retains its separate treatment.
 
-Run `node tests/street-canopy.mjs` to check folded sprays and individual blades over six standing positions. On State, try (579.59, 235.88) facing north from the curb or (737.5, 251.69) looking west along the sidewalk. On Langdon, walk west through (140.07, 138.46). The walking eye is 1.71 m over the pavement.
+Run `node tests/street-canopy.mjs` to check folded sprays and individual blades over 13 standing positions, including the [seven trees along Babcock Drive](deluca.md). On State, try (579.59, 235.88) facing north from the curb or (737.5, 251.69) looking west along the sidewalk. On Langdon, walk west through (140.07, 138.46). The walking eye is 1.71 m over the pavement.
 
 ## Middleton Building
 

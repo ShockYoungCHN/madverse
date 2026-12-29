@@ -9,13 +9,29 @@ import {identity,stand} from '../src/foliage.js';
 import {updateCanopy} from '../src/near-canopy.js';
 import {trunkFrame} from '../src/twig-habit.js';
 import {release} from '../src/mesh.js';
-import {districtPacket,drawDistrict} from '../src/district-packets.js';
+import {districtPacket,drawDistrict,standGroups} from '../src/district-packets.js';
 
 const read=k=>gunzipSync(readFileSync(new URL('../public/world/'+k+'.gz',import.meta.url)));
 const h=read('height'),world=new Campus(JSON.parse(read('campus')),new Int16Array(h.buffer,h.byteOffset,h.length/2));
 const light={plants:new T.ShaderMaterial(),solid:new T.ShaderMaterial(),u:{highQuality:{value:1}}};
+// Tree x, z and a nearby walker's x, z.
+const row=[
+  [-1002.8,339.17,-1002.34,338.07],[-997.27,341.5,-996.81,340.4],
+  [-991.55,343.91,-991.09,342.81],[-985.79,346.33,-985.33,345.23],
+  [-980.27,348.66,-979.81,347.56],[-974.75,351.02,-974.29,349.92]
+];
+// The six little trees on Babcock share a bin. Preserve the three
+// existing trees' batching within this 48 m stand.
+const here=world.trees.filter(([x,z])=>Math.floor(x/48)===-21&&Math.floor(z/48)===7);
+const small=row.map(([x,z])=>here.find(t=>t[0]===x&&t[1]===z));
+const others=here.filter(t=>!small.includes(t));
+assert.deepEqual([...standGroups(here,0)],[...standGroups(others,0),small]);
+// A terrain-only preview has no street index to orient the low shoot.
+const isolatedRow=stand(small,{altitude:()=>0},light,0);
+assert.equal(isolatedRow.userData.detail.length,small.length);
+release(isolatedRow);
 const poses=[
-  // Tree x, z and a nearby walker's x, z.
+  ...row,[-968.92,353.38,-968.46,352.28], // Babcock, last tree from survey
   [578.3,235.2,579.59,235.88], // Cookies, curb
   [737.5,250.3,737.5,251.69],  // State, inner sidewalk
   [727.7,238.4,728.75,235.27], // taller State tree
@@ -42,6 +58,16 @@ for(const [tx,tz,x,z] of poses){
   for(const lod of [0,1]){
     const group=stand([tree],world,light,lod);
     const card=group.children[0].geometry.attributes.position;
+    if(small.includes(tree)){
+      // The folded leaves need depth even beside the trunk, with
+      // space between adjacent crowns at six metre intervals.
+      const tris=group.children.reduce((n,g)=>n+g.geometry.index.count/3,0);
+      assert(card.count>=450&&tris<=850,'sapling detail at '+tree.id);
+      let wide=0;
+      for(let i=0;i<card.count;i++)
+        wide=Math.max(wide,Math.hypot(card.getX(i)-tx,card.getZ(i)-tz));
+      assert(wide>1.4&&wide<2.18,'sapling spread at '+tree.id)
+    }
     projections=0;
     for(let i=0;i<card.count;i++)check(point.fromBufferAttribute(card,i),'Projection');
     assert(projections>0,'Missing projected leaves at LOD '+lod+' over '+[x,z]);

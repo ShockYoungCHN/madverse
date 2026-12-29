@@ -1,7 +1,7 @@
 // DeLuca Biochemistry Laboratories, 433 Babcock. See tests/deluca.md.
 // Local a follows wall 17 east. d points out across Babcock Drive.
 // The *lower* stair also wraps the west end, perpendicular to the ramp.
-import {eastLabGround} from './deluca-east.js';
+import {eastLabGround,streetTrees} from './deluca-east.js';
 export const labId=37516023;
 export const corner=[-1013.2,321.3],axis=Math.atan2(3.7,8.4);
 const c=Math.cos(axis),s=Math.sin(axis);
@@ -47,10 +47,21 @@ export const upramp=[
   [ramp.east,ramp.top,-1017.86,ramp.top]
 ];
 
+const lab=b=>b[0]===labId&&b[6][0].length===44;
+export function labTrees(w){
+  if(w.bounds[2]< -933||w.bounds[3]<368||!w.buildingsGrid.get(...corner).some(lab))return;
+  for(const [x,z,h] of streetTrees){
+    if(!w.onLawn(x,z)||w.collide(x,z,.71))continue;
+    // The young trees have clear gaps even at the closest wells.
+    const t=[x,z,h,0];t.crownScale=.54;t.standAnchor=streetTrees[0];
+    w.appendTree(t)
+  }
+}
+
 export function delucaGround(w,apron,grade){
   const [ox,oz,ex,ez]=w.bounds;
   if(ox> -1036||oz>290||ex< -1002||ez<336||
-    !w.buildings.some(b=>b[0]===labId&&b[6][0].length===44))return;
+    !w.buildings.some(lab))return;
   const {west,base,top}=ramp;
   apron([west,base,ramp.east,base,ramp.east,top,...corner,...labPoint(east,0),
     ...labPoint(east,9.56),-1021.75,328.43,-1025.86,324.62,west,turn]);

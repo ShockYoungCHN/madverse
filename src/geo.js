@@ -12,6 +12,7 @@ import {addHenry,buildHenryHeight,henryFixtures,henryHeight,terrain} from './hen
 import {unionFloor,unionWall,summitGrade} from './landmark-floor.js';
 import {gradePorticoes,porticoRings} from './portico-floor.js';
 import {gradeDairy} from './babcock-steps.js';
+import {labTrees} from './deluca-site.js';
 import {libraryId,prepareLibrary,registerArcade} from './library-site.js';
 import {creekLevel,reserveSpans,restoreSurfaces} from './campus-surfaces.js';
 import groves from './groves.json' with {type:'json'};
@@ -220,7 +221,18 @@ export class Campus {
     this.minX=a+110;this.minZ=b+50;this.maxX=c-150;this.maxZ=d-128;
     yield;
     this.grovesGrid=new Grid(16);
-    if(a===-3584&&b===-1792)this.addShoreGroves();
+    if(a===-3584&&b===-1792){
+      this.addShoreGroves();
+      labTrees(this)
+    }
+  }
+  // Supplemental trees share the spatial and collision indices of
+  // surveyed trees. Append in stable order to preserve canopy seeds.
+  appendTree(t){
+    const [x,z,h]=t;
+    t.id=this.trees.length;
+    this.trees.push(t);this.treesGrid.insert(t,x-1,z-1,x+1,z+1);
+    this.circle(x,z,.08+h*.012,'tree')
   }
   // The city-scale peak detector can merge both sides of a wooded
   // trail. Supplemental shore returns are screened against the final
@@ -232,9 +244,7 @@ export class Campus {
       if([...this.street.near(x,z,6)].some(r=>closest(r[4],x,z).dist<r[1]*.5+.723))continue;
       if(this.altitude(x,z)<.51)continue;
       const t=[x,z,h,0];
-      t.id=this.trees.length;t.shore=true;
-      this.trees.push(t);this.treesGrid.insert(t,x-1,z-1,x+1,z+1);
-      this.circle(x,z,.08+h*.012,'tree')
+      t.shore=true;this.appendTree(t)
     }
     for(const [x,z,h] of groves.brush){
       if(!this.onLawn(x,z)||this.deck(x,z))continue;
