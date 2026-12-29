@@ -1,3 +1,5 @@
+import {educationId} from './education-site.js';
+import {educationalSciences} from './district-education.js';
 import {Batch,shade} from './mesh.js';
 import {facadeMesh,CUT_STONE,ENAMEL} from './landmark-surfaces.js';
 import {streetFrontages,streetWindows} from './building-reveals.js';
@@ -189,6 +191,7 @@ export function building(m,b,w,lod){
   if(id===1543013592&&rings[0].length===50)return athletic(m,b,w,lod);
   if(id===175346220&&rings[0].length===40)return fieldHouse(m,b,w,lod);
   if(id===295708135&&rings[0].length===46)return chazen(m,b,w,lod);
+  if(id===educationId&&rings[0].length===44)return educationalSciences(m,b,w,lod);
   if(id===38953076&&rings[0].length===68)return agriculture(m,b,w,lod);
   if(id===37751511&&rings[0].length===100)return waters(m,b,w,lod);
   if(id===-17899257&&rings[0].length===50&&rings[1])return veterinaryNorth(m,b,w,lod);

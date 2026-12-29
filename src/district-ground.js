@@ -1,5 +1,6 @@
 import {academicWalks} from './academic-walks.js';
 import {vetNorth,hospitalCourt} from './veterinary-site.js';
+import {educationId,educationGround} from './education-site.js';
 import {chemistryId,chemistryCourt} from './chemistry-site.js';
 import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
@@ -138,6 +139,8 @@ export function gradeDistrict(w){
     const vet=w.buildings.find(b=>b[0]===vetNorth);
     if(vet?.[6][0].length===50)hospitalCourt(w,vet,apron,grade)
   }
+  const education=w.buildings.find(b=>b[0]===educationId);
+  if(education?.[6][0].length===44)educationGround(w,education,apron);
   const chemistry=w.buildings.find(b=>b[0]===chemistryId);
   if(chemistry?.[6][0].length===176)chemistryCourt(w,chemistry,apron,grade);
   const lab=w.buildings.find(b=>b[0]===37749302);
