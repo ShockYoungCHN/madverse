@@ -210,8 +210,8 @@ function lantern(m,x){
 // pilastered bays, each with two narrower windows over a single exit.
 function wall(m,site,l,r,lod,kind){
   const {foot,level}=site;
-  const end=kind==='south'||kind==='north',rear=kind==='north';
-  const pavilion=kind==='pavilion',side=kind==='side';
+  const end=kind==='south'||kind==='north',closed=kind==='north'||kind==='shared';
+  const pavilion=kind==='pavilion'||kind==='shared',side=kind==='side';
   const inset=end?3.56:side?.735:0;
   const height=pavilion?20.94:cornice;
   const span=(r-l-inset*2)/(pavilion?1:5);
@@ -232,7 +232,7 @@ function wall(m,site,l,r,lod,kind){
       face(m,a,c-x-radius,7.782,cornice,buff,sandstone);
       face(m,c+x+radius,b,7.782,cornice,buff,sandstone);
       face(m,c-x+radius,c+x-radius,7.782,cornice,buff,sandstone);
-      if(rear)face(m,a,b,foot,7.782,buff,sandstone);
+      if(closed)face(m,a,b,foot,7.782,buff,sandstone);
       else for(const [u,v] of [[a,c-w],[c+w,b]]){
         face(m,u,v,foot,7.782,buff,sandstone);
         belt(m,u,v,foot,.548,.084,stone);
@@ -241,8 +241,8 @@ function wall(m,site,l,r,lod,kind){
     }
     if(side)for(const s of [-1,1])windowBay(m,c+s*span*.222,false,lod);
     else windowBay(m,c,end,lod);
-    if(!rear)entrance(m,c,level,foot,leaves,outer,end,lod);
-    if(outer&&!rear&&lod<2)balconet(m,c,lod);
+    if(!closed)entrance(m,c,level,foot,leaves,outer,end,lod);
+    if(outer&&!closed&&lod<2)balconet(m,c,lod);
     if(!lod&&kind==='south')for(const s of [-1,1])lantern(m,c+s*3.699)
   }
   if(!pavilion)for(let j=0;j<=5;j++){
@@ -276,7 +276,9 @@ export function fieldHouse(m,b,w,lod){
       gable(m,len,lod)
     }else if(i===3){
       wall(m,site,0,len-9.1,lod,'side');
-      wall(m,site,len-9.1,len,lod,'pavilion')
+      // The northeastern pavilion abuts Kellner Hall. Preserve the
+      // high sash, with a solid wall at the inaccessible ground floor.
+      wall(m,site,len-9.1,len,lod,'shared')
     }else if(i===13)wall(m,site,0,len,lod,'side');
     else if(i===5||i===11||i===17)wall(m,site,0,len,lod,'pavilion');
     else{

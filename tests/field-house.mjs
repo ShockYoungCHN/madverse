@@ -64,6 +64,13 @@ for(let lod=0;lod<3;lod++){
   }
   assert.deepEqual(openings,[24,24,10,10],'twelve windows on each flank, five on each end');
   if(!lod){
+    // A false exit here would project into the adjoining Kellner Hall.
+    for(const z of [899,900.55,902]){
+      ray.ray.origin.set(-1000,base+5.4,z);
+      ray.ray.direction.set(-1,0,0);
+      const shared=ray.intersectObject(mesh,false)[0];
+      assert(shared&&shared.distance<3&&tile.getX(shared.face.a)!==GLASS,'shared east wall')
+    }
     for(const x of [-1052.65,-1042.85,-1033.05,-1023.25,-1013.45]){
       // Keep the three middle exits and both outer door groups open
       // to the walk across the south plaza. Probe inside a door leaf.
