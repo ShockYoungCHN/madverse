@@ -9,6 +9,7 @@ import {terrainGeo} from '../src/ground.js';
 import {Drone} from '../src/drone.js';
 import {building} from '../src/architecture.js';
 import {Batch} from '../src/mesh.js';
+import {checkStands} from './stadium-stands.mjs';
 
 const read=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
 const h=read('height');
@@ -16,7 +17,8 @@ const world=new Campus(JSON.parse(read('campus')),new Int16Array(h.buffer,h.byte
 const stadium=world.buildings.find(b=>b[0]===-21128419);
 const outline=structuredClone(stadium[6]);
 const ray=new T.Raycaster(),mat=new T.MeshBasicMaterial();
-const cost=[15800,7020,2660];
+// Includes the complete west upper deck, lower bowl and north tunnel.
+const cost=[18500,9050,2870];
 // Compare the adjusted heights to the original delta-encoded rows.
 // No changed 2 m triangle may reach the external walk, and the drone
 // must still key its minimum altitude off the roof, not the hidden berm.
@@ -62,6 +64,7 @@ for(let lod=0;lod<3;lod++){
     return ray.intersectObject(mesh,false)[0]?.point
   }
   const top=(x,z)=>cast(x,52,z,-1,0)?.y;
+  checkStands(lod,batch,world,top);
   // Use oblique bays of the surveyed stadium, excluding the Operations
   // building and the walk. Do not fill in any play space around them.
   let probes=0;

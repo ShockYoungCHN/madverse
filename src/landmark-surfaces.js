@@ -10,6 +10,7 @@ import {distantFacade} from './landmark-distance.js';
 import {bondedSurface} from './building-masonry.js';
 import {apertureVertex,registerGlazing,glazingShader} from './building-glazing.js';
 import {counterMaps,counterShader} from './shop-windows.js';
+import {benchShader} from './landmark-bleachers.js';
 import {picketShader} from './landmark-pickets.js';
 
 export const GLASS=-1,ENAMEL=-2,CUT_STONE=-3,OAK=-4,BRONZE=-5,
@@ -92,7 +93,7 @@ function reflectionGrid(world){
   return t
 }
 
-const surfaceShader=picketShader+`
+const surfaceShader=picketShader+benchShader+`
 uniform sampler2D letterMask,canopyAtlas,treeGrid;
 vec2 facadePoint(vec3 p,vec3 n){
   vec3 a=abs(n);
@@ -313,6 +314,8 @@ void main(){
       base*=.823+.291*tex(37.,p*1.83).r;
       if(id==-9.)base*=.764+tex(46.,p*.551).rgb*vec3(.395,.388,.366);
     }
+  }else if(id==-55.){
+    base*=benches(vUv);
   }else if(id==-32.){
     vec2 pitch=vec2(p.x*.851,p.y*12.2);
     float sharp=1.-smoothstep(.09,.611,fwidth(pitch.y));
