@@ -367,7 +367,7 @@ export class StreetShadows{
         const u=i*2/n-1,v=j*2/n-1;
         const X=o.x+c*(x+u*a)-s*(z+v*b),Z=o.z+s*(x+u*a)+c*(z+v*b);
         const k=positions.length/3;
-        positions.push(X,this.w.floor(X,Z)+lift,Z);
+        positions.push(X,(o.covered?this.w.altitude(X,Z):this.w.floor(X,Z))+lift,Z);
         values.push(u,v,core,strength);
         if(i&&j)indices.push(k-n-2,k-n-1,k,k-n-2,k,k-1)
       }
@@ -397,7 +397,7 @@ export class StreetShadows{
           spot(o,x,.344,.161,.175,-.112,.449);
           if(!o.rental)spot(o,x,-.344,.161,.175,-.112,.449)
         }
-        for(const {x,z,a} of o.wheels||[])spot({x,z,a},0,0,.096,.194,-.18,.52)
+        for(const {x,z,a} of o.wheels||[])spot({x,z,a,covered:o.covered},0,0,.096,.194,-.18,.52)
       }else if(o.kind==='bus_shelter'){
         // The front posts stand in the gutter, which rises 2 cm above the ground.
         for(const x of [-span,span])for(const z of [back,front])

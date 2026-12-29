@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {galleryRacks} from './union-plaza.js';
 import {courtFurniture} from './white-site.js';
 import {selleryPosts,selleryHoop,selleryGlass} from './district-sellery.js';
 import {Batch,shade} from './mesh.js';
@@ -511,6 +512,7 @@ function gather(w){
   courtFurniture(w,add);
   postStops(w,tiles,add);
   selleryPosts(w,add);
+  galleryRacks(w,tiles);
   return tiles
 }
 
