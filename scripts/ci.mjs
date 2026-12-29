@@ -5,7 +5,7 @@ import {appendFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const suites={
-  rooms:{node:'rooms friends world-avatars room-profiles player-profile presence room-activities room-snack'},
+  rooms:{node:'rooms friends world-avatars room-profiles player-profile presence room-activities room-snack room-dropout'},
   chat:{browser:'chat-bubbles'},
   gestures:{node:'room-dance dance-view',browser:'gestures'},
   fieldgoal:{node:'field-goal-sim field-goal-camera',browser:'field-goal-layout'},
@@ -78,6 +78,7 @@ const rules=[
   [/^src\/(drone|wayfinding)/, 'travel layout'],
   [/^src\/pool[.-]/, 'pool indoors'],
   [/^src\/(sailing|regatta|fishing|water-|waterfront|paddle-|mendota-|ripples|shallows|creek|audio\.)/, 'lake travel layout'],
+  [/^src\/indoor-visitors\.js$/, 'indoors layout rooms'],
   [/^src\/(indoor|college-|redgym|rathskeller|snack|servings|counters|directory-)/, 'indoors layout'],
   [/^src\/life-(enamel|traffic-surface)\.js$/, 'roads shaders'],
   [/^(src\/(road|oneway|stops|signals|life-traffic|crossings)|scripts\/(oneway|stops)\.mjs)/, 'roads'],
