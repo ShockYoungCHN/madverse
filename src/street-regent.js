@@ -12,7 +12,7 @@ const stone=0xb5ad9d,steel=0xaeb1b0,yellow=0xe8c33f,blue=0x24408c,pine=0x24463b;
 
 /** A wall from l to r with openings. Each opening is listed from left to
  * right as {l,r,y,h} and is glazed, or filled by its own draw function. */
-function wall(m,l,r,y,h,skin,holes=[]){
+export function wall(m,l,r,y,h,skin,holes=[]){
   const [tile,tint]=skin,near=m.buildingLod===0;
   let x=l;
   for(const o of holes){
@@ -35,7 +35,7 @@ function casing(m,o,tint,w=.09){
   belt(m,o.l,o.r,o.y-w,o.y,.06,tint,ENAMEL)
 }
 /** One door leaf. Glass fills the upper part from the given fraction. */
-function leaf(m,l,r,g,h,d,tint,glass=.45,c=1,n=1){
+export function leaf(m,l,r,g,h,d,tint,glass=.45,c=1,n=1){
   face(m,l,r,g-.05,h,tint,ENAMEL,d);
   if(m.buildingLod===2)return;
   if(glass<1)glazing(m,l+.15,r-.15,g+(h-g)*glass,h-.16,d+.02,c,n,0xb4bfc0,c>1?PAINTED_SASH:IRON_SASH);
@@ -73,11 +73,11 @@ function shed(m,l,r,low,high,d,tint,stripe){
   m.tri([r,low,d],[r,low,.04],[r,high,.04],shade(tint,.85),ENAMEL)
 }
 /** A sign cabinet with a frame around a lit face. */
-function cabinet(m,x,y,w,h,tint,frame,d=.16){
+export function cabinet(m,x,y,w,h,tint,frame,d=.16){
   m.box(x,y,d/2,w,h,d,frame,ENAMEL);
   m.panel(x,y,d+.012,w-.14,h-.14,tint,ENAMEL)
 }
-function disc(m,x,y,z,r,tint,flat=1){
+export function disc(m,x,y,z,r,tint,flat=1){
   for(let i=0;i<8;i++){
     const p=k=>[x+Math.cos(k*Math.PI/4)*r,y+Math.sin(k*Math.PI/4)*r*flat,z];
     m.tri([x,y,z],p(i),p(i+1),tint)
@@ -339,6 +339,12 @@ function tallardRoof(m,b,plan,lod){
   // The short stair bay at the back stands clear of the main roof.
   m.flat([[-885.5,1049,-885.5,1051.2,-887.4,1051.2,-887.4,1049]],y,shingle,10,4);
   if(lod===2)return;
+  // The second sign hangs above the wing. A wall that touches a lower block
+  // has no elevation of its own, so the sign is added here.
+  const east=plan.walls.find(e=>e.index===2&&!e.ring);
+  m.at(east.x,b[3],east.z,east.angle);
+  tallardSign(m,east.len-1.5);
+  m.at();
   m.quad([x0,e,z1],[x0,e,z0],[c,r,z0],[c,r,z1],shade(brown,.8),SIDING,len,1.5);
   m.quad([x1,e,z0],[x1,e,z1],[c,r,z1],[c,r,z0],shade(brown,.8),SIDING,len,1.5);
   m.box(c+.5,r+.25,1042,.95,1.5,.95,tallardBrick[1],STREET_BRICK,3);
@@ -349,14 +355,9 @@ const tallardMain={
   zones:[
     [{h:tallardEave,wall:tallardBrick}],
     [{h:tallardEave,wall:tallardBrick,draw:tallardFront}],
-    [{h:tallardEave,wall:tallardBrick,draw:tallardWest}],
-    // Above the wing: a blank wall that carries the second sign.
-    [{h:tallardEave,wall:tallardBrick,draw(m,e,top,level,foot){
-      face(m,0,e.len,foot,top,tallardBrick[1],STREET_BRICK);
-      if(m.buildingLod<2)tallardSign(m,e.len-1.5)
-    }}]
+    [{h:tallardEave,wall:tallardBrick,draw:tallardWest}]
   ],
-  pick:e=>e.index===1?1:e.index===0?2:e.index===2?3:0
+  pick:e=>e.index===1?1:e.index===0?2:0
 };
 function wingFront(m,e,top,level,foot){
   const L=e.len,g=level(L/2),near=!m.buildingLod;
