@@ -23,6 +23,7 @@ import {agriculture} from './district-agriculture.js';
 import {chazen,elvehjem} from './district-chazen.js';
 import {greenhouse} from './district-greenhouse.js';
 import {athletic} from './district-athletics.js';
+import {fieldHouse} from './district-field-house.js';
 import {kohl} from './district-kohl.js';
 import {mcardle} from './district-mcardle.js';
 import {lathrop} from './district-lathrop.js';
@@ -175,6 +176,7 @@ export function building(m,b,w,lod){
   const streetBuilding=streetLandmarks.get(id);
   if(id===173710620&&rings[0].length===72||id===173710621&&rings[0].length===76)return courts(m,b,w,lod);
   if(id===1543013592&&rings[0].length===50)return athletic(m,b,w,lod);
+  if(id===175346220&&rings[0].length===40)return fieldHouse(m,b,w,lod);
   if(id===295708135&&rings[0].length===46)return chazen(m,b,w,lod);
   if(id===38953076&&rings[0].length===68)return agriculture(m,b,w,lod);
   if(id===37751511&&rings[0].length===100)return waters(m,b,w,lod);
