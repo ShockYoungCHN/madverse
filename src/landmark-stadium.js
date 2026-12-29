@@ -1,4 +1,5 @@
 import {PI,TAU} from './geo.js';
+import {southEnd} from './landmark-stadium-south.js';
 import {arch,inscription,ivory} from './landmark-kit.js';
 
 const stone=0xc8bba7,white=0xdad7c9,shadow=0x6f6b63,steel=0x595b56,
@@ -149,6 +150,8 @@ function ends(m,lod){
     const point=(t,h)=>[78*t,h,cz-sign*(sign<0?32:19)*t*t];
     m.at(x0,0,z0);
     for(let i=0;i<n;i++){
+      // The south club and its two returns replace ten arcade bays.
+      if(sign>0&&i>=2&&i<12)continue;
       const a=i*2/n-1,b=(i+1)*2/n-1;
       m.quad(point(a,2),point(b,2),point(b,25.84),point(a,25.84),brick,7,4,10);
       m.quad(point(a,25.394),point(b,25.394),point(b,26.27),point(a,26.27),white);
@@ -180,7 +183,9 @@ function field(m,lod){
   m.at(x0,5.041,z0);
   m.box(0,-.036,0,64.917,.263,118.28,0x487740);
   // The lower seating bowl, including the sideline aisles.
-  for(let i=0,n=48;i<n;i++){
+  // Six 7.5 degree sectors either side of due south give way to
+  // the straight stands and their splays at the two corners.
+  for(let i=6,n=48;i<n-6;i++){
     const a=TAU*i/n,b=TAU*(i+1)/n;
     const p=(t,f)=>[Math.sin(t)*(34.271+43.78*f),1.081+19.858*f,Math.cos(t)*(68.8+49.8*f)];
     m.quad(p(a,1),p(b,1),p(b,0),p(a,0),i%3?0xa04b45:0xb3574f);
@@ -202,5 +207,6 @@ export function stadium(m,b,w,lod){
   field(m,lod);
   west(m,w,lod);
   east(m,lod);
-  ends(m,lod)
+  ends(m,lod);
+  southEnd(m,x0,lod)
 }
