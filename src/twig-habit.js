@@ -62,6 +62,14 @@ export function trunkFrame(t,ground,traits,world){
     bark,skin,path,trail,walk,nx,nz,highCrown,gap,form,spread,spire}
 }
 
+// The west wall of Middleton Building is 5.8 m from this trunk.
+// Shorten the growth beyond 1.25 m toward the wall, leaving room for
+// the lateral twigs, folded sprays and wind. Keep the other arms intact.
+const middletonLimit=-693.75;
+function shortenBough(p){
+  if(p[0]>middletonLimit)p[0]-=.85*(p[0]-middletonLimit)
+}
+
 export function scaffold(frame,i){
   const {rng,sway,Y,h,W,taper,head,path,trail,highCrown,gap,form,spread,spire}=frame;
   const f=(i+rng()*.64)/(boughs-.58),a=sway+i*2.399+(rng()-.5)*.59;
@@ -78,9 +86,11 @@ export function scaffold(frame,i){
   const attach=clamp(f**.82*.95);
   const anchor=through(path,5.+2.*attach);
   const meet=shifted(head,a,outward*W+.012,-(head[1]-Y)+crownH);
+  const prune=frame.x===-695&&frame.z===251&&frame.H===16&&meet[0]>middletonLimit;
+  if(prune)shortenBough(meet);
   const elbow=shifted(lerp(anchor,meet,.46),a+(rng()-.5)*2.26,W*(rng()-.39)*.37,h*(rng()-.324)*.08);
   const R=taper*(.445+.17*rng())*(1.-.53*f);
-  return {f,a,sunward,attach,anchor,meet,elbow,R,count:4+i%2}
+  return {f,a,sunward,attach,anchor,meet,elbow,R,count:4+i%2,prune}
 }
 
 export function terminal(frame,arm,j,out={tip:[0,0,0]}){
@@ -92,6 +102,7 @@ export function terminal(frame,arm,j,out={tip:[0,0,0]}){
   tip[0]=elbow[0]+(meet[0]-elbow[0])*t+Math.sin(b)*off;
   tip[1]=Math.max(Y+Math.min(3.42,h*.48),elbow[1]+(meet[1]-elbow[1])*t+h*(rng()-.416)*.29);
   tip[2]=elbow[2]+(meet[2]-elbow[2])*t+Math.cos(b)*off;
+  if(arm.prune)shortenBough(tip);
   if(trail)lift(trail,tip,nx,nz);
   // Retain the original height for the seed's branching decisions.
   // Stagger the lowest forks so the crown keeps an irregular profile.

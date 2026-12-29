@@ -9,6 +9,7 @@ import {identity,stand} from '../src/foliage.js';
 import {updateCanopy} from '../src/near-canopy.js';
 import {trunkFrame} from '../src/twig-habit.js';
 import {release} from '../src/mesh.js';
+import {districtPacket,drawDistrict} from '../src/district-packets.js';
 
 const read=k=>gunzipSync(readFileSync(new URL('../public/world/'+k+'.gz',import.meta.url)));
 const h=read('height'),world=new Campus(JSON.parse(read('campus')),new Int16Array(h.buffer,h.byteOffset,h.length/2));
@@ -87,4 +88,47 @@ for(const keep of [r=>r[0]===0,r=>r[0]!==0]){
   release(untrained)
 }
 release(streetTree);
-console.log('Verified sidewalk headroom at',poses.length,'street trees');
+
+// One mature tree stands next to the west wall of Middleton Building.
+// The long lower limb used to cross the brick and put leaves on the roof.
+const west=world.trees.find(t=>t[0]===-695&&t[1]===251);
+assert(west&&west[2]===16&&!west[3]);
+const office=world.buildings.find(b=>b[0]===38855412);
+const wall=Math.min(...office[6][0].filter((_,i)=>i%2===0));
+for(const [quality,lod] of [[0,1],[0,0],[1,0]]){
+  const job={kind:'t',items:[west],quality,lod},transfer=[];
+  const packet=districtPacket(structuredClone(job),world,transfer);
+  const node=drawDistrict(job,structuredClone(packet,{transfer}),world,light);
+  // Include every registered twig, even out of view. Its whole fade
+  // lies between the blade and hinge positions. Allow for wind at both.
+  if(!lod)node.userData.detail[0].apply(Infinity,false,null,Infinity,Infinity);
+  let east=-Infinity,left=Infinity,peak=-Infinity;
+  for(const m of node.children){
+    const {position,hinge}=m.geometry.attributes;
+    for(let j=0;j<(m.isInstancedMesh?m.count:1);j++){
+      if(m.isInstancedMesh)m.getMatrixAt(j,matrix);
+      for(const a of hinge?[position,hinge]:[position])for(let i=0;i<a.count;i++){
+        point.fromBufferAttribute(a,i);
+        if(m.isInstancedMesh)point.applyMatrix4(matrix);
+        east=Math.max(east,point.x);
+        left=Math.min(left,point.x);
+        peak=Math.max(peak,point.y)
+      }
+    }
+  }
+  assert(node.children.some(m=>m.material===light.solid));
+  assert(node.children.some(m=>!m.isInstancedMesh&&m.material===light.plants));
+  assert(node.children.some(m=>m.isInstancedMesh&&m.count)===!lod);
+  assert(east<wall-.1&&east>wall-1.5,'Middleton west wall clearance '+(wall-east));
+  assert(left<-705&&peak>29.8,'Keep the street-facing crown and measured height');
+  release(node)
+}
+// Keep the same seed in a neighboring planting. There is no east wall
+// here, so this crown must still have all of its eastward growth.
+const nearby=Object.assign([-695,271,16,0],{id:west.id});
+const free=stand([nearby],world,light,1);
+const leaves=free.children[0].geometry;
+leaves.computeBoundingBox();
+assert(leaves.boundingBox.max.x>wall+4,'West wall adjustment escaped its site');
+release(free);
+console.log('Verified sidewalk headroom at',poses.length,'street trees and the Middleton west wall');
