@@ -195,7 +195,8 @@ export class FlamingoFlock {
       if(d2<44*44)this.add(9+posture,bird.matrix)
       this.bounds.center.set(bird.x,bird.y+.41,bird.z)
       if(camera&&!this.frustum.intersectsSphere(this.bounds))continue
-      const distance=Math.sqrt(d2)/lens
+      const dy=state.flying?state.y-bird.y:0
+      const distance=Math.sqrt(d2+dy*dy)/lens
       const lod=distance<(bird.hero?8.5:3.75)?0:distance<middle?1:distance<far?2:3
       this.add(2*lod+posture,bird.matrix)
       if(distance<12)this.add(8,bird.shade)

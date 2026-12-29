@@ -2,6 +2,7 @@
 // even if both devices join together. Wait for ICE candidates in a single
 // description so signaling remains bounded on a slow connection.
 import {validSample,validSignal} from './room-wire.js';
+import {validActivity} from './presence.js';
 
 function gathering(pc){
   if(pc.iceGatheringState==='complete')return Promise.resolve();
@@ -15,8 +16,8 @@ function gathering(pc){
   })
 }
 export class RoomLink {
-  constructor({remote,send,receive,iceServers}){
-    Object.assign(this,{remote,signal:send,receive,iceServers});
+  constructor({remote,send,receive,activity,iceServers}){
+    Object.assign(this,{remote,signal:send,receive,activity,iceServers});
     this.generation=0;
     this.retry=0;
     this.last=0
@@ -38,11 +39,14 @@ export class RoomLink {
   accept(pc,c){
     if(pc!==this.pc||this.channel||c.label!=='poses-v1'){c.close();return}
     this.channel=c;
+    this.sentActivity=0;
     c.onmessage=e=>{
       if(typeof e.data!=='string'||e.data.length>210||c!==this.channel)return;
       let frame;
       try{frame=JSON.parse(e.data)}catch{return}
       if(validSample(frame)){this.last=performance.now();this.receive(frame)}
+      else if(validActivity(frame?.activity)&&Number.isInteger(frame.seq)&&frame.seq>0&&frame.seq<=2147483647&&
+        Object.keys(frame).length===2)this.activity?.(frame.activity,frame.seq)
     }
   }
   async describe(pc,generation,description){
@@ -77,7 +81,8 @@ export class RoomLink {
   }
   send(text){
     if(this.open&&this.channel.bufferedAmount<2048){
-      try{this.channel.send(text)}catch{this.close()}
+      try{this.channel.send(text);return true}catch{this.close()}
     }
+    return false
   }
 }

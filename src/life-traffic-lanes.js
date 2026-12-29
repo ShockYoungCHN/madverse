@@ -11,8 +11,8 @@ const routes=[
 // Signed lateral displacement from the source way, measured to the right
 // of its direction. The near side of North Park has just one surveyed
 // centerline. Its paired carriageways rejoin at the University junction.
-function offset({name,track,sign},x,z,r){
-  const {cycle,count,split,paired}=lanes(name,x,z,r);
+function offset({name,track,sign},road,x,z){
+  const r=road[1]*.5,{cycle,count,split,paired}=lanes(road,x,z);
   if(name===park){
     if(!paired){
       if(split)return sign>0?-1.33:3.665;
@@ -32,14 +32,15 @@ function offset({name,track,sign},x,z,r){
 function centerline(roads,lane){
   const {ns,from,sign,length}=lane;
   const raw=new Float32Array(length+1).fill(NaN);
-  for(const [,width,,,p] of roads){
+  for(const road of roads){
+    const p=road[4];
     for(let i=2;i<p.length;i+=2){
       const a=p[i-2],b=p[i-1],x=p[i],z=p[i+1],u=x-a,v=z-b;
       if(ns&&(b+z)*.5>412.1&&Math.sign(v)!==sign)continue;
       const start=lane.project(a,b),end=lane.project(x,z);
       const first=Math.max(0,Math.ceil(Math.min(start,end))),last=Math.min(length,Math.floor(Math.max(start,end)));
       if(first>last||start===end)continue;
-      const delta=offset(lane,(a+x)*.5,(b+z)*.5,width*.5)*Math.hypot(u,v)/(ns?-v:u);
+      const delta=offset(lane,road,(a+x)*.5,(b+z)*.5)*Math.hypot(u,v)/(ns?-v:u);
       for(let s=first;s<=last;s++){
         const t=(s-start)/(end-start);
         raw[s]=(ns?mix(a,x,t):mix(b,z,t))+delta

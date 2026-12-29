@@ -1,6 +1,7 @@
 import './world-chat.css';
 import {CHAT_LIMIT,worldIdentity} from './world.js';
 import {icon} from './interface.js';
+import {ChatHUD} from './chat-hud.js';
 
 // One view per public session. The capped DOM log is the only local history.
 export class WorldChat{
@@ -9,6 +10,7 @@ export class WorldChat{
     this.room=room;
     this.button=document.querySelector('#tools [data-do=chat]');
     this.button.hidden=false;
+    this.hud=new ChatHUD(room,this.button);
     this.panel=document.getElementById('panel');
     this.view=document.createElement('div');
     this.view.innerHTML=`
@@ -32,22 +34,22 @@ export class WorldChat{
   }
   mount(){
     document.getElementById('world-chat').append(this.view);
-    this.unread(false);
+    this.hud.read();
     this.log.scrollTop=this.log.scrollHeight;
     this.input.focus({preventScroll:true})
   }
-  unread(value){
-    this.button.classList.toggle('unread',value);
-    this.button.setAttribute('aria-label',value?'Campus chat, new messages':'Campus chat')
+  project(labels){
+    this.hud.project(labels)
   }
   sync(){
-    if(this.state===this.room.status)return;
-    this.state=this.room.status;
-    if(this.state!=='live'){
-      this.log.replaceChildren();this.muted.clear();this.unread(false);
+    const {status,seat}=this.room;
+    if(this.state===status&&this.seat===seat)return this.hud.sync();
+    if(status!=='live'||this.seat!==seat){
+      this.log.replaceChildren();this.muted.clear();this.hud.clear();
       clearTimeout(this.timeout);
       this.pending=null
     }
+    this.state=status;this.seat=seat;
     this.updateCount()
   }
   updateCount(){
@@ -71,7 +73,8 @@ export class WorldChat{
     },6000);
     this.input.focus()
   }
-  receive({from,chat,chatError}){
+  receive({from,chat,chatError,name:nickname}){
+    if(this.state!=='live'||this.room.closed)return;
     if(chatError){
       clearTimeout(this.timeout);
       this.pending=null;
@@ -87,7 +90,8 @@ export class WorldChat{
       this.updateCount()
     }
     const item=document.createElement('li'),author=document.createElement('strong'),body=document.createElement('bdi');
-    const {name,color}=worldIdentity(from);
+    const bird=worldIdentity(from),color=bird.color,name=nickname||bird.name;
+    author.dir='auto';
     item.style.setProperty('--bird',color);
     author.textContent=self?name+' · You':name;
     body.textContent=chat;
@@ -98,6 +102,7 @@ export class WorldChat{
       button.setAttribute('aria-label','Mute '+name);
       button.onclick=()=>{
         this.muted.add(from);
+        this.hud.mute(String(from));
         for(const row of [...this.log.children])if(row.dataset.sender===String(from))row.remove();
         this.status.textContent=name+' muted. ';
         const undo=document.createElement('button');
@@ -111,15 +116,18 @@ export class WorldChat{
     const log=this.log,follow=log.scrollHeight-log.scrollTop-log.clientHeight<30;
     log.append(item);
     if(log.childElementCount>50)log.firstElementChild.remove();
+    this.hud.speak(String(from),chat,self);
     if(!this.panel.open||!this.view.isConnected){
-      if(!self)this.unread(true)
+      if(!self)this.hud.incoming(String(from),name,color,chat)
     }else if(follow||self)log.scrollTop=log.scrollHeight
   }
   dispose(){
     clearTimeout(this.timeout);
     this.room.onChat=null;
-    this.unread(false);
+    this.state='left';
+    this.hud.dispose();
     this.button.hidden=true;
+    this.log.replaceChildren();this.muted.clear();
     this.view.remove()
   }
 }

@@ -7,14 +7,16 @@ import {Footprints} from './life-shadows.js';
 import {animateStudent,reachTarget,shoulderPoint} from './people.js';
 import {Vehicles,pedals,spindle,crankHeight} from './room-vehicles.js';
 import {Angler} from './room-angler.js';
+import {SharedSnacks,finishSnack,dropSnack} from './room-snack.js';
+import {Controller} from './drone-controller.js';
 import {bridgeFloor} from './park-bridge.js';
 import {visitorFor} from './life-visitor.js';
+import {characterStyle,defaultCharacter} from './characters.js';
+import {danceBeat,dancePose} from './room-dance.js';
 
-const styles=[3,7,16,21],sideNames=[['l',-1],['r',1]];
-// Public IDs can exceed the four available outfits.
-const outfit=seat=>styles[(seat??0)%styles.length];
+const sideNames=[['l',-1],['r',1]];
 export function crewMember(light,seat){
-  return visitorFor(light,{style:outfit(seat)})?.id||'f09'
+  return visitorFor(light,{character:defaultCharacter(seat)})?.id||'f09'
 }
 const V=T.Vector3;
 const smooth=t=>clamp(t)**2*(3-2*clamp(t));
@@ -97,9 +99,9 @@ export class Company{
     this.shadows.flush()
   }
   begin(){this.shadows.count=0;this.close=0}
-  create(peer,mode,detail,chair){
-    const style=outfit(peer.seat),y=chair&&ground(this.game.interior??this.game.outdoorChairs,chair);
-    const agent={style,seed:style*101+peer.seat,scale:1,idle:mode!=='walk'&&mode!=='bike',
+  create(peer,character,mode,detail,chair){
+    const style=characterStyle(character),y=chair&&ground(this.game.interior??this.game.outdoorChairs,chair);
+    const agent={style,character,seed:style*101+peer.seat,scale:1,idle:mode!=='walk'&&mode!=='bike',
       ride:mode==='bike',recumbent:mode==='recumbent',paddling:mode==='kayak',seated:false,coffee:false,speed:1.352,lane:0};
     if(chair)Object.assign(agent,{remoteChair:true,seated:true,idle:true,look:0,depth:chair.depth??.787,x:chair.x,z:chair.z,
       tableX:chair.tableX,tableZ:chair.tableZ,seatHeight:chair.y-y,tableHeight:chair.tableY-y});
@@ -112,15 +114,16 @@ export class Company{
       indoorVisitor(actor)
     }else this.game.scene.add(parts.root);
     const path={line:[{x:0,z:0,s:0},{x:0,z:0,s:10000}],length:10000};
-    const record={mode,actor,agent,chair,parts,path,travel:30,stroke:0,effort:0,heading:0,hidden:true,seat:peer.seat};
+    const record={mode,actor,agent,chair,parts,path,travel:30,stroke:0,effort:0,heading:0,hidden:true,seat:peer.seat,character};
     if(mode==='sail'&&this.game.createFriendBoat)record.boat=this.game.createFriendBoat(actor.source?.id);
     this.records.set(peer.id,record);
     return record
   }
   draw(peer,s,since,time,dt,d,q){
     let r=this.records.get(peer.id);
+    const character=s.character??peer.character??defaultCharacter(peer.seat);
     const chair=occupiedChair(this.game.interior??this.game.outdoorChairs,s);
-    if(r&&(r.mode!==s.mode||r.seat!==peer.seat||r.chair!==chair)){this.remove(peer.id);r=null}
+    if(r&&(r.mode!==s.mode||r.seat!==peer.seat||r.character!==character||r.chair!==chair)){this.remove(peer.id);r=null}
     // Keep every player visible at a crowded spawn. Spend the detailed
     // meshes on the closest players in the server's distance order.
     let quality=0;
@@ -128,11 +131,18 @@ export class Company{
       quality=d<(q?9:5)?2:1;
       this.close++
     }
-    if(!r)r=this.create(peer,s.mode,quality,chair);
+    if(!r)r=this.create(peer,character,s.mode,quality,chair);
     const {actor,agent,parts,mode,path,boat}=r;
     const {x,z,y}=s;
     const speed=Math.hypot(s.forward,s.side),heading=(chair?.yaw??s.yaw)*Math.PI/180;
     const dx=Math.sin(heading),dz=-Math.cos(heading);
+    const step=r.hidden?0:Math.hypot(r.x-x,r.z-z);
+    const delta=bearing(heading,r.heading);
+    const jump=r.hidden||step>Math.max(1.3,Math.abs(dt)*22)||Math.abs(delta)>.68;
+    const moving=!s.paused&&(speed>.14||!jump&&step>.019);
+    const dance=peer.dance;
+    const beat=dance&&danceBeat(dance,mode==='walk'&&!peer.snack&&!chair&&!s.fishing&&!s.piloting,
+      moving||step>.019||speed>.07,performance.now(),this.game.software);
     if(boat){
       actor.mesh.visible=false;
       boat.root.visible=true;
@@ -144,21 +154,17 @@ export class Company{
       if(this.game.interior)indoorVisitor(actor)
     }
     const water=mode==='kayak',seated=mode==='recumbent'||water;
-    const step=r.hidden?0:Math.hypot(r.x-x,r.z-z);
-    const delta=bearing(heading,r.heading);
-    const jump=r.hidden||step>Math.max(1.3,Math.abs(dt)*22)||Math.abs(delta)>.68;
     if(jump)resetGait(actor.walk);
     const reverse=s.forward<-.2&&Math.abs(s.forward)>Math.abs(s.side);
     if(!jump)r.travel+=step*(reverse?-1:1);
     if(r.travel<10||r.travel>9990){r.travel=30;resetGait(actor.walk)}
-    const moving=!s.paused&&(speed>.14||!jump&&step>.019);
     r.heading=heading;r.hidden=false;r.x=x;r.z=z;
     const turn=jump?0:clamp(-delta/Math.max(.3,step),-.47,.47);
     actor.steering=agent.ride?turn:0;
     const tilt=water?.013*Math.sin(time*2.3+x):0;
     const roll=water?.022*Math.cos(time*1.78+z):agent.ride?-turn*.24:0;
     const {world}=this.game;
-    const floor=s.interior?{floor:(u,v)=>level(this.game.interior,u,v,y)}:{floor:(X,Z)=>bridgeFloor(X,Z,world.floor(X,Z),y)};
+    const floor=s.perched?{floor:()=>y}:s.interior?{floor:(u,v)=>level(this.game.interior,u,v,y)}:{floor:(X,Z)=>bridgeFloor(X,Z,world.floor(X,Z),y)};
     const grade=water||d>65?0:clamp(floor.floor(x+.5*dx,z+.5*dz)-floor.floor(x-.5*dx,z-.5*dz),-.265,.265);
     const root=actor.mesh;
     root.visible=true;root.position.set(x,y+(water?.013*Math.cos(time*1.6+z):0),z);
@@ -181,23 +187,36 @@ export class Company{
       actor.dx=dx;actor.dz=dz;entry.travel=time
     }
     animateStudent(actor,entry,floor,time);
+    const gripAtRest=beat?dancePose(actor,entry,floor,dance.kind,beat,this.game.settings?.reduce):.237;
     if(seated){
       r.effort+=(clamp(speed/2.4)-r.effort)*(1-Math.exp(-8*Math.abs(dt)));
       r.stroke+=Math.min(.27,Math.abs(dt))*(2.57+r.effort*1.49);
       sit(r,time);
-      if(parts.paddle)parts.paddle.visible=!s.fishing
+      if(parts.paddle)parts.paddle.visible=!s.fishing&&!s.piloting
     }
     if(s.fishing&&d<86){
       r.cast??=new Angler(this.game);
       r.cast.update(actor,s,dt,hand)
     }else r.cast?.visible(false);
-    wave(actor,since);
+    actor.piloting=!!s.piloting;
+    if(actor.piloting){
+      r.controller??=new Controller(this.game);
+      r.controller.update(actor,s,dt,seated||!!chair,hand)
+    }else if(r.controller?.mesh.visible)r.controller.visible(false);
+    wave(actor,this.game.software?Math.max(.32,since):since);
+    // Keep all nearby hands visible, even in a crowd. Beyond six metres
+    // follow the same per-frame budget as the full visitor mesh.
+    if(peer.snack&&mode==='walk'&&!s.fishing&&!s.piloting&&(d<6||quality&&d<19)){
+      this.snacks??=new SharedSnacks(this.game);
+      this.snacks.hold(r,peer.snack,time,hand)
+    }else if(r.snack)dropSnack(r);
     if(actor.visitor){
       const grip=actor.visitor.shader.uniforms.grasp.value;
-      const closed=agent.ride||seated||s.fishing;
-      grip.x=chair?.084:closed?.962:actor.walk?.grip===-1?.831:.237;
-      grip.y=(chair?.084:closed?.962:actor.walk?.grip===1?.831:.237)*(1-actor.wave);
-      actor.visitor.update(actor,grade)
+      const closed=agent.ride||seated||s.fishing||s.piloting;
+      grip.x=chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===-1?.831:gripAtRest;
+      grip.y=(chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===1?.831:gripAtRest)*(1-actor.wave);
+      actor.visitor.update(actor,grade);
+      if(r.snack)finishSnack(r)
     }
     if(mode==='recumbent'){entry.ride=true;entry.lowCycle=parts}
     if(!water&&d<72)this.shadows.place(floor,entry,actor);
@@ -206,18 +225,20 @@ export class Company{
   hide(id){
     const r=this.records.get(id);
     if(!r)return;
+    if(r.snack)dropSnack(r);
     r.hidden=true;r.actor.mesh.visible=r.parts.root.visible=false;
     if(r.boat)r.boat.root.visible=false;
-    r.cast?.visible(false)
+    r.cast?.visible(false);r.controller?.visible(false)
   }
   remove(id){
     const r=this.records.get(id);
     if(!r)return;
     this.records.delete(id);
+    if(r.snack)dropSnack(r);
     r.actor.mesh.removeFromParent();
     r.parts.root.removeFromParent();
     r.actor.shader.dispose();r.actor.visitor?.shader.dispose();
-    r.cast?.dispose();r.boat?.dispose();
+    r.cast?.dispose();r.controller?.dispose();r.boat?.dispose();
     // With no peers the next frame skips the batch. Clear the last
     // indoor contacts now, just as an empty frame would.
     if(!this.records.size){this.begin();this.end()}
@@ -225,7 +246,7 @@ export class Company{
   end(){this.shadows.flush()}
   dispose(){
     for(const id of this.records.keys())this.remove(id);
-    this.frames.dispose();
+    this.frames.dispose();this.snacks?.dispose();
     if(this.shadows instanceof IndoorShadows){this.shadows.dispose();return}
     const {day,afternoon,mesh,texture,tables}=this.shadows;
     mesh.removeFromParent();tables.mesh.removeFromParent();

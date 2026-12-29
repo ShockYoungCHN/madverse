@@ -7,7 +7,6 @@ import { bridgeBlocked } from './park-bridge.js';
 const gap=(a,b)=>dist(a.x,a.z,b.x,b.z);
 const heading=(a,b)=>Math.atan2(b.x-a.x,a.z-b.z);
 const degrees=r=>(360+r/RAD)%360;
-const topSpeed=mode=>mode==='recumbent'?13.4:travelSpeed(mode);
 const isWheeled=mode=>mode==='bike'||mode==='recumbent';
 
 // A straight line or a circular arc, parameterized by distance traveled.
@@ -73,7 +72,7 @@ function makeCourse(world,path,mode) {
 
   // Propagate braking limits backwards from the destination, then cap the
   // speed reachable from the preceding bend. Units are meters and seconds.
-  const top=topSpeed(mode),accel=water?1.25:bike?2.25:2.55,brake=water?1.7:bike?3.35:3;
+  const top=travelSpeed(mode),accel=water?1.25:bike?2.25:2.55,brake=water?1.7:bike?3.35:3;
   let next=0;
   for (let i=legs.length-1;i>=0;i--) {
     const leg=legs[i],{a,b,length,radius,yaw}=leg;
@@ -144,6 +143,8 @@ export class Guide {
   start() {
     const {state:s,world}=this.player;
     if (!s.target) { this.stop('stopped'); return false; }
+    // The route planner uses foot height to distinguish bridges from roads.
+    if (this.player.airborne) this.player.settle();
     const route=isAfloat(s.mode)?this.atlas.routeTo(s.target,s):
       this.atlas.follow?.(s) ?? this.atlas.routeTo(s.target,s);
     if (!route?.path?.length && (isAfloat(s.mode)||gap(s,s.target)>.035)) {
@@ -241,7 +242,7 @@ export class Guide {
     const p=this.player,s=p.state,steered=isWheeled(this.mode)||isAfloat(this.mode);
     const d=leg.travel(this.time),to=point(leg,d);
     if(this.track)this.track.distance=leg.station+d;
-    const v=Math.min(gap(s,to)/h,topSpeed(this.mode));
+    const v=Math.min(gap(s,to)/h,travelSpeed(this.mode));
     const previousTurn=p.turn;
     const rate=steeringRate(this.mode,v);
     const turn=steered && leg.radius ? v/(leg.radius*rate*RAD) : 0;

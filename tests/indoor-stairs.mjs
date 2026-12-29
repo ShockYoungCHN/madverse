@@ -31,10 +31,10 @@ function walk(path,end,fast,frame){
     p.stop();
     s.yaw=(Math.atan2(a.x-s.x,s.z-a.z)*180/Math.PI+360)%360;
     p.keys.add('KeyW');
-    if(fast)p.keys.add('ShiftLeft');
+    if(fast==='shift')p.keys.add('ShiftLeft');
     for(let k=0;k<1500&&gap(s,a)>.048;k++){
-      const dt=Math.min(frame(k),Math.max(.003,gap(s,a)/(fast?2.87:1.59)));
-      const before={...s},m=p.tick(dt);
+      const dt=Math.min(frame(k),Math.max(.003,gap(s,a)/(fast?3.45:1.95)));
+      const before={...s},m=p.tick(dt,fast==='toggle');
       assert.ok(m>0&&Math.abs(s.foot-before.foot)<m*.565+.00001);
       assert(!r.blocked(s.x,s.z,.224,s.foot));
       near(redGymFloor(s.x,s.z,s.foot),s.foot);
@@ -58,7 +58,7 @@ function walk(path,end,fast,frame){
   near(s.foot,end);
   stats.walks++
 }
-for(const fast of [false,true])for(const frame of [()=>1/60,()=>1/24,k=>.014+.097*Math.sin(k*1.31)**2]){
+for(const fast of [false,'shift','toggle'])for(const frame of [()=>1/60,()=>1/24,k=>.014+.097*Math.sin(k*1.31)**2]){
   walk(points,upper,fast,frame);
   assert.equal(redGymArea(s.x,s.z,s.foot),'MSC Lounge');
   walk(points.toReversed(),floor,fast,frame);

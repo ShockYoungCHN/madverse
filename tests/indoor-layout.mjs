@@ -83,7 +83,7 @@ try{
           window.demo(type);
           await document.fonts.ready;
           const issues=[],get=q=>document.querySelector(q);
-          const controls=[...(meal?['#serving [data-do="taste"]','#serving [data-do="pack"]']:[]),'#door',type==='chair'||type==='patio'?'#chair':'.market-visit',...(type==='pool'?['#pool-near']:[]),'#hud .modes','.shortcuts','#go-fishing','#stick','#map-thumb','#tools'];
+          const controls=[...(meal?['#serving [data-do="taste"]','#serving [data-do="pack"]']:[]),'#door',type==='chair'||type==='patio'?'#chair':'.market-visit',...(type==='pool'?['#pool-near']:[]),'#hud .modes','.shortcuts','#go-fishing','#stick','#map-thumb','#tools','#run-button','#jump-button'];
           const overlaps=(a,b)=>a.width&&b.width&&a.left+.2<b.right&&a.right>b.left+.2&&a.bottom>b.top+.2&&a.top+.2<b.bottom;
           for(let i=0;i<(meal?4:2)+(type==='pool'?1:0);i++){
             const id=controls[i],el=get(id),a=el.getBoundingClientRect();

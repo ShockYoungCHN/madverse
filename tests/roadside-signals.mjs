@@ -107,10 +107,12 @@ for(const b of selected){
   if(through===2)assert(dist(found[0].x,found[0].z,found[1].x,found[1].z)>3.12);
 }
 assert.equal(bars.filter(b=>b.name==='North Charter Street'&&b.z>515&&b.z<560).length,2);
-assert(lanes('University Avenue',-442,402,6.55).bus);
-assert(lanes('West Johnson Street',-232,542,6.55).paired);
-assert(lanes('North Park Street',-51,367,6.55).split);
-assert(lanes('North Park Street',-57,438,4).paired);
+const profile=(name,x,z)=>lanes(w.roads.filter(r=>r[0]===1&&r[3]===name)
+  .sort((a,b)=>closest(a[4],x,z).dist-closest(b[4],x,z).dist)[0],x,z);
+assert(profile('University Avenue',-442,402).bus);
+assert(profile('West Johnson Street',-232,542).paired);
+assert(profile('North Park Street',-51,367).split);
+assert(profile('North Park Street',-57,438).paired);
 
 // The shared clock should switch faces in place without invalidating any
 // geometry or re-requesting the shadow pass.

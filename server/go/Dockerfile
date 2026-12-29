@@ -11,4 +11,5 @@ COPY --from=build /go/pkg/mod/github.com/gorilla/websocket@*/LICENSE /licenses/w
 COPY --from=build /world /world
 USER 65532:65532
 EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 CMD ["/world", "healthcheck"]
 ENTRYPOINT ["/world"]

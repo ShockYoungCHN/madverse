@@ -31,6 +31,11 @@ try{
   await dismiss();
   await wait(()=>tour.view()==='game');
   await capture('start');
+  const toggleRun=()=>phone?hit('#run-button'):key('r');
+  await toggleRun();
+  assert.equal(await page.getAttribute('#run-button','aria-pressed'),'true');
+  await toggleRun();
+  assert.equal(await page.getAttribute('#run-button','aria-pressed'),'false');
   if(phone)await hit('#flock-status');else await key('c');
   await open();
   for(let i=0;i<FLAMINGOS.length;i++){
@@ -76,6 +81,7 @@ try{
     await page.waitForFunction(n=>tour.flock.hunt.count===n,i+1);
     if(i===6)break;
     if(i===0){
+      await capture('first-claim');
       if(phone)await hit('#hud [data-do=bike]');else await key('2');
       await wait(()=>tour.state.mode==='bike');
       await wait(()=>tour.flock.model.count===48)

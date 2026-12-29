@@ -47,6 +47,7 @@
 #panel .flock-sheet details p{margin:6px 0 10px;font-size:14px;line-height:1.5}
 .flock-sheet a{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--rose)}
 .flock-hint .pause-item{color:var(--rose);background:#f5e7da}
+.flock-hint small{display:block;margin-top:8px}
 .flock-sheet small{color:#795444;font-size:13px;text-align:center;padding:0 8px}
 .flock-sheet>.primary{width:100%}
 .flock-sheet>.pause-item{padding:8px}
@@ -81,8 +82,53 @@
   .flock-sheet{gap:6px}
 }
 @media(max-height:540px) and (orientation:landscape){
-  #nav.hunting{top:calc(var(--top) + 48px)}
+  #nav:is(.hunting,.flock-route){top:calc(var(--top) + 48px)}
+  body:has(#hud:not(.flying,.fishing,[hidden]) #nav:is(.hunting,.flock-route):not([hidden])) #toast{
+    max-width:46vw;bottom:calc(var(--btm) + 64px);padding:7px 12px;font-size:13px
+  }
+}
+@media(max-width:665px) and (min-height:450px) and (orientation:portrait){
+  body:has(#hud:not(.flying,.fishing,[hidden]) #nav:is(.hunting,.flock-route):not([hidden])) #toast{
+    bottom:calc(var(--btm) + 166px);padding:8px 12px;font-size:13px
+  }
 }
 @media(max-height:540px) and (orientation:landscape) and (max-width:665px){
   #nav.hunting{left:calc(var(--edge) + var(--atlas-diameter) + 12px);right:auto}
+}
+/* At short landscape heights Run and Jump move next to the map.
+   Keep both the clue and its route controls in the space between them. */
+@media(max-height:379px) and (min-width:466px){
+  #nav:is(.hunting,.flock-route){
+    left:calc(50% + 33px);right:auto;transform:translateX(-50%);
+    max-width:calc(100vw - 2 * var(--edge) - var(--atlas-diameter) - 206px)
+  }
+  #flock-status b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-height:379px) and (max-width:465px){
+  #nav:is(.hunting,.flock-route){
+    top:calc(var(--top) + 43px);left:auto;right:var(--edge);padding:0;
+    max-width:calc(100vw - 2 * var(--edge) - var(--atlas-diameter) - 30px)
+  }
+  #flock-status{padding:4px 8px}
+  #flock-status i{width:24px;height:24px}
+  #flock-status b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #flock-status small{display:none}
+}
+@media(max-height:379px) and (min-width:466px) and (max-width:529px){
+  #flock-status i{display:none}
+  #nav.flock-route{padding:3px;gap:2px}
+  #nav.flock-route #nav-info{font-size:11px}
+}
+@media(max-height:315px) and (max-width:465px){
+  #flock-status{padding:0 9px;height:24px}
+  #flock-status i{display:none}
+  #nav.flock-route :is(.assist,.bare,#turn){width:24px;height:24px}
+  #nav.flock-route #nav-info{font-size:10px}
+}
+/* Incoming chat moves up beside the map when a seat or door appears. */
+@media(max-width:665px) and (max-height:570px) and (orientation:portrait),
+      (min-width:466px) and (max-height:379px) and (orientation:landscape){
+  #hud:not(.bike):has(#door-actions button:not([hidden])):has(#chat-preview:not([hidden])) #nav:is(.hunting,.flock-route){
+    top:calc(var(--top) + 105px)
+  }
 }

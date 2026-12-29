@@ -21,9 +21,14 @@ const (
 )
 
 type cell struct{ x, z, interior int }
-type stamp struct{ id, seq int }
+type stamp struct {
+	id, seq  int
+	profile  *profile // immutable, nil for the seat's default
+	activity uint16
+}
 type view struct {
 	online int
+	custom bool
 	nearby [nearbyLimit]stamp
 }
 
@@ -34,11 +39,14 @@ type player struct {
 	out               chan []byte
 	chat              chan []byte
 	nextChat          time.Time
+	allowed           uint16
+	danceUntil        time.Time
 	last              view
 	sent              time.Time
 }
 
 type world struct {
+	diag       diagnostics
 	mu         sync.Mutex
 	nextID     int
 	players    map[*player]struct{}
@@ -70,6 +78,10 @@ func (w *world) move(p *player, frame []int) bool {
 		return false
 	}
 	p.seq, p.x, p.z, p.y, p.interior = frame[0], frame[1], frame[2], frame[3], frame[8]
+	p.allowed = activityCeiling(frame)
+	if p.activity > p.allowed {
+		p.activity = 0
+	}
 	p.row, _ = json.Marshal([2]any{p.id, frame})
 	return true
 }
@@ -123,18 +135,66 @@ func (p *player) nearest(grid map[cell][]*player, scratch []candidate) []candida
 	return nearby[:min(len(nearby), nearbyLimit)]
 }
 
+// A peer normally stays in the same slot. If distance sorting changes,
+// compare by seat. A peer returning to range gets both fields again.
+func (v *view) stampAt(slot, id int) stamp {
+	if v.nearby[slot].id == id {
+		return v.nearby[slot]
+	}
+	for i := range v.nearby {
+		s := v.nearby[i]
+		if s.id == 0 {
+			break
+		}
+		if s.id == id {
+			return s
+		}
+	}
+	return stamp{}
+}
+
 func (p *player) publish(now time.Time, online int, nearby []candidate) {
+	if len(p.out) != 0 {
+		return // Keep the last queued view for the next attempt.
+	}
 	v := view{online: online}
-	size := 56
+	size := 72
 	for i, c := range nearby {
 		q := c.peer
 		v.nearby[i] = q.stamp
+		v.custom = v.custom || q.profile != nil || q.activity != 0
 		size += len(q.row) + 1
 	}
 	if v == p.last && now.Sub(p.sent) < 5*time.Second {
 		return
 	}
 
+	// The first snapshot advertises support even on an empty campus.
+	var changed, acting [nearbyLimit]*player
+	updates := changed[:0]
+	actions := acting[:0]
+	if v.custom || p.last.custom {
+		for i, c := range nearby {
+			q := c.peer
+			previous := p.last.stampAt(i, q.id)
+			if q.profile != previous.profile {
+				updates = append(updates, q)
+				size += len(q.profile.payload()) + 24 // quoted seat ID and separators
+			}
+			if q.activity != previous.activity {
+				actions = append(actions, q)
+				size += 28
+			}
+		}
+	}
+	profiles := p.last.online == 0 || len(updates) > 0
+	if profiles {
+		size += len(`,"profiles":{}`)
+	}
+	activities := p.last.online == 0 || len(actions) > 0
+	if activities {
+		size += len(`,"activities":{}`)
+	}
 	b := append(make([]byte, 0, size), `{"self":`...)
 	b = strconv.AppendInt(b, int64(p.id), 10)
 	b = append(b, `,"online":`...)
@@ -147,9 +207,37 @@ func (p *player) publish(now time.Time, online int, nearby []candidate) {
 		}
 		b = append(b, q.row...)
 	}
+	b = append(b, ']')
+	if profiles {
+		b = append(b, `,"profiles":{`...)
+		for i, q := range updates {
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = append(b, '"')
+			b = strconv.AppendInt(b, int64(q.id), 10)
+			b = append(b, `":`...)
+			b = append(b, q.profile.payload()...)
+		}
+		b = append(b, '}')
+	}
+	if activities {
+		b = append(b, `,"activities":{`...)
+		for i, q := range actions {
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = append(b, '"')
+			b = strconv.AppendInt(b, int64(q.id), 10)
+			b = append(b, `":`...)
+			b = strconv.AppendUint(b, uint64(q.activity), 10)
+		}
+		b = append(b, '}')
+	}
 	// A slow socket never blocks the simulation or grows an unbounded queue.
+	// Commit all stamps only when queued in socket order.
 	select {
-	case p.out <- append(b, ']', '}'):
+	case p.out <- append(b, '}'):
 		p.last, p.sent = v, now
 	default:
 	}
@@ -157,12 +245,14 @@ func (p *player) publish(now time.Time, online int, nearby []candidate) {
 
 func (w *world) broadcast(now time.Time) {
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	grid := make(map[cell][]*player)
 	online := 0
 	for p := range w.players {
 		if p.seq == 0 {
 			continue
+		}
+		if p.activity > snackLimit && !now.Before(p.danceUntil) {
+			p.activity = 0
 		}
 		c := p.cell()
 		grid[c] = append(grid[c], p)
@@ -174,4 +264,6 @@ func (w *world) broadcast(now time.Time) {
 			p.publish(now, online, p.nearest(grid, scratch))
 		}
 	}
+	w.mu.Unlock()
+	w.diag.tick(time.Now(), online)
 }

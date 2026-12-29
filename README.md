@@ -1,6 +1,6 @@
 # Madverse
 
-[Play in your browser](https://odysa.github.io/madison-simulator/) · [Watch 30 seconds](https://odysa.github.io/madison-simulator/watch/) · [Share a campus detail](https://github.com/odysa/madison-simulator/issues/new?template=campus-detail.yaml) · [Contribute](CONTRIBUTING.md) · [Maintainers wanted](docs/maintaining.md)
+[Play in your browser](https://odysa.github.io/madverse/) · [Watch 30 seconds](https://odysa.github.io/madverse/watch/) · [Share a campus detail](https://github.com/odysa/madverse/issues/new?template=campus-detail.yaml) · [Contribute](CONTRIBUTING.md) · [Maintainers wanted](docs/maintaining.md)
 
 **Welcome back, Badgers.** Madverse brings Madison and metaverse together in a campus you can revisit with friends. Remember a spot we missed? Tell us where to look and what you remember. You can help without writing code.
 
@@ -12,49 +12,49 @@ This is an independent game, unaffiliated with the university. The opening image
 
 ![Sunburst chairs on the Memorial Union Terrace overlooking Lake Mendota in the morning](docs/screenshots/terrace.jpg)
 
-Watch the [30-second campus tour](https://odysa.github.io/madison-simulator/watch/) or the [20-second vertical cut](https://odysa.github.io/madison-simulator/watch/vertical.html). Tap **Share link** to send the film. Pause at a favorite spot and choose **Explore here** to start there. We captured both orientations in the game at 24 frames per second and synced the game sounds to the action. Only the chosen film loads on its watch page.
+Watch the [30-second campus tour](https://odysa.github.io/madverse/watch/) or the [20-second vertical cut](https://odysa.github.io/madverse/watch/vertical.html). Tap **Share link** to send the film. Pause at a favorite spot and choose **Explore here** to start there. We captured both orientations in the game at 24 frames per second and synced the game sounds to the action. Only the chosen film loads on its watch page.
 
-Download the MP4 for [landscape screens (14.8 MB)](https://odysa.github.io/madison-simulator/watch/madverse.mp4) or [phones (14.4 MB)](https://odysa.github.io/madison-simulator/watch/madverse-vertical.mp4).
+Download the MP4 for [landscape screens (14.8 MB)](https://odysa.github.io/madverse/watch/madverse.mp4) or [phones (14.4 MB)](https://odysa.github.io/madverse/watch/madverse-vertical.mp4).
 
 ## Help build campus
 
 Alumni, students and neighbors build Madverse together. Three rules keep it working.
 
 1. **Keep it real.** Add what you could really see or do on campus, now or in the past, and put it where it belongs. A city bus on University Avenue fits. A spaceship doesn’t. Link a public photo, map or UW page so others can check. [What counts as real](CONTRIBUTING.md#keep-it-real)
-2. **Start with an issue.** [Open one](https://github.com/odysa/madison-simulator/issues/new/choose) before you build a feature, so two people don’t do the same work. Then send one pull request for that issue. [How it works](CONTRIBUTING.md#open-an-issue-first)
+2. **Start with an issue.** [Open one](https://github.com/odysa/madverse/issues/new/choose) before you build a feature, so two people don’t do the same work. Then send one pull request for that issue. [How it works](CONTRIBUTING.md#open-an-issue-first)
 3. **Help look after it.** Many people want to contribute, and we need more maintainers to answer issues, try out changes and keep these rules clear and fair. You can start without special access. [What a maintainer does](docs/maintaining.md)
 
-No code? [Tell us about a spot you remember](https://github.com/odysa/madison-simulator/issues/new?template=campus-detail.yaml). A memory is enough.
+No code? [Tell us about a spot you remember](https://github.com/odysa/madverse/issues/new?template=campus-detail.yaml). A memory is enough.
 
 ## Screenshots
 
 These frames come from the live WebGL game. The links open the corresponding starting points.
 
-| [Bike along the Lakeshore Path](https://odysa.github.io/madison-simulator/?start=lakeshore&mode=bike&light=afternoon) | [Walk by the Red Gym](https://odysa.github.io/madison-simulator/?start=redgym&mode=walk&light=morning) |
+| [Bike along the Lakeshore Path](https://odysa.github.io/madverse/?start=lakeshore&mode=bike&light=afternoon) | [Walk by the Red Gym](https://odysa.github.io/madverse/?start=redgym&mode=walk&light=morning) |
 | --- | --- |
 | ![Bicycle handlebars under fall foliage beside the lake](docs/screenshots/lakeshore-ride.jpg) | ![Red brick towers of the Armory and Gymnasium framed by autumn trees](docs/screenshots/red-gym.jpg) |
-| **[Descend the Lakeside Steps](https://odysa.github.io/madison-simulator/?start=steps&mode=walk&light=morning)** | **[Look back from Goodspeed Family Pier](https://odysa.github.io/madison-simulator/?start=mendota&mode=walk&light=afternoon)** |
+| **[Descend the Lakeside Steps](https://odysa.github.io/madverse/?start=steps&mode=walk&light=morning)** | **[Look back from Goodspeed Family Pier](https://odysa.github.io/madverse/?start=mendota&mode=walk&light=afternoon)** |
 | ![Granite steps at water level along the Terrace](docs/screenshots/lakeside-steps.jpg) | ![Sunlight on Lake Mendota and the campus shoreline from the pier](docs/screenshots/goodspeed-pier.jpg) |
 
-[Ride a recumbent along the Lakeshore Path](https://odysa.github.io/madison-simulator/?start=lakeshore&mode=recumbent&light=afternoon)
+[Ride a recumbent along the Lakeshore Path](https://odysa.github.io/madverse/?start=lakeshore&mode=recumbent&light=afternoon)
 
 ![Shoes on the pedals of a recumbent bike as the afternoon sun shines through the trees by Lake Mendota](docs/screenshots/recumbent.jpg)
 
-[Walk east from Memorial Library](https://odysa.github.io/madison-simulator/?start=library&mode=walk) to explore the pedestrian mall on State Street.
+[Walk east from Memorial Library](https://odysa.github.io/madverse/?start=library&mode=walk) to explore the pedestrian mall on State Street.
 
 ![Looking west on State Street past Raising Cane’s and Colectivo toward Library Mall](docs/screenshots/state-street.jpg)
 
-| [Look into the maple canopy](https://odysa.github.io/madison-simulator/?start=lakeshore&quality=high&rt=on) | [Paddle alongside the Terrace](https://odysa.github.io/madison-simulator/?start=mendota&mode=kayak&rt=on) |
+| [Look into the maple canopy](https://odysa.github.io/madverse/?start=lakeshore&quality=high&rt=on) | [Paddle alongside the Terrace](https://odysa.github.io/madverse/?start=mendota&mode=kayak&rt=on) |
 | --- | --- |
 | ![Backlit red and gold leaves against the blue sky](docs/screenshots/canopy.jpg) | ![View from a red touring kayak with a yellow paddle](docs/screenshots/kayak.jpg) |
 
-| [Levy Hall on N. Park Street](https://odysa.github.io/madison-simulator/?start=uw-740&mode=walk&light=afternoon) | [Morgridge Hall on University Avenue](https://odysa.github.io/madison-simulator/?start=uw-729&mode=walk&light=afternoon) |
+| [Levy Hall on N. Park Street](https://odysa.github.io/madverse/?start=uw-740&mode=walk&light=afternoon) | [Morgridge Hall on University Avenue](https://odysa.github.io/madverse/?start=uw-729&mode=walk&light=afternoon) |
 | --- | --- |
 | ![Glazed corner and deeply recessed entrance of Irving and Dorothy Levy Hall](docs/screenshots/levy.jpg) | ![Columns beneath the cantilevered floors at the east entrance to Morgridge Hall](docs/screenshots/morgridge.jpg) |
 
 ## Find the flock
 
-[Start on Bascom Hill](https://odysa.github.io/madison-simulator/?start=bascom&hunt=flamingos) or choose **Activities → Find the flock**. Seven pink lawn flamingos are hiding between the hill and the lake. Walk or ride up to a bird, then tap it or press **C**. Each discovery returns 48 flamingos to the lawn.
+[Start on Bascom Hill](https://odysa.github.io/madverse/?start=bascom&hunt=flamingos) or choose **Activities → Find the flock**. Seven pink lawn flamingos are hiding between the hill and the lake. Walk or ride up to a bird, then tap it or press **C**. Each discovery returns 48 flamingos to the lawn.
 
 Read a clue by tapping the pink counter. **Need a hint? → Show route** marks the next stop. Follow the line yourself or use **G** to go there automatically. You can find the birds in any order. The hunt saves each find in your browser and **Hunt again** lets you replay without erasing your collection. See the whole hill after the seventh find, or leave the hunt from the pause menu.
 
@@ -62,9 +62,9 @@ The [Wisconsin Alumni Association](https://www.uwalumni.com/news/flamingos-1979/
 
 ## Sail Lake Mendota
 
-[Launch near the Terrace](https://odysa.github.io/madison-simulator/?start=terrace&mode=sail&light=afternoon) in a twelve-foot dinghy inspired by the Hoofer Sailing Club’s Badger Tech. Press **W** once or tap **Set sail**. Steer with **A** and **D** or the touch stick. Press **C** to see the boat from outside. **Space** stops the boat.
+[Launch near the Terrace](https://odysa.github.io/madverse/?start=terrace&mode=sail&light=afternoon) in a twelve-foot dinghy inspired by the Hoofer Sailing Club’s Badger Tech. Press **W** once or tap **Set sail**. Steer with **A** and **D** or the touch stick. Press **C** to see the boat from outside. **Space** stops the boat.
 
-| [By the pier](https://odysa.github.io/madison-simulator/?start=terrace&mode=sail&quality=high&rt=on) | [Looking back toward campus](https://odysa.github.io/madison-simulator/?start=mendota&mode=sail&light=afternoon) |
+| [By the pier](https://odysa.github.io/madverse/?start=terrace&mode=sail&quality=high&rt=on) | [Looking back toward campus](https://odysa.github.io/madverse/?start=mendota&mode=sail&light=afternoon) |
 | --- | --- |
 | ![A yellow dinghy with a white sail alongside a wooden pier on Lake Mendota](docs/screenshots/dinghy.jpg) | ![View over the orange cockpit and white sail toward autumn trees and the Union](docs/screenshots/helm.jpg) |
 
@@ -74,15 +74,15 @@ For a first trip, choose **Picnic Point** on the map, **Set route** and **Follow
 
 ### Race the clock
 
-Choose **Activities → Games** or try [Terrace Sprint](https://odysa.github.io/madison-simulator/?race=terrace) (5 gates, 269 m) and [West Reach](https://odysa.github.io/madison-simulator/?race=reach) (8 gates, 532 m). Start sailing and steer between the flags in order, or tap the water between each pair. Check the map for the course. Tap the clock to see your splits, restart or sail freely from here. Your fastest run on each course stays in this browser.
+Choose **Activities → Games** or try [Terrace Sprint](https://odysa.github.io/madverse/?race=terrace) (5 gates, 269 m) and [West Reach](https://odysa.github.io/madverse/?race=reach) (8 gates, 532 m). Start sailing and steer between the flags in order, or tap the water between each pair. Check the map for the course. Tap the clock to see your splits, restart or sail freely from here. Your fastest run on each course stays in this browser.
 
 These are original courses for Madverse, inspired by [fleet racing on Lake Mendota](https://news.wisc.edu/content/uploads/2025/04/Hoofers-Race2024-09-28XS-7062.jpg). The [racing guide](tests/sailing.md#racing-off-the-union) explains timing, missed gates and controls.
 
 ## Go fishing
 
-Start with a rod on [the Lakeside Steps](https://odysa.github.io/madison-simulator/?start=steps&mode=walk&fish=1), at [Goodspeed Family Pier](https://odysa.github.io/madison-simulator/?start=mendota&mode=walk&light=afternoon&fish=1) or in [a kayak](https://odysa.github.io/madison-simulator/?start=boathouse&mode=kayak&fish=1). On a regular visit press **J** or tap **Fish** by the water. At the Terrace this opens a choice of fishing spots.
+Start with a rod on [the Lakeside Steps](https://odysa.github.io/madverse/?start=steps&mode=walk&fish=1), at [Goodspeed Family Pier](https://odysa.github.io/madverse/?start=mendota&mode=walk&light=afternoon&fish=1) or in [a kayak](https://odysa.github.io/madverse/?start=boathouse&mode=kayak&fish=1). On a regular visit press **J** or tap **Fish** by the water. At the Terrace this opens a choice of fishing spots.
 
-| [Play a fish off the pier](https://odysa.github.io/madison-simulator/?start=mendota&mode=walk&light=afternoon&fish=1) | [Land a northern pike](docs/fishing.md) |
+| [Play a fish off the pier](https://odysa.github.io/madverse/?start=mendota&mode=walk&light=afternoon&fish=1) | [Land a northern pike](docs/fishing.md) |
 | --- | --- |
 | ![Rod bending as a fish surfaces off Goodspeed Family Pier](docs/screenshots/cast.jpg) | ![Northern pike in a wooden landing net in the afternoon sun](docs/screenshots/pike.jpg) |
 
@@ -94,17 +94,17 @@ The [fishing guide](docs/fishing.md) covers the six lures, seven species and loc
 
 ## Stop for a bite
 
-Press **O** or choose **Food, shops & bag** in the pause menu. Browse 22 stops, search the map for a dish and set a route to a counter. Try [fried chicken at Raising Cane’s](https://odysa.github.io/madison-simulator/?start=canes&mode=walk), [Tibetan dumplings at The Globe](https://odysa.github.io/madison-simulator/?start=globe&mode=walk) or a [draft at Der Stiftskeller](https://odysa.github.io/madison-simulator/?start=stiftskeller&mode=walk). You can also take home a souvenir from [University Book Store](https://odysa.github.io/madison-simulator/?start=book-store&mode=walk).
+Press **O** or choose **Food, shops & bag** in the pause menu. Browse 22 stops, search the map for a dish and set a route to a counter. Try [fried chicken at Raising Cane’s](https://odysa.github.io/madverse/?start=canes&mode=walk), [Tibetan dumplings at The Globe](https://odysa.github.io/madverse/?start=globe&mode=walk) or a [draft at Der Stiftskeller](https://odysa.github.io/madverse/?start=stiftskeller&mode=walk). You can also take home a souvenir from [University Book Store](https://odysa.github.io/madverse/?start=book-store&mode=walk).
 
-| [Nitty Gritty at Johnson and Frances](https://odysa.github.io/madison-simulator/?start=gritty&mode=walk&light=afternoon) | [Place an order at State Street Brats](https://odysa.github.io/madison-simulator/?start=brats&mode=walk) |
+| [Nitty Gritty at Johnson and Frances](https://odysa.github.io/madverse/?start=gritty&mode=walk&light=afternoon) | [Place an order at State Street Brats](https://odysa.github.io/madverse/?start=brats&mode=walk) |
 | --- | --- |
 | ![Striped awnings and patio on North Frances in the afternoon](docs/screenshots/nitty-gritty.jpg) | ![Chicken tenders and a brat combo selected in the game](docs/screenshots/brats.jpg) |
 
 You start with $65 in play money and earn $5 at each new landmark. At a counter, add items with **+**, choose **Buy**, then open **Bag** and choose **Hold**. You can refill a low balance for free. Beer requires a 21+ character. Your bag and balance stay in this browser. No orders or payments go to the businesses.
 
-On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite or sip. The dots count down as you go. Press **K** or tap the bag icon to put it away. Press **I** to pick up where you left off. Picking up a rod, a bike, a recumbent, a kayak or a sailboat also puts your order away. Friends see your movements. Contents of your bag and first-person hands stay local.
+On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite or sip. The dots count down as you go. Press **K** or tap the bag icon to put it away. Press **I** to pick up where you left off. Picking up a rod, a bike, a recumbent, a kayak or a sailboat also puts your order away. On servers with activity support, other players can see the item in your hand and when you take a bite or sip. The rest of your bag stays private.
 
-| [Take a Box Combo to the Terrace](https://odysa.github.io/madison-simulator/?start=canes&mode=walk) | [Carry a Colectivo latte up Bascom Hill](https://odysa.github.io/madison-simulator/?start=colectivo&mode=walk) |
+| [Take a Box Combo to the Terrace](https://odysa.github.io/madverse/?start=canes&mode=walk) | [Carry a Colectivo latte up Bascom Hill](https://odysa.github.io/madverse/?start=colectivo&mode=walk) |
 | --- | --- |
 | ![A chicken finger and a paper basket overlooking the Terrace stage](docs/screenshots/chicken.jpg) | ![Latte in a red ceramic cup on the lawn below Bascom Hall](docs/screenshots/latte.jpg) |
 
@@ -112,7 +112,7 @@ The [menu guide](docs/dining.md) includes sources for the 84 items. **Game price
 
 ## Take a seat on the Terrace
 
-[Start at a lakeside table](https://odysa.github.io/madison-simulator/?start=terrace&sit=1). On foot, walk up behind a free sunburst chair and look towards its seat. Press **X** or tap **Sit down**. Look around, unpack a snack with **I** or wave to friends with **Y**. Press **X** again or start walking to stand up.
+[Start at a lakeside table](https://odysa.github.io/madverse/?start=terrace&sit=1). On foot, walk up behind a free sunburst chair and look towards its seat. Press **X** or tap **Sit down**. Look around, unpack a snack with **I** or wave to friends with **Y**. Press **X** again or start walking to stand up.
 
 The Terrace has 284 chairs. Locals occupy six of them. **Meet** brings a friend to an open spot alongside you. Friends in the same room see occupied chairs and can sit together. When two players try the same chair at once, the player with the lower room slot keeps the seat.
 
@@ -120,7 +120,7 @@ The Terrace has 284 chairs. Locals occupy six of them. **Meet** brings a friend 
 
 ## Go inside Memorial Union
 
-[Start in Der Rathskeller](https://odysa.github.io/madison-simulator/?start=rathskeller&mode=walk&inside=union) or walk up to a Terrace door and press **Enter**. Order at one of the three counters with **O**. Walk west to the pool tables in [Der Stiftskeller](https://odysa.github.io/madison-simulator/?start=stiftskeller&inside=union) or east to the windows of [Lakeview Lounge](https://odysa.github.io/madison-simulator/?start=lakeview-lounge&inside=union). Approach an empty chair from the side or back and press **X** to sit. Press **X** again or move to stand up. On a phone, tap the door or chair prompt.
+[Start in Der Rathskeller](https://odysa.github.io/madverse/?start=rathskeller&mode=walk&inside=union) or walk up to a Terrace door and press **Enter**. Order at one of the three counters with **O**. Walk west to the pool tables in [Der Stiftskeller](https://odysa.github.io/madverse/?start=stiftskeller&inside=union) or east to the windows of [Lakeview Lounge](https://odysa.github.io/madverse/?start=lakeview-lounge&inside=union). Approach an empty chair from the side or back and press **X** to sit. Press **X** again or move to stand up. On a phone, tap the door or chair prompt.
 
 | Der Rathskeller | Lakeview Lounge |
 | --- | --- |
@@ -130,7 +130,7 @@ Friends can use **Meet** to join you indoors. The small floor plan shows their p
 
 ### Play pool
 
-[Start a rack in Der Stiftskeller](https://odysa.github.io/madison-simulator/?start=stiftskeller&inside=union&pool=1) or walk up to one of the three tables and press **U**. Tap a ball to line up a straight shot. Drag across the cloth to aim a cut, adjust the power and choose **Shoot**. The table turns to fit your phone.
+[Start a rack in Der Stiftskeller](https://odysa.github.io/madverse/?start=stiftskeller&inside=union&pool=1) or walk up to one of the three tables and press **U**. Tap a ball to line up a straight shot. Drag across the cloth to aim a cut, adjust the power and choose **Shoot**. The table turns to fit your phone.
 
 - **Quick practice** gives you three colors and the 8. Try to clear them in four shots. **Solo** gives you a full rack. Each keeps a separate personal best on this device.
 - **Vs. computer** lets you break against a casual opponent. **Two players** lets you take turns on one device. The first legal pot after the break sets solids and stripes. Clear your group before sinking the 8. After a foul, tap an open spot to place the cue ball.
@@ -140,7 +140,7 @@ The [Union’s pool room](https://union.wisc.edu/sites/default/files/image/2025-
 
 ## Visit College Library
 
-[Enter the library](https://odysa.github.io/madison-simulator/?start=open-book&mode=walk&inside=college) or [start in the courtyard](https://odysa.github.io/madison-simulator/?start=open-book&mode=walk). Inside Helen C. White Hall, follow the signs right to Open Book Café. Press **O** near the counter for a hot drink. Go left from the entrance to browse the shelves, or walk past the information desk toward Lake Mendota. Press **X** at an empty chair. There are 170 free seats across the first floor.
+[Enter the library](https://odysa.github.io/madverse/?start=open-book&mode=walk&inside=college) or [start in the courtyard](https://odysa.github.io/madverse/?start=open-book&mode=walk). Inside Helen C. White Hall, follow the signs right to Open Book Café. Press **O** near the counter for a hot drink. Go left from the entrance to browse the shelves, or walk past the information desk toward Lake Mendota. Press **X** at an empty chair. There are 170 free seats across the first floor.
 
 | The reading room | Open Book Café |
 | --- | --- |
@@ -150,7 +150,7 @@ The [library model and sources](docs/college-visit.md) cover rooms 1191, 1193, 1
 
 ## Climb the Red Gym stairs
 
-[Start at 716 Langdon Street](https://odysa.github.io/madison-simulator/?start=uw-343&mode=walk) and press **Enter**, or [step straight into the entrance hall](https://odysa.github.io/madison-simulator/?start=uw-343&mode=walk&inside=redgym). Take the stairs on your right and turn back at the landing. The arrow on the floor plan shows the way up. On the second floor, walk through the art gallery into the former drill hall.
+[Start at 716 Langdon Street](https://odysa.github.io/madverse/?start=uw-343&mode=walk) and press **Enter**, or [step straight into the entrance hall](https://odysa.github.io/madverse/?start=uw-343&mode=walk&inside=redgym). Take the stairs on your right and turn back at the landing. The arrow on the floor plan shows the way up. On the second floor, walk through the art gallery into the former drill hall.
 
 | Main stair | MSC Lounge |
 | --- | --- |
@@ -160,7 +160,7 @@ Take a seat with **X**. Thirty seats are free across the lounge and reading area
 
 ## Find a class
 
-Press **M** and choose **Buildings**. Search by name, department, address or room number. Try [Van Hise 104](https://odysa.github.io/madison-simulator/?start=uw-481-r104&mode=walk) or [Chemistry 1311](https://odysa.github.io/madison-simulator/?start=uw-363-r1311&mode=walk). Turn on **In scene** to see nearby names as you walk. Tapping a friend on the map lets you meet them.
+Press **M** and choose **Buildings**. Search by name, department, address or room number. Try [Van Hise 104](https://odysa.github.io/madverse/?start=uw-481-r104&mode=walk) or [Chemistry 1311](https://odysa.github.io/madverse/?start=uw-363-r1311&mode=walk). Turn on **In scene** to see nearby names as you walk. Tapping a friend on the map lets you meet them.
 
 The [campus directory](docs/teaching.md) includes 123 buildings. It lists all 361 general assignment classrooms across 38 buildings in UW’s Fall 2026 snapshot and preserves the five Offline entries. Directions lead to an outdoor entrance or approach. Department-controlled rooms may be absent. Visiting these stops leaves the 17-landmark tour intact.
 
@@ -176,15 +176,19 @@ The opening screen shows **Not available** when the [public world server](#host-
 | --- | --- |
 | ![Play solo and disabled Play online with Not available](docs/screenshots/online-unavailable.jpg) | ![Play solo and enabled Play online](docs/screenshots/play-online.jpg) |
 
-The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your in-game position, activity, travel mode, pause state and waves. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
+Tap the hand or press **N** to open **Gestures**. From a standstill on foot, choose **Side step**, **Twist** or **Hands up**. Use **Y** for a quick wave. If a player close by waves or starts dancing, tap **Wave back** or **Join dance**, or press **N** to respond. Move or tap **Stop** to finish early. In a narrow aisle the camera stays in first person. Solo players can preview gestures. On older servers that only support waves, the menu marks dances as local previews.
 
-Press **/** or tap the speech bubble to open **Campus chat**. Press **Enter** to send, then **Esc** to return to the game. A gold dot marks new messages. Everyone connected to the same public campus can read them, even inside other buildings or beyond 185 m. Keep personal details and invitation codes private. Use **Mute** beside a message to hide that player’s messages for the connection.
+The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your nickname, character, position, activity, travel mode, pause state, waves and what you’re holding. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
+
+When both players and the server support it, take out an order with **I** and a nearby friend can see it in your hand. Press **Space** to take a bite or a sip. Press **K** to put it away. Friends see the kind of food or drink and the gesture. Your bag, balance, purchase history and age confirmation stay on your device. Different flavors can share a model.
+
+Press **/** or tap the speech bubble to open **Campus chat**. Press **Enter** to send, then **Esc** to return to the game. New messages briefly appear in the corner, and a bubble follows a visible speaker above their name. The chat button shows how many messages are unread. Select a preview to reply or dismiss it with the ×. Muting hides that player’s messages and bubbles. Everyone connected to the same public campus can read them, even inside other buildings or beyond 185 m. Keep personal details and invitation codes private. Use **Mute** beside a message to hide that player’s messages for the connection.
 
 Each message can contain up to 160 characters on one line. Your browser keeps the latest 50 messages in memory and clears them when you disconnect. The server keeps no chat history. Players who join later cannot read earlier messages.
 
 For a private visit on the existing online game, use an invitation.
 
-1. Start exploring in the [online game](https://odysa.github.io/madison-simulator/). Press **V** or tap the people icon. Select **Create a room**, then **Copy invite link**.
+1. Start exploring in the [online game](https://odysa.github.io/madverse/). Press **V** or tap the people icon. Select **Create a room**, then **Copy invite link**.
 2. Send the link to up to three friends. They can open it, start the game and choose **Join your friends**. They can also paste the invitation or its 16-character code in **Friends**.
 3. Pick **Meet** next to someone or tap their map pin to travel to a clear spot nearby. When possible, two walkers arrive facing each other. Press **Y** or tap **Wave** to say hello. To disconnect, open **Friends** and choose **Leave room**.
 
@@ -194,7 +198,7 @@ Opening an invite link sets a nearby starting point, travel mode, light and pier
 
 On the lake, each sailor can adjust their own sail, rudder and weight. **Meet** places you nearby in clear water. Arriving from land puts you in a boat. A player already on the water keeps their kayak or dinghy.
 
-Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name identifies you for that visit. Your in-game location, travel mode, activity, pause state and waves are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
+Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name appears when you leave the nickname blank. Your nickname, character, in-game location, travel mode, activity, pause state, waves and what you’re holding are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
 
 Multiplayer is optional. The client contacts the private room service only after you choose to create or join a room. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Private rooms have no chat, microphone or webcam access.
 
@@ -204,7 +208,7 @@ Multiplayer is optional. The client contacts the private room service only after
 2. Pick a starting point, select **Walk**, **Bike**, **Recumbent**, **Kayak** or **Sail**, then press **Start exploring**. Allow a few seconds for the first scene to load.
 3. Open **Map** to select a landmark. Choose **Travel** to go directly there or **Set route** for directions. **Follow** moves you along a planned route. Move or drag the view to take control again.
 
-In a kayak, **Set route** draws a course over water to a landing near the selected landmark. **Follow** steers around piers, moored boats and the summer swim area. Switch to a land mode to step ashore. A water route ends at the shore even when the landmark is inland. [Try paddling on Lake Mendota](https://odysa.github.io/madison-simulator/?start=mendota&mode=kayak).
+In a kayak, **Set route** draws a course over water to a landing near the selected landmark. **Follow** steers around piers, moored boats and the summer swim area. Switch to a land mode to step ashore. A water route ends at the shore even when the landmark is inland. [Try paddling on Lake Mendota](https://odysa.github.io/madverse/?start=mendota&mode=kayak).
 
 A landmark card on the map has a link button. It copies a public starting location, or selects the link for manual copying if the clipboard is unavailable. Shared links contain the chosen landmark, travel mode and sunlight setting. A shared game URL can preselect a starting point and travel mode. Use `?start=lakeshore&mode=bike` for the lakeside ride or `?start=capitol` for the eastward view along State Street. Try `?start=avenue&mode=walk` for the sidewalk beside the University Avenue bus lane. Visitors can change either choice before starting. Find landmark IDs in `src/places.js`. For classroom stops, use the link button on the map card.
 
@@ -216,6 +220,8 @@ A WebGL 2 browser with JavaScript and gzip DecompressionStream support is requir
 
 ## Controls
 
+The regular bike cruises at 16 mph and reaches 23 mph with Shift. The recumbent cruises at 14 mph and tops out at 20 mph. Automatic routes slow down for turns.
+
 | Action | Desktop |
 | --- | --- |
 | Move forward or back | W / S or ↑ / ↓ |
@@ -225,23 +231,39 @@ A WebGL 2 browser with JavaScript and gzip DecompressionStream support is requir
 | Move to a nearby spot | Click the ground |
 | Free look | Double-click, then Esc to release |
 | Move faster | Hold Shift |
+| Toggle running on foot | R or click Run, then move as usual |
+| Jump, on foot | Space. Land on benches, tables, planters and the Terrace stage, or clear a railing. |
 | Walk / bike / recumbent / kayak / sail | 1 / 2 / 3 / 4 / 5 or B to cycle |
 | Set sail / stop / tack / change view | W / Space or S / T / C |
 | Trim in / ease out / auto trim / lean out | Z / X / R / Shift |
 | Brake / ring bike bell | Space / R |
 | Map / follow a route | M / G |
 | Friends / wave | V / Y |
+| Gestures, respond or stop | N |
 | Food and shops / open bag | O / I |
 | Eat or drink / put away | Space / K |
 | Go inside or step out / sit down or stand up | Enter / X |
 | Hunt clue / collect a nearby flamingo | C during the hunt, on foot or on a cycle |
 | Play pool / aim / power / shoot | U by a table / ← → / ↑ ↓ / Space |
 | Fish / tackle & log / cast, reel or strike | J / L / Space |
+| Launch or land a drone | U. Fly with W / A / S / D, turn with ← / →, tilt with Page Up / Page Down, go up or down with E / Q and hold Shift to go faster. |
 | Photo mode | P, then use the wheel or 1–8× zoom slider. Enter saves a PNG. |
 | Selective focus | In photo mode, click a subject or use L to focus at the center. L again restores full depth of field. |
 | Pause / controls / fullscreen | Esc / H / F |
 
-On a touch screen, drag the left stick to move or steer. Drag past the stick to go faster. Swipe the scene to look around or tap the ground to move. The minimap opens the larger map. Tap any travel icon to switch modes.
+On a touch screen, drag the left stick to move or steer. Drag past the stick to go faster. Tap **Run** to switch between walking and running, indoors or outside. Swipe the scene to look around or tap the ground to move. The minimap opens the larger map. Tap any travel icon to switch modes. Tap the double arrow to jump. Tap the drone to launch it, then fly with the stick and the up and down buttons.
+
+### Choose your character
+
+Open **Character** from the title or pause menu to set a multiplayer nickname and choose one of 13 outfits. You can also set both before joining the public campus or a private room. Leave the nickname blank for an automatic bird name. Use a nickname you want to share. It appears on the map, in the roster, above your character and in public chat. Names can repeat and are not verified identities.
+
+The browser remembers your nickname and outfit in local storage on this site. The two game sites use separate storage. Invitation links don’t include your profile. The server shares your appearance during play. Earlier clients and servers may show the automatic names and outfits instead.
+
+Developers can retake the portraits with `node scripts/portraits.mjs` while a development server runs. The list is in `src/characters.js`. Its first four people are the defaults for friends in a room.
+
+### Fly a drone
+
+Press **U** or tap **Drone** outdoors to see campus from the air. The flight opens in front of you, so you see yourself holding the controller. Steer whenever you like. You stay where you are, and the drone can cross the whole map up to 400 feet above the ground. It stops at buildings, so climb to fly over them. Press **P** to take an aerial photo and **U** again to call the drone back. It flies home over any buildings, stops in front of you and you put it away. Press **U** once more to skip the flight, or steer to take over. Friends still see you at your launch spot. Landmarks count as visited only when you go there yourself. On the sailboat you let go of the tiller and hold the controller too. A message appears when the drone reaches the edge of the map.
 
 ## Run the source
 
@@ -280,6 +302,10 @@ When configured, the opening screen checks `GET /healthz` with a four-second tim
 
 The server assigns temporary IDs, validates movement against the limits in `src/room-wire.js`, and keeps the newest pose per socket in memory. Movement is client-reported. The server controls visibility and membership. Every 100 ms it searches nearby grid cells for the closest players, favoring visible avatars over those on another floor in Red Gym or overlapping the camera. Unchanged views get a heartbeat every five seconds. Slow connections can queue only one snapshot. Silent players expire after 30 seconds. A restart clears the campus and connected browsers retry with fresh IDs.
 
+The first public snapshot advertises profile support with a `profiles` map. Updated clients send their optional nickname and character separately from movement. Changes and resets are sent to nearby players, including stationary ones. The public server holds the latest choice only for the life of that connection. Private room overrides expire with the seat. Apply `drizzle/0001_room_profiles.sql` before switching to the new room worker.
+
+Support for shared food is negotiated separately through an optional `activities` map. The public server only receives changes to the activity code. Private room updates include the code when the activity changes. Apply `drizzle/0002_room_activities.sql` after the profile migration before updating the room worker. Clients on older servers still support the previous features. Release the public Go service manually during a quiet period. Replacing it disconnects active players.
+
 Public chat shares the world socket. The server supplies the sender ID and allows one message per connection every two seconds and ten messages per second across the whole campus. Each connection has space for 16 pending messages. A slow connection may miss messages so movement can keep updating. Chat has no server-side moderation or persistent accounts.
 
 To test capacity, start a dedicated server with the default origin policy and run these commands from `server/go` using Go 1.26. The load client uses loopback only. The `-chat` option checks that a broadcast reaches every connection while players move. The group check expects each player to receive all 19 others. The two larger scenarios send 10 updates per second from 512 players for 15 seconds with up to 100 neighbors per client. The final run puts everyone within range of one another.
@@ -290,6 +316,21 @@ go run ./cmd/load -players 20 -chat
 go run ./cmd/load -chat
 go run ./cmd/load -dense -chat
 ```
+
+#### Server health and logs
+
+Use `/health` for a hosting service such as Railway that expects HTTP 200. A running world returns `{"status":"ok"}`. The game and the Docker image use `/healthz`, which returns 204 with an empty body. Both endpoints return 503 if the world has gone five seconds without finishing an update. An empty or full campus is healthy. Neither check opens a socket to play or takes a player slot.
+
+```sh
+curl -i http://127.0.0.1:3000/health
+curl -i http://127.0.0.1:3000/healthz
+```
+
+The image runs `/world healthcheck` on the configured `PORT` every 15 seconds. It exits with code 1 if the local server fails to return 204 within two seconds. To check that an external proxy also forwards WebSockets, join through the game.
+
+The Go process writes JSON to stderr. At the default `LOG_LEVEL=info`, look for `world_start` and a `world_summary` every 30 seconds while there is activity. Compare `connected` (open sessions) with `online` (players with a position at the last update). Check `max_tick_gap_ms` against the normal 100 ms interval. The `events` counts reset after each summary. A stalled loop produces a `world_stalled` warning.
+
+For individual connections, set `LOG_LEVEL=debug` and restart the server. Match `world_join` and `world_leave` by temporary session ID. A `world_reject` with reason `health_origin` or `origin` points to `ALLOWED_ORIGINS`. For `upgrade`, check WebSocket forwarding. For `full`, check `MAX_PLAYERS`. These records omit client addresses, headers, movement frames, chat and close text. Switch back to `info` after debugging, or use `warn` or `error` for quieter logs.
 
 ### Room development
 
@@ -337,11 +378,16 @@ node tests/college-contacts.mjs
 node tests/college-visit.mjs
 node tests/indoor.mjs
 node tests/indoor-chair.mjs
+node tests/indoor-stairs.mjs
+node tests/running.mjs
 node tests/terrace-chair.mjs
 node tests/terrace-friends.mjs
 node tests/pocket.mjs
 node tests/snack-fit.mjs
 node tests/snack-life.mjs
+node tests/room-snack.mjs
+node tests/presence.mjs
+node tests/room-activities.mjs
 node tests/snack-sound.mjs
 node scripts/menu-guide.mjs --check
 node tests/waterfront.mjs
@@ -393,7 +439,7 @@ The terrain and some roof and canopy heights use public-domain U.S. Geological S
 
 ## Visiting the lake
 
-Use **Lakeside Steps** to enter on the lower walk at Memorial Union, then move toward the water to step down through the three broad tiers. **Lake Mendota** starts on Goodspeed Family Pier. In the default October scene the seasonal swimming dock is stowed. **Settings → Summer piers** adds the angled L-shaped swimming dock and the marina slips. Switching back to October while standing on a seasonal dock returns you to the lower walk.
+Use **Lakeside Steps** to enter on the lower walk at Memorial Union, then move toward the water to step down through the three broad tiers. **Lake Mendota** starts on Goodspeed Family Pier. New visits show the L-shaped swimming dock and marina slips alongside the autumn colors. Turn off **Settings → Summer piers** for the October shoreline with those docks put away. The browser remembers your choice. Removing a dock while standing on it returns you to the lower walk.
 
 The modeled shore is an interpretation of UW photographs and plans. References include the [2023 October aerial](https://news.wisc.edu/content/uploads/2024/04/Aerial-Memorial-Union-2023-10-22JM-4182.jpg), [UW lakefront plan](https://news.wisc.edu/content/uploads/2020/05/UW-Lakefront.pdf), [daytime view of the steps](https://news.wisc.edu/content/uploads/2026/09/Convocation-Ice-Cream-2026-09-01TW-0248.jpg) and [June view from the lake](https://news.wisc.edu/content/uploads/2026/08/Memorial-Union-Lake-Life-2026-06-12TW-0076.jpg). Exact dimensions and seasonal layouts are estimates. Those reference images are separate from the game.
 
@@ -434,7 +480,7 @@ The State Street pedestrian mall connects the shops with broad concrete sidewalk
 
 The game uses Three.js and custom WebGL 2 shaders. A link can add `&quality=high` after the starting point to try the highest setting without changing the browser’s saved preference. Links also accept `balanced`, `performance` and `auto`. **Auto** adapts the pixel budget. **Performance** is intended for lower-power devices. **Balanced** enables temporal antialiasing, water reflections and additional close-up lighting detail. **High** adds longer draw distances, more foliage, a higher shadow resolution and multisampling where supported. Software rendering is much slower than hardware acceleration. On constrained phones, the compact texture set is chosen at startup across all settings.
 
-**Settings → Ray tracing** adds nearby reflections and diffuse light in WebGL 2. Try [the Terrace on High with ray tracing](https://odysa.github.io/madison-simulator/?start=terrace&quality=high&rt=on). Links accept `rt=on`, `rt=off` or `rt=auto`. Auto enables tracing on Balanced and High with hardware acceleration and the full texture set. On slower GPUs, turn it off first if riding feels sluggish.
+**Settings → Ray tracing** adds nearby reflections and diffuse light in WebGL 2. Try [the Terrace on High with ray tracing](https://odysa.github.io/madverse/?start=terrace&quality=high&rt=on). Links accept `rt=on`, `rt=off` or `rt=auto`. Auto enables tracing on Balanced and High with hardware acceleration and the full texture set. On slower GPUs, turn it off first if riding feels sluggish.
 
 When the outdoor scene first opens, the game checks whether the graphics driver can link the detailed facade shader. If the driver rejects it, the same walls, entrances and window meshes use simpler shading and reflections. Run `node tests/facade-fallback.mjs` against the development server to simulate this failure and verify two districts.
 

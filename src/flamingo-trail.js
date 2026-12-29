@@ -39,12 +39,16 @@ export const FLAMINGOS=[
 
 // Leave room to look at the bird instead of walking through its feet.
 export function overlook(bird,world,mode='walk'){
-  const [x,z]=bird.approach;
+  // Stop an upright bicycle 60 cm sooner so the pink body clears the
+  // brake cables even when looking downhill. Keep the entire arrival
+  // circle inside collection range, including for manual riders.
+  const bike=mode==='bike',scale=bike?1.24:1;
+  const [a,b]=bird.approach;
+  const x=bird.x+(a-bird.x)*scale,z=bird.z+(b-bird.z)*scale;
   const yaw=(Math.atan2(bird.x-x,z-bird.z)*180/Math.PI+360)%360;
-  // Leave the body visible above the bars on the downhill leg.
-  const eye=mode==='bike'?1.62:mode==='recumbent'?1.02:1.71;
+  const eye=bike?1.62:mode==='recumbent'?1.02:1.71;
   const height=world?world.floor(bird.x,bird.z)-world.floor(x,z):0;
-  const pitch=Math.atan2(height+.52-eye,2.42)*180/Math.PI-(mode==='walk'?0:6);
+  const pitch=Math.atan2(height+.52-eye,2.42*scale)*180/Math.PI-(bike?9:mode==='walk'?0:6);
   return {id:'flock-'+bird.id,name:'Flamingo',icon:'Bird',bird:bird.id,
-    x,z,yaw,pitch,radius:.68,note:bird.place+' · Look for a pink lawn flamingo.'}
+    x,z,yaw,pitch,radius:bike?.15:.68,note:bird.place+' · Look for a pink lawn flamingo.'}
 }

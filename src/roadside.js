@@ -26,7 +26,8 @@ function crossStyle(name,p){
 
 function lines(w,x,z){
   const roads=[],access=[];
-  for(const [k,width,material,name,p] of w.street.near(x+16,z+16,24)){
+  for(const road of w.street.near(x+16,z+16,24)){
+    const [k,width,material,name,p]=road;
     if(w.overhead.has(p))continue;
     const main=k===1||k===2;
     const style=k===5?crossStyle(name,p):'';
@@ -43,7 +44,7 @@ function lines(w,x,z){
          Math.max(b,d)<z-edge||Math.min(b,d)>z+size+edge)continue;
       const u=(c-a)/length,v=(d-b)/length;
       const item={a,b,c,d,u,v,r,length,k,start,p,index:i,name,style};
-      if(main)item.lanes=lanes(name,(a+c)*.5,(b+d)*.5,r);
+      if(main)item.lanes=lanes(road,(a+c)*.5,(b+d)*.5);
       (main?roads:access).push(item);
     }
   }
@@ -249,14 +250,14 @@ function drape(m,w,poly,h,c,tile=37,scale=1.94,frame=null){
     }
   }
 }
-function patch(m,w,x,z,u,v){
+function patch(m,w,x,z,u,v,slant=0){
+  const map=(s,t)=>{s+=t*slant;return [x+u*s-v*t,z+v*s+u*t]};
   const p=(s,t,h)=>{
-    const a=x+u*s-v*t,b=z+v*s+u*t;
+    const [a,b]=map(s,t);
     return [a,w.altitude(a,b)+h,b];
   };
   function rect(l,r,a,b,h,color,tile=37){
     if(Math.max(r-l,b-a)>.61){
-      const map=(s,t)=>[x+u*s-v*t,z+v*s+u*t];
       drape(m,w,[map(l,b),map(r,b),map(r,a),map(l,a)],h,shade(color,1),tile);
       return;
     }
@@ -627,8 +628,6 @@ function markings(m,w,x,z,roads,cross,bars){
     if(t.r<=3||t.k!==1&&!t.lanes.bicycle)continue;
     const {paired,cycle,shared,bus,count,split}=t.lanes;
     const joins=roads.filter(s=>s!==t&&Math.abs(s.u*t.u+s.v*t.v)<.85);
-    const masked=t.k===1&&t.name!=='West Johnson Street'&&
-      !(t.name==='University Avenue'&&x>=-896)&&!(t.name==='North Park Street'&&z>=384);
     const white=shade(ivory,1.185+.082*irregular(t.a,t.b));
     const yellow=shade(0xfebc53,1.199+.057*irregular(t.a,t.b));
     const stripe=(a,b,o,width,ink=white)=>{
@@ -643,7 +642,7 @@ function markings(m,w,x,z,roads,cross,bars){
     const occupied=(a,b)=>joins.some(s=>project(s,a,b)<5.76)||
       cross.some(s=>s.style!=='no'&&project(s,a,b)<.565);
     intervals(x,z,t,occupied,(a,b,skip)=>{
-      if(masked)drape(m,w,pavement(t,a,b,-.32,.32),.005,roadTint,3,3.62);
+      if(!paired&&t.k===1)drape(m,w,pavement(t,a,b,-.32,.32),.005,roadTint,3,3.62);
       if(skip)return;
       // On the north approach to University the bicycle lane separates
       // two through lanes and a right turn. The centerline shifts over.
@@ -716,7 +715,7 @@ function markings(m,w,x,z,roads,cross,bars){
     });
   }
   for(const s of bars.get(x,z)){
-    const {rect}=patch(m,w,s.x,s.z,s.u,s.v);
+    const {rect}=patch(m,w,s.x,s.z,s.u,s.v,s.slant);
     rect(-.207,.207,s.left,s.right,.017,0xffffff);
   }
 }
@@ -774,7 +773,7 @@ function stairBarriers(w){
   // Register collisions once per world, independently of render chunks.
   const mark=(a,b,c,d,r)=>{
     const count=Math.ceil(dist(a,b,c,d)/.23);
-    for(let j=0;j<=count;j++)w.circle(mix(a,c,j/count),mix(b,d,j/count),r,'railing');
+    for(let j=0;j<=count;j++)w.circle(mix(a,c,j/count),mix(b,d,j/count),r,'railing',{height:1});
   };
   for(const v of rails)mark(-first,stairCenter(first)+v,-last,stairCenter(last)+v,.079);
   for(const p of wallLines(w))for(let j=2;j<p.length;j+=2)mark(p[j-2],p[j-1],p[j],p[j+1],.208);

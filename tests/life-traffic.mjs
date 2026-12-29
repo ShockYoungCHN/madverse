@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import * as T from 'three';
 import {Campus,closest} from '../src/geo.js';
 import {signalPhase} from '../src/road-controls.js';
+import {oneWay} from '../src/oneway.js';
 import {TrafficFlow} from '../src/life-traffic-flow.js';
 import {Traffic} from '../src/life-traffic.js';
 
@@ -29,6 +30,9 @@ for(const lane of flow.lanes){
     assert.ok((lane.ns?p.dz:p.dx)*lane.sign>.907);
     if(lane.name==='University Avenue')assert.ok(p.dx<0);
     if(lane.name==='West Johnson Street')assert.ok(p.dx>0);
+    const [{road,angle}]=w.street.get(p.x,p.z).filter(r=>r[0]===1&&r[3]===lane.name)
+      .map(road=>({road,...closest(road[4],p.x,p.z)})).sort((a,b)=>a.dist-b.dist);
+    assert.ok(oneWay(road)*(Math.cos(angle)*p.dx+Math.sin(angle)*p.dz)>=0,'against a one-way street');
     for(const a of [-1,1])for(const b of [-1,1]){
       const r=a*(bus?6:2.1),s=b*(bus?1.26:.92);
       const x=p.x+r*p.dx+s*p.dz,z=p.z+r*p.dz-s*p.dx;

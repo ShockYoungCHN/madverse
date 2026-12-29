@@ -15,6 +15,7 @@ export class FlockSession{
     this.button=document.createElement('button');
     const b=this.button;
     b.id='flock-status';b.dataset.do='flock';b.hidden=true;
+    b.setAttribute('aria-keyshortcuts','C');
     b.innerHTML=`<i>${icon('Bird',23)}</i>
       <span><b></b><small></small></span><strong></strong>${icon('ChevronRight',17)}`;
     this.title=b.querySelector('b');this.subtitle=b.querySelector('small');
@@ -43,16 +44,18 @@ export class FlockSession{
     this.game.force=true
   }
   render(){
-    this.model.update(this.game.state,this.hunt.found)
+    const {state,drone}=this.game;
+    this.model.update(drone?.flying?drone:state,this.hunt.found)
   }
   toggle(visible){
     this.button.hidden=!visible;
     this.nav.classList.toggle('hunting',visible);
+    this.nav.classList.toggle('flock-route',!!(this.hunt&&this.game.state.target?.bird));
     if(visible)this.nav.hidden=false;
     else if(!this.game.state.target)this.nav.hidden=true
   }
   get outdoors(){
-    return !this.game.interior&&onLand(this.game.state.mode)&&!this.game.fishing.busy
+    return !this.game.interior&&!this.game.drone?.flying&&onLand(this.game.state.mode)&&!this.game.fishing.busy
   }
   get nearby(){
     return this.hunt&&this.outdoors&&!this.game.player.chair&&this.hunt.near(this.game.state)
@@ -96,7 +99,7 @@ export class FlockSession{
         game.force=true;
         this.update();
         if(!hunt.complete){
-          this.toast(bird.place+' · '+this.flockSize+' on Bascom Hill',3100,'Bird');
+          this.toast((this.isTouch?'':bird.place+' · ')+this.flockSize+' on Bascom Hill',3100,'Bird');
           return
         }
       }
@@ -121,7 +124,7 @@ export class FlockSession{
       else{
         // A tap from a few metres away should close the distance
         // from the current side instead of walking through the bird.
-        const t=2.25/distance;
+        const t=(state.mode==='bike'?2.95:2.25)/distance;
         player.goal=[b.x+(state.x-b.x)*t,b.z+(state.z-b.z)*t]
       }
       return true
@@ -134,7 +137,6 @@ export class FlockSession{
     if(!this.outdoors||!hunt?.current)return;
     hunt.revealed=true;
     this.target(overlook(hunt.current,this.game.world,this.game.state.mode));
-    this.toast(this.isTouch?'Follow the line or tap the play button':'Follow the line or press G to go there',4200,'Navigation')
   }
   info(){
     const {hunt}=this;
@@ -152,7 +154,9 @@ export class FlockSession{
     const more=complete?'':near?action('flock-claim','Return this flamingo','Bird',true):
       `${action('dismiss',count?'Keep looking':'Start looking','Footprints',true)}
       <details class="flock-hint" ${hunt.revealed?'open':''}><summary>Need a hint?</summary><p>${current.hint}</p>
-        ${this.outdoors?action('flock-route','Show route','Navigation'):'Step outside on foot or by bike to get directions.'}
+        ${this.outdoors?action('flock-route','Show route','Navigation')+
+          '<small>Follow the line or '+(this.isTouch?'tap the play button':'press G')+' for a guided trip.</small>':
+          'Step outside on foot or by bike to get directions.'}
       </details>`;
     const history='In fall 1979, student pranksters from the Pail and Shovel Party covered Bascom Hill with hundreds of plastic pink flamingos. Each one you find brings a whole patch back to the hill.';
     return `<section class="flock-sheet">

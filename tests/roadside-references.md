@@ -21,6 +21,24 @@ The local survey tags stop locations differently at Charter and Johnson. Three s
 
 [Bridge way 368785298](https://www.openstreetmap.org/way/368785298) supplied the span direction. Class 17 bridge returns in the 2017 Dane County lidar survey put the deck axis about 0.58 m south of this line. A polynomial fitted to the walkway yields an approximately 11.08 m deck crown above lake level, compared with about 6.1 m on the street. The exterior door at the Humanities end closes the span in this outdoor game.
 
+## One-way streets
+
+`src/oneway.js` lists the streets and public alleys that [OpenStreetMap](https://www.openstreetmap.org/copyright) marks as one-way, which way traffic runs on them and whether they have a single lane. `scripts/oneway.mjs` makes the list and describes the map data it needs. The directions agree with all 21 entries of the city's [one-way ordinance](https://library.municode.com/wi/madison/codes/code_of_ordinances?nodeId=COORMAWIVOIICH11--19_CH12VECO_DRMEOVPA_12.19OYST) that are in the game.
+
+These street photos on [Panoramax](https://panoramax.openstreetmap.fr) were compared with the list. The game does not contain them.
+
+| Street and photo | What it shows |
+| --- | --- |
+| [West Gorham near State](https://api.panoramax.xyz/api/pictures/93315a97-e305-42a0-975e-382759b38a4a/sd.jpg) and [at State](https://api.panoramax.xyz/api/pictures/9bb1ebe6-fe48-40ca-9c1a-a9a8283ab7e2/sd.jpg), both Nov. 26, 2025 | Two lanes run southwest with white dashes between them. The stop line crosses both and follows the slanted crosswalk. |
+| [Babcock just north of Campus Drive, Oct. 1, 2025](https://api.panoramax.xyz/api/pictures/f5f60f3e-359d-4ebd-8b75-6c2249351ca9/sd.jpg) | One lane runs northwest beside a bicycle lane. A second bicycle lane runs the other way behind a double yellow line on the left. The game leaves that one out. |
+| [Highland south of Observatory, June 13, 2025](https://api.panoramax.xyz/api/pictures/be9cf322-8ba3-4b0d-a841-682641124b97/sd.jpg) and [farther north, Nov. 7, 2025](https://api.panoramax.xyz/api/pictures/65335e76-bd19-4164-b827-48284b56a04f/sd.jpg) | Grass separates the directions. Each has one lane and a bicycle lane. |
+| [Highland by the hospitals, June 13, 2025](https://api.panoramax.xyz/api/pictures/2ff998ef-fa66-4946-ac9f-d9723d4aa341/sd.jpg) and [University Bay Drive at Overlook Terrace, Sept. 24, 2025](https://api.panoramax.xyz/api/pictures/07ca1bd6-decd-4610-aee3-84d19a8545bc/sd.jpg) | Two lanes in each direction. The map has no lane count here, so the script names this area. |
+| [University west of Babcock, April 19, 2026](https://api.panoramax.xyz/api/pictures/b44b8639-b777-4063-a9ce-065badf5086b/sd.jpg) and [North Randall at Monroe, Jan. 3, 2026](https://api.panoramax.xyz/api/pictures/e555a509-63db-4d02-b56a-595aed880eb5/sd.jpg) | One lane and a bicycle lane in each direction. |
+| [Roundabout at Walnut and Observatory, Nov. 7, 2025](https://api.panoramax.xyz/api/pictures/65f6c3fb-4f97-4a8c-a0ff-f02d4960f1ea/sd.jpg) | A single lane. |
+| [Langdon, Nov. 26, 2025](https://api.panoramax.xyz/api/pictures/62750226-d50b-4c5f-bf87-283dd3bc48ad/sd.jpg) | Traffic in both directions with a dashed yellow center line. |
+
+The map gives no lane count for some other one-way streets, so theirs is an estimate. A tertiary street gets one lane, as the [OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Key:lanes#Assumptions) suggests. The rest get as many as their width allows. No photo was found of University Bay Drive at Highland to confirm its single lane.
+
 ## Surface survey and grade separation
 
 [Observatory Drive way 182888668](https://www.openstreetmap.org/way/182888668) duplicates the 25 mph limit in the lane count in the local export. The modeled width is 8 m, matching the links to either side. For 424 pedestrian and bicycle crossing segments, the extract specifies parallel white lines, a ladder pattern or an unmarked crossing. The model preserves the walkable connections in all three cases.
@@ -43,7 +61,8 @@ These are approximations. Railings, supports and paint details are interpreted f
 - `node tests/roadside-temin.mjs` checks the baluster counts, surface geometry, footing clearance and combined triangle count on approaches from either bank.
 - `OUT=../scratch/roadside node tests/horizon-live.mjs willow span,-1724.7,-102.4,269,-6,2,1.14 cap,-1740.46,-99.6,0,-11,2,3.85 runners,-1728.2,-96.13,302,-6,2,1.12` captures three views in the running development game.
 - `python3 scripts/crossings.py | cmp - src/crossings.js` checks the compiled crossing styles against the original local extract.
-- `node tests/roadside.mjs` audits curb and ramp clearances, planter edges, the stair footprint, road control markings and geometry budgets.
+- `node scripts/oneway.mjs roads.json | cmp - src/oneway.js` checks the list of one-way streets against the map data described in the script.
+- `node tests/roadside.mjs` audits curb and ramp clearances, planter edges, the stair footprint, road control markings, one-way streets from near and far and geometry budgets.
 - `node tests/roadside-bridge.mjs` checks the handrails, sidewalks, both bridge elevations and guided trips. Add `--summer` for the seasonal configuration.
 - `node tests/roadside-play.mjs` exercises the bridge in the running development game.
 - `node tests/roadside-shots.mjs foot,-55.2,226,271,7 bridge,-52.8,251.24,0,-10,1,1 overhead,-51.5,412.1,90,-90,2,46 bus,-64.8,407,269,-13` renders the local street survey. The last argument selects ground, bridge or a diagnostic height in metres.

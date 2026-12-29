@@ -15,6 +15,7 @@ import {Player} from '../src/player.js';
 import {Guide} from '../src/guide.js';
 import {PLACES} from '../src/places.js';
 import {FLAMINGOS,overlook} from '../src/flamingo-trail.js';
+import {flockReach} from '../src/flamingo-hunt.js';
 
 const hook=registerHooks({load(url,context,next){
   if(url.endsWith('.css'))return {format:'module',source:'',shortCircuit:true};
@@ -81,7 +82,7 @@ function follow(from,to){
   const label=state.mode+' '+from.id+' to '+to.id;
   player.relocate({...from,pitch:0});
   assert(gap(state,from)<.001,label+' displaced start');
-  state.target={...to,pitch:0};
+  state.target={pitch:0,...to};
   const route=atlas.routeTo(state.target,state);
   assert(guide.start(),label);
   let metres=0,seconds=0;
@@ -93,6 +94,7 @@ function follow(from,to){
   }
   assert.equal(guide.reason,'arrived',label);
   assert(gap(state,to)<.015,label+' missed');
+  if(to.bird)assert(Math.abs(state.pitch-to.pitch)<.1,label+' look angle');
   return {metres,seconds}
 }
 for(const mode of ['walk','bike','recumbent']){
@@ -101,7 +103,8 @@ for(const mode of ['walk','bike','recumbent']){
   for(const spot of FLAMINGOS){
     const pin=pins.get(spot.pin),destination=overlook(spot,world,mode);
     assert(destination.pitch>-56&&destination.pitch<0);
-    assert(gap(destination,spot)>2.39&&gap(destination,spot)<2.45);
+    assert(Math.abs(gap(destination,spot)-(mode==='bike'?3:2.42))<.03);
+    assert(gap(destination,spot)+destination.radius<flockReach,spot.id+' out of reach at arrival');
     const err=wrap(destination.yaw*RAD-Math.atan2(spot.x-destination.x,destination.z-spot.z));
     assert(Math.abs(err)<.001);
     const route=follow(photo,destination);
@@ -147,7 +150,7 @@ world.setPiers(true);
 atlas.paths=null;
 for(const mode of ['walk','bike','recumbent']){
   state.mode=mode;
-  const east=overlook(FLAMINGOS[4]),landing=overlook(FLAMINGOS[5]);
+  const east=overlook(FLAMINGOS[4],world,mode),landing=overlook(FLAMINGOS[5],world,mode);
   for(const [a,b] of [[east,landing],[landing,east],[pins.get('steps'),landing]]){
     const route=follow(a,b);
     assert(route.metres<160,'Summer piers blocked the shoreline walk')

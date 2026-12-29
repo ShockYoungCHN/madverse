@@ -1,4 +1,5 @@
-import {dist,Grid} from './geo.js';
+import {clamp,dist,Grid} from './geo.js';
+import {oneWay,oneLane} from './oneway.js';
 
 // A coordinated two-phase cycle for the central campus streets. The game
 // clock drives both signal faces and vehicle decisions. Both axes get
@@ -18,15 +19,11 @@ export function signalTime(time,axis,offset=0){
 
 // The source contains separately digitized carriageways in driven order.
 // Retain the mapped widths. These profiles resolve lanes where paint can
-// be observed in the UW street and aerial references.
-export function lanes(name,x,z,r){
+// be observed in the UW street and aerial references. Which streets are
+// one-way, or a single lane, comes from the map through oneway.js.
+export function lanes(road,x,z){
+  const [,width,,name]=road,r=width*.5,paired=oneWay(road)!==0;
   const park=name==='North Park Street',university=name==='University Avenue';
-  const parkSouth=park&&z>412.1;
-  const westObservatory=name==='Observatory Drive'&&x< -1903.2&&x> -2139.84;
-  const paired=parkSouth||westObservatory||name==='West Johnson Street'||name==='Campus Drive'||
-    (university&&(x> -1298.8||x< -1363.1&&x> -1435))||
-    (name==='North Charter Street'&&z>375.8&&z<404.5)||
-    (name==='North Randall Avenue'&&(z>466.7&&z<593||z>749&&z<791));
   const bus=university&&x>=-819&&r>=4.9;
   const bicycle=park&&z>125.9||name==='North Charter Street'&&z<375.8||
     name==='West Dayton Street'||name==='Observatory Drive'&&x< -1034.4||
@@ -34,7 +31,7 @@ export function lanes(name,x,z,r){
   const shared=park&&z>82.1&&z<125.9||name==='Observatory Drive'&&x> -478.5||
     name==='Linden Drive'||name==='Elm Drive'||name==='North Lake Street'&&z<287;
   const split=park&&z>309.3&&z<412.1;
-  const count=westObservatory?1:r>6.1?4:r>4.65?3:2;
+  const count=oneLane(road)?1:r>6.1?4:r>4.65?3:2;
   const cycle=bus?r-3.79:shared?r*.55:bicycle?r-Math.min(.99,.224*r):0;
   return {paired,bus,bicycle,shared,split,count,cycle};
 }
@@ -48,11 +45,15 @@ export function approaches(w){
     if(kind==='stop'||kind==='traffic_signals')controls.add(key(x,z));
   }
   for(const [k,width,,,p] of w.roads)if(k===5&&p.length>=4){
-    for(let i=0;i<p.length;i+=2)crossings.set(key(p[i],p[i+1]),width*.5);
+    for(let i=0;i<p.length;i+=2){
+      const a=Math.max(0,i-2),b=Math.min(p.length-2,i+2);
+      crossings.set(key(p[i],p[i+1]),[width*.5,p[b]-p[a],p[b+1]-p[a+1]]);
+    }
   }
-  for(const [k,width,,name,p] of w.roads){
+  for(const road of w.roads){
+    const [k,width,,name,p]=road;
     if((k!==1&&k!==2)||width>24||width<6)continue;
-    const r=width*.5;
+    const r=width*.5,flow=oneWay(road);
     for(let i=0;i<p.length;i+=2){
       if(!controls.has(key(p[i],p[i+1])))continue;
       // The stop at the foot of Observatory Drive is an approach node.
@@ -74,15 +75,15 @@ export function approaches(w){
         continue;
       }
       for(const step of [-2,2]){
+        // No one waits on the leg that leads away from the signal.
+        if(flow*step>0)continue;
         let run=0;
         for(let j=i+step;j>=0&&j<p.length;j+=step){
           const a=p[j],b=p[j+1],c=p[j-step],d=p[j-step+1];
           run+=dist(a,b,c,d);
           if(run>20.7)break;
-          const radius=crossings.get(key(a,b));
+          const [radius,dx,dz]=crossings.get(key(a,b))??[];
           if(!radius||run<4.5)continue;
-          const road=lanes(name,a,b,r);
-          if(road.paired&&step===2)break;
           // Use the incoming tangent for an oblique or curved approach.
           let u=c-a,v=d-b;
           if(j+step>=0&&j+step<p.length){u=a-p[j+step];v=b-p[j+step+1]}
@@ -91,9 +92,14 @@ export function approaches(w){
           u/=length;v/=length;
           const gap=radius+1.31;
           const x=a-u*gap,z=b-v*gap;
-          const left=road.paired?-r+.44:road.split&&v>0?-2.52:.13;
+          const {split,bus}=lanes(road,a,b);
+          const left=flow?-r+.44:split&&v>0?-2.52:.13;
           const right=r-.44;
-          if(!bars.get(x,z).some(s=>dist(s.x,s.z,x,z)<2.75))bars.insert({name,x,z,u,v,left,right},x,z);
+          // Across a whole street the line follows a slanted crosswalk, as it does
+          // at State Street. Where buses run it stays square, like their stops.
+          const lean=clamp((u*dx+v*dz)/(u*dz-v*dx),-1.2,1.2);
+          const slant=flow&&!bus&&Math.abs(lean)>.25?lean:0;
+          if(!bars.get(x,z).some(s=>dist(s.x,s.z,x,z)<2.75))bars.insert({name,x,z,u,v,left,right,slant},x,z);
           break;
         }
       }

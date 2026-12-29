@@ -8,6 +8,7 @@ import { PLACES } from '../src/places.js';
 import { Terrace } from '../src/terrace.js';
 import { Street } from '../src/street.js';
 import { Player } from '../src/player.js';
+import { travelSpeed } from '../src/travel-speeds.js';
 import { Guide } from '../src/guide.js';
 import * as T from 'three';
 
@@ -53,7 +54,7 @@ function simulate(a,b,mode,change=false) {
     elapsed+=dt;
     if (change || n%17===0) atlas.follow(state);
     if (world.collide(state.x,state.z,state.mode==='recumbent'?.33:state.mode==='bike' ? .302 : .219)) throw Error(label+' hit an obstacle');
-    if (!Number.isFinite(delta) || delta>dt*(state.mode==='recumbent'?13.4:state.mode==='bike'?6.52:2.23)+.00001) throw Error(label+' too fast');
+    if (!Number.isFinite(delta) || delta>dt*travelSpeed(state.mode)+.00001) throw Error(label+' too fast');
     if (dist(x,z,state.x,state.z)>delta+.00001) throw Error(label+' jumped');
     if (elapsed>length*1.2+40) throw Error(label+' stalled');
     topYawRate=Math.max(topYawRate,Math.abs(wrap((state.yaw-yaw)*RAD)/RAD)/dt);

@@ -5,18 +5,20 @@ import {strict as assert} from 'node:assert';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {launch} from './screen.mjs';
+import {travelSpeed} from '../src/travel-speeds.js';
 
+const cruise=travelSpeed('recumbent'),sprint=travelSpeed('recumbent',true);
 const cases=[
-  ['path',1184,666,'lakeshore',289,-3,0,0,17.88,false],
-  ['return',1184,666,'lakeshore',291,-14,3.14,-.24,26.82,false],
-  ['portrait',393,852,'terrace',322,-6,.65,.31,12.4,false],
-  ['down',360,786,'lakeshore',283,-75,4.71,1,26.82,false],
-  ['tower',1144,664,'bascom',98,-4,1.66,0,13.4,true],
-  ['dusk',1184,666,'lakeshore',264,-9,4.71,.61,17.88,true],
-  ['fall',1600,900,'lakeshore',288,-5,3.48,.02,12.84,false,-709,-103.5],
-  ['sunset',1600,900,'lakeshore',278,-5,.02,.32,14.46,true],
-  ['hill',1600,900,'bascom',94,-3,3.52,-.09,13.4,true],
-  ['water',1600,900,'lakeshore',293,-5,6.12,-.11,13.3,true,-708,-104]
+  ['path',1184,666,'lakeshore',289,-3,0,0,cruise,false],
+  ['return',1184,666,'lakeshore',291,-14,3.14,-.24,sprint,false],
+  ['portrait',393,852,'terrace',322,-6,.65,.31,cruise,false],
+  ['down',360,786,'lakeshore',283,-75,4.71,1,sprint,false],
+  ['tower',1144,664,'bascom',98,-4,1.66,0,cruise,true],
+  ['dusk',1184,666,'lakeshore',264,-9,4.71,.61,cruise,true],
+  ['fall',1600,900,'lakeshore',288,-5,3.48,.02,cruise,false,-709,-103.5],
+  ['sunset',1600,900,'lakeshore',278,-5,.02,.32,sprint,true],
+  ['hill',1600,900,'bascom',94,-3,3.52,-.09,cruise,true],
+  ['water',1600,900,'lakeshore',293,-5,6.12,-.11,cruise,true,-708,-104]
 ];
 const {browser,page,errors}=await launch(cases[0][1],cases[0][2],process.env.MOBILE==='1');
 const quality=process.env.Q||'0';

@@ -1,6 +1,8 @@
 import {sessionToken,CODE,PEER,ROOM_SIZE,validSample,validSignal,sample,ROOM_PATH} from './room-wire.js';
 import {FriendMotion} from './room-motion.js';
 import {RoomLink} from './room-link.js';
+import {blankProfile,validProfile} from './profile.js';
+import {activityCode,checkActivity,receiveActivity,validActivity} from './presence.js';
 
 const host='https://autumn-in-madison.sapphirewombat7.chatgpt.site';
 export function roomEndpoint(location){
@@ -18,6 +20,9 @@ export const identities=[
   {name:'Oriole',color:'#f4ad3e',ink:'#231802'}
 ];
 const active=frame=>frame&&!frame[10]&&(Math.abs(frame[6])+Math.abs(frame[7])>5||frame[12]===2);
+function profile(value){
+  if(validProfile(value))return {name:value.name,character:value.character}
+}
 function description(response){
   return PEER.test(response.peer)&&Number.isSafeInteger(response.now)&&
     Array.isArray(response.members)&&response.members.length>0&&response.members.length<=ROOM_SIZE&&
@@ -52,20 +57,42 @@ export class FriendRoom{
     this.clock=setInterval(()=>this.send(),this.direct?66:120);
     this.sync()
   }
-  frame(){
-    const {state,player,interior,paused,fishing}=this.read();
+  frame(input=this.read()){
+    const {state,player,interior,paused,fishing}=input;
     return sample(++this.seq,state,player,interior,this.greeting,paused||document.hidden,this.direct,fishing)
   }
   send(){
-    if(this.closed||this.status!=='live'||!this.peers.size)return;
-    const now=performance.now(),s=this.frame();
+    const now=performance.now();
+    for(const peer of this.peers.values())if(peer.dance)checkActivity(peer,null,now);
+    if(this.closed||this.status!=='live'||!this.peers.size&&!this.profile&&this.activity===undefined)return;
+    const input=this.read(),next=input.profile;
+    // Profiles use room snapshots even when every pose travels directly.
+    // Old workers omit the profile map and stay on the normal poll cycle.
+    if(!this.pending&&this.profile&&next&&
+       (next.name!==this.profile.name||next.character!==this.profile.character)&&validProfile(next))this.schedule(0);
+    if(!this.peers.size&&!this.activity&&!input.snack&&!input.dance)return;
+    const s=this.frame(input);
     if(!validSample(s))return;
+    const code=this.activity===undefined?0:activityCode(input,s,now,this);
+    if(!this.pending&&this.activity!==undefined&&(code!==this.activity||this.activityPending))this.schedule(0);
+    if(!this.peers.size)return;
     // Wake the slower transport when a stationary avatar suddenly moves
     // or changes mode, without delaying its next poll on every frame.
     if(!this.pending&&this.fast<this.peers.size&&now-this.lastPost>=160&&
        this.posted&&(!active(this.posted)&&active(s)||s[5]!==this.posted[5]||
        s[8]!==this.posted[8]||s[9]!==this.posted[9]||s[12]!==this.posted[12]))this.schedule(0);
     if(!this.direct||!this.connections.size)return;
+    // Keep poses numeric for legacy peers. A lost optional update is
+    // repaired by the next normal HTTPS snapshot, even in a direct room.
+    if(this.activity!==undefined)for(const link of this.connections.values()){
+      if(link.open&&code!==(link.sentActivity??0)&&
+         link.send(JSON.stringify({seq:s[0],activity:code}))!==false){
+        link.sentActivity=code;
+        // A short hold + clear can finish before the first HTTPS write.
+        // Confirm even an apparently unchanged value if a direct peer saw it.
+        if(code!==this.activity||this.activityPending)this.activityPending=s[0]
+      }
+    }
     if(now-this.lastSend<950&&this.previous&&s.every((n,i)=>!i||n===this.previous[i]))return;
     const text=JSON.stringify(s);
     this.previous=s;this.lastSend=now;
@@ -79,34 +106,61 @@ export class FriendRoom{
   }
   wave(){
     this.greeting=(this.greeting+1)%256;
+    this.gesture()
+  }
+  gesture(){
     this.send();
-    // The Wave button also closes the room panel. Post before that draws
-    // the first full scene again on a software renderer.
-    if(!this.pending&&performance.now()-this.lastPost>=160){
-      clearTimeout(this.timer);
-      this.sync()
-    }else this.schedule(0)
+    // Commit before drawing a full scene on a software GPU. A timer
+    // queued behind it could miss the entire gesture.
+    this.gestureQueued=true;
+    if(this.pending)return;
+    // A user may reply the instant a poll brings in a friend's wave.
+    // Limit bursts of gestures independently from ordinary location polls.
+    if(performance.now()-(this.lastGesture??-Infinity)<160)return this.schedule(0);
+    clearTimeout(this.timer);
+    return this.sync()
   }
   links(snapshot){
     const now=performance.now(),seen=new Set();
     this.id=snapshot.peer;
+    const map=snapshot.profiles;
+    this.profile=map&&typeof map==='object'&&!Array.isArray(map)?
+      profile(map[this.id])??blankProfile:undefined;
+    const actions=snapshot.activities;
+    const supported=actions&&typeof actions==='object'&&!Array.isArray(actions);
+    this.activity=supported?(validActivity(actions[this.id])?actions[this.id]:0):undefined;
     for(const [id,seat,age,frame] of snapshot.members){
-      if(this.id===id){this.seat=seat;continue}
+      if(this.id===id){
+        this.seat=seat;
+        if(supported&&frame[0]>=this.activityPending)this.activityPending=0;
+        continue
+      }
       seen.add(id);
       let peer=this.peers.get(id);
       if(!peer){
         peer={id,motion:new FriendMotion()};
         this.peers.set(id,peer)
       }
-      Object.assign(peer,identities[seat],{seat,age});
+      const custom=this.profile&&profile(map[id]);
+      Object.assign(peer,identities[seat],{seat,age,
+        name:custom?.name||identities[seat].name,character:custom?.character||undefined});
       peer.motion.receive(frame,now,false,age);
+      receiveActivity(peer,supported?actions[id]??0:0,now,frame[0]);
+      checkActivity(peer,frame,now);
       if(!this.direct||!frame[11]||age>10000){
         this.disconnect(id);continue
       }
       let link=this.connections.get(id);
       if(!link){
         link=new RoomLink({remote:id,iceServers:this.iceServers,
-          receive:s=>peer.motion.receive(s,performance.now(),true),
+          receive:s=>{
+            const at=performance.now();
+            peer.motion.receive(s,at,true);
+            checkActivity(peer,s,at)
+          },
+          activity:(code,seq)=>{
+            if(this.activity!==undefined)receiveActivity(peer,code,performance.now(),seq)
+          },
           send:s=>{
             if(this.closed||this.connections.get(id)!==link)return;
             this.outgoing=this.outgoing.filter(m=>m[0]!==id);
@@ -130,6 +184,8 @@ export class FriendRoom{
   async sync(){
     if(this.closed||this.pending)return;
     this.lastPost=performance.now();
+    if(this.gestureQueued)this.lastGesture=this.lastPost;
+    this.gestureQueued=false;
     const controller=this.pending=new AbortController();
     let timer=setTimeout(()=>{
       // A blocked main thread can queue both this timeout and an already
@@ -138,11 +194,15 @@ export class FriendRoom{
       if(performance.now()-this.lastPost>9150)timer=setTimeout(()=>controller.abort(),1250);
       else controller.abort()
     },8500);
-    const frame=this.frame(),outgoing=this.outgoing[0];
+    const input=this.read(),frame=this.frame(input),outgoing=this.outgoing[0];
     let delay=1700;
     try{
       if(!validSample(frame))throw Error('No current position');
-      const body=JSON.stringify({code:this.code,token:this.token,frame,outgoing,listen:this.direct?this.since:undefined});
+      const code=activityCode(input,frame,performance.now(),this);
+      if(this.activity!==undefined&&code!==this.activity)this.activityPending=frame[0];
+      const body=JSON.stringify({code:this.code,token:this.token,profile:profile(input.profile),
+        activity:(this.activityPending||this.status==='joining'&&code)?code:undefined,
+        frame,outgoing,listen:this.direct?this.since:undefined});
       const r=await fetch(this.endpoint,{method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',
         signal:controller.signal,cache:'no-store'});
       if(this.closed)return;
@@ -158,20 +218,22 @@ export class FriendRoom{
       const n=this.peers.size;
       const motion=snapshot.members.some(m=>active(m[3]));
       const interval=document.hidden?7000:this.outgoing.length?0:!n?1240:this.fast===n?2650:motion?275:580;
-      // A wave sent while this request was in flight belongs to the
-      // following snapshot. Post it as soon as the service allows.
-      delay=this.greeting!==frame[9]?0:Math.max(0,interval-(performance.now()-this.lastPost))
+      delay=Math.max(0,interval-(performance.now()-this.lastPost))
     }catch{
       if(this.closed)return;
       this.status='reconnecting';this.attempts++;
       delay=Math.min(8500,350*2**Math.min(5,this.attempts));
       if(this.attempts>=3){
         for(const id of this.connections.keys())this.disconnect(id);
-        this.peers.clear();this.fast=0
+        this.peers.clear();this.fast=0;this.profile=this.activity=undefined
       }
     }finally{
       clearTimeout(timer);this.pending=null;
-      if(!this.closed){this.schedule(delay);this.change(this)}
+      if(!this.closed){
+        if(this.gestureQueued&&this.status==='live')this.gesture();
+        else this.schedule(delay);
+        this.change(this)
+      }
     }
   }
   end(status){
@@ -181,7 +243,7 @@ export class FriendRoom{
     clearInterval(this.clock);clearTimeout(this.timer);
     this.pending?.abort();
     for(const link of this.connections.values())link.close();
-    this.connections.clear();this.peers.clear();this.outgoing.length=0;this.fast=0;
+    this.connections.clear();this.peers.clear();this.outgoing.length=0;this.fast=0;this.profile=this.activity=undefined;
     this.change(this)
   }
   leave(beacon=false){

@@ -81,6 +81,15 @@ assert.equal(batches.slice(0,8).reduce((n,m)=>n+m.count,0),rows.length)
 assert(triangles(0,9)<75000)
 view(42,31,36)
 assert(batches.every(m=>!m.visible&&!m.count&&!m.userData.slots.length))
+// From a high drone view over the display, use distant models even for
+// the ornaments directly beneath the camera.
+const altitude=world.floor(-245,195)+68
+camera.position.set(-245,altitude,195)
+camera.rotation.set(-Math.PI/2,0,0,'YXZ')
+camera.updateMatrixWorld(true)
+birds.update({x:-245,z:195,y:altitude,flying:true},found)
+assert.equal(triangles(0,6),0)
+assert.equal(batches[6].count+batches[7].count,rows.length)
 view()
 assert.equal(triangles(0,9),visible)
 

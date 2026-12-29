@@ -13,7 +13,7 @@ const scripts=readdirSync(new URL('assets/',dir)).filter(f=>f.endsWith('.js')&&!
 assert.equal(scripts.length,1,'An open tab must have all its room and serving code');
 const js='assets/'+scripts[0],css=source.match(/href="\.\/(assets\/style-[\w-]+\.css)"/)[1];
 const files=new Map([[js,read(js)],[css,read(css)]]);
-const pages='https://odysa.github.io/madison-simulator/';
+const pages='https://odysa.github.io/madverse/';
 const site='https://autumn-in-madison.sapphirewombat7.chatgpt.site/';
 const route='?inside=college&start=open-book&mode=walk&label=Great%20Hall#invitation';
 const clock=Date.UTC(2026,9,10,12);
@@ -147,6 +147,23 @@ try{
   const retired=source.replace(js,'assets/index-old.js').replace(css,'assets/style-old.css');
   const start=pages+'?start=bascom&mode=bike&light=afternoon&piers=summer';
   const invite='#room=23456789ABCDEFGH';
+  for(const [name,url,shown] of [
+    ['new visitor',pages,true],
+    ['new visitor with October invite',pages+'?piers=fall'+invite,false]
+  ]){
+    await visit(name,{url},async({page})=>{
+      const state=await page.evaluate(()=>{
+        document.querySelector('#tools [data-do=options]').click();
+        const checked=()=>document.querySelector('[data-do=piers]').getAttribute('aria-checked');
+        const saved=()=>JSON.parse(localStorage.getItem('mendota.v1')).summerPiers;
+        document.querySelector('[data-do=motion]').click();
+        const before=[checked(),saved()];
+        document.querySelector('[data-do=piers]').click();
+        return [...before,checked(),saved()]
+      });
+      assert.deepEqual(state,[String(shown),true,String(!shown),!shown])
+    })
+  }
   await visit('invitation defaults',{url:start+invite},async({page})=>{
     await page.evaluate(()=>localStorage.setItem('mendota.v1',JSON.stringify({
       origin:'library',mode:'walk',afternoon:false,summerPiers:false,sound:false

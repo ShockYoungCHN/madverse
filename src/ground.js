@@ -8,6 +8,7 @@ import {closeSurface} from './closeup.js';
 import {physicallyBased} from './surface.js';
 import {asphaltBase,asphaltFine,asphaltWear} from './road-surface.js';
 import {clamp,dist,bbox} from './geo.js';
+import {oneWay} from './oneway.js';
 
 const vert=`
 varying vec3 vP,vN;
@@ -260,10 +261,12 @@ function splat(world,x,z,scale){
       if(k===6&&scale>=2)stroke(p,w,'#812402','butt',[.05,.33]);
     }
   }
-  if(scale>=1)for(const [k,w,m,name,p] of roads){
-    const oneWay=name==='West Johnson Street'||(name==='University Avenue'&&x>=-896)||(name==='North Park Street'&&z>=384);
-    if(k===1&&w>6&&!oneWay){
-      stroke(p,.23,yellow,'butt');stroke(p,.07,'#00ff00','butt');
+  if(scale>=1)for(const road of roads){
+    const [k,w,m,name,p]=road;
+    if(k===1&&w>6&&!oneWay(road)){
+      // Langdon has the same single dashes as the close paint in roadside.js.
+      if(name==='Langdon Street')stroke(p,.133,yellow,'butt',[3.16,8.8]);
+      else{stroke(p,.23,yellow,'butt');stroke(p,.07,'#00ff00','butt')}
     }else if(k===4&&m===2&&w>2.7&&name!=='Howard Temin Lakeshore Path'){
       stroke(p,.092,yellow,'butt',[2,3])
     }else if(k===5&&p.length>2&&dist(p[0],p[1],p[p.length-2],p[p.length-1])>3.55)stroke(p,w,white,'butt',[.46,.54])

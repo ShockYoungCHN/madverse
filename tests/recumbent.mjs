@@ -1,5 +1,5 @@
 // Verify the recumbent bicycle cockpit geometry, pedaling IK, first-person
-// visibility of muscular legs & feet, and 60 mph top speed physics.
+// visibility of muscular legs & feet, and 20 mph top speed physics.
 import {chromium} from 'playwright';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -44,7 +44,7 @@ try{
       import('/src/player.js'),
       import(/* @vite-ignore */path||'/node_modules/.vite/deps/three.js')
     ]);
-    // Verify 60 mph physics in Player with a flat open mock world.
+    // Verify 20 mph physics in Player with a flat open mock world.
     const mockWorld={collide:()=>false,floor:()=>0};
     const state={x:0,z:0,yaw:0,pitch:-3,foot:0,speed:0,mode:'recumbent'};
     const player=new Player(mockWorld,state,{step(){},ring(){}},()=>{});
@@ -53,21 +53,21 @@ try{
     player.keys.add('KeyW');
     player.keys.add('ShiftLeft');
     for(let i=0;i<240;i++)player.tick(1/60);
-    const topMph=state.speed*2.23694;
-    if(topMph<59||topMph>60.5)throw Error('Expected ~60 mph top speed, got '+topMph.toFixed(2));
-    // Verify cruising speed (W without Shift) is ~40 mph.
+    const sprint=state.speed,topMph=sprint/.44704;
+    if(topMph<19.95||topMph>20.001)throw Error('Expected ~20 mph top speed, got '+topMph.toFixed(2));
+    // Verify cruising speed (W without Shift) is ~14 mph.
     player.keys.delete('ShiftLeft');
     for(let i=0;i<300;i++)player.tick(1/60);
-    const cruiseMph=state.speed*2.23694;
-    if(cruiseMph<39||cruiseMph>41)throw Error('Expected ~40 mph cruise speed, got '+cruiseMph.toFixed(2));
+    const cruise=state.speed,cruiseMph=cruise/.44704;
+    if(Math.abs(cruiseMph-14)>.05)throw Error('Expected ~14 mph cruise speed, got '+cruiseMph.toFixed(2));
 
     // Render isolated cockpit views across crank phases.
     const width=768,height=432;
     const views=[
-      [26.82,0,-3,289,0.0],
-      [26.82,0,-3,289,1.57],
-      [18.0,0,-14,220,3.14],
-      [18.0,.7,-8,160,4.71]
+      [sprint,0,-3,289,0.0],
+      [sprint,0,-3,289,1.57],
+      [cruise,0,-14,220,3.14],
+      [cruise,.7,-8,160,4.71]
     ];
     const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:false,preserveDrawingBuffer:true});
     renderer.info.autoReset=false;
@@ -88,7 +88,7 @@ try{
     // Photo mode must not draw the recumbent cockpit.
     const beforePhoto=renderer.info.render.calls;
     rec.raising=1;
-    rec.render(renderer,camera,{speed:10,bob:1,turn:0,distance:1,keys:new Set(),state:{mode:'recumbent',yaw:0,pitch:-3}},1/60,true,false);
+    rec.render(renderer,camera,{speed:sprint,bob:1,turn:0,distance:1,keys:new Set(),state:{mode:'recumbent',yaw:0,pitch:-3}},1/60,true,false);
     if(renderer.info.render.calls!==beforePhoto)throw Error('Photo mode should hide recumbent cockpit');
 
     for(const [i,[speed,turn,pitch,yaw,phase]] of views.entries()){
