@@ -130,6 +130,21 @@ export class Campus {
     // a young deciduous tree in the easternmost pit by Babcock Drive.
     const planter=this.trees.find(t=>t[0]===-951&&t[1]===349&&t[2]===20.7);
     if(planter){planter[0]=-968.92;planter[1]=353.38;planter[2]=5.46;planter[3]=0}
+    // Two false spruce peaks on the stop approaches. The taller
+    // return on West Dayton belongs to the wooden pole. Keep all
+    // subsequent canopy seeds stable by restoring the missing second
+    // deciduous tree south of Van Hise in the same record.
+    const allen=this.trees.find(t=>t[0]===-1932&&t[1]===843&&t[2]===12.5&&t[3]===1);
+    const dayton=this.trees.find(t=>t[0]===608&&t[1]===582&&t[2]===12.6&&t[3]===1);
+    if(allen){
+      allen.splice(0,4,-1930.62,844.16,4.07,0);
+      allen.crownScale=.72
+    }
+    if(dayton&&allen){
+      dayton.splice(0,4,-1930.88,854.27,7.31,0);
+      dayton.raisedCrown=true;
+      this.daytonPole=true
+    }
     hospitalTrees(this.trees);
     weeksTrees(this.trees);
     loftsTrees(this.trees);

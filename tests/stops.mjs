@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import * as T from 'three';
 import {Campus,RAD,closest,dist} from '../src/geo.js';
+import {stand} from '../src/foliage.js';
 import {Street} from '../src/street.js';
 import {Terrace} from '../src/terrace.js';
 import {stopApproaches} from '../src/stops.js';
@@ -95,6 +96,40 @@ assert.match(street.surface.vertexShader,/gl_Position=projectionMatrix\*\(viewMa
 
 const near=(x,z,r)=>signs.filter(s=>dist(s.x,s.z,x,z)<r);
 const ways=list=>list.map(({u,v})=>'NESW'[Math.round(Math.atan2(u,-v)/(90*RAD)+4)%4]).sort().join('');
+// Two views from #240, plus the Allen approach from further south.
+// Cast through the centres and corners of the lettering on the STOP
+// signs. A screen-facing pine or low deciduous branch can hide them
+// while both the sign and the road still pass all placement checks.
+const lightTrees={plants:new T.MeshBasicMaterial({side:T.DoubleSide}),
+  solid:new T.MeshBasicMaterial({side:T.DoubleSide}),u:{highQuality:{value:1}}};
+const pole=props.find(o=>o.kind==='utility-pole');
+assert(pole&&dist(pole.x,pole.z,606.49,582.66)<.06&&w.collide(pole.x,pole.z,.1)==='furniture');
+for(const [sx,sz,views] of [
+  [-1932.41,836.86,[[-1933.79,851.08],[-1934.73,853.81],[-1933,861.98]]],
+  [604.71,588.35,[[614,580],[619,575.35]]]
+]){
+  const [sign]=near(sx,sz,.1);
+  assert(sign,'Missing curb sign at '+[sx,sz]);
+  const {x,z,u,v}=sign;
+  const trees=w.trees.filter(t=>dist(x,z,t[0],t[1])<22);
+  if(sx<0)assert.equal(trees.filter(([a,b,,pine])=>a>-1932&&a<-1929&&b>841&&b<856&&!pine).length,2);
+  for(const lod of [0,1]){
+    const group=stand(trees,w,lightTrees,lod);
+    group.updateMatrixWorld(true);
+    for(const [a,b] of views)for(const eye of [1.12,1.71]){
+      const origin=new T.Vector3(a,w.floor(a,b)+eye,b);
+      for(const i of [-.23,0,.23])for(const j of [-.16,0,.16]){
+        if(sx>0)assert(closest([a,b,x+i*v,z-i*u],pole.x,pole.z).dist>.164,'Pole hides lettering');
+        const target=new T.Vector3(x+i*v,w.floor(x,z)+2.31+j,z-i*u).sub(origin);
+        const ray=new T.Raycaster(origin,target.clone().normalize(),0,target.length());
+        assert.equal(ray.intersectObject(group,true).length,0,'Obscured sign at '+[sx,sz,a,b,eye,lod,i,j])
+      }
+    }
+    group.traverse(o=>o.geometry?.dispose())
+  }
+}
+lightTrees.solid.dispose();lightTrees.plants.dispose();
+
 // Coming down Observatory Drive to Park Street, the sign is on the south curb.
 const hill=near(-60,82,9);
 assert.equal(ways(hill),'E');

@@ -241,6 +241,20 @@ function rack(m,o,lod,world){
     for(let i=begin;i<m.pos.length;i+=3)m.pos[i+1]+=grade*((m.pos[i]-X)*dx+(m.pos[i+2]-Z)*dz)
   }
 }
+// West Dayton at North Bassett. The taper and upper straps match
+// the April 2026 curb view. See tests/stops.mjs.
+function daytonPole(m,lod){
+  const wood=0x91745a,band=0x44423e;
+  m.cyl(0,6.295,0,.164,13.07,wood,lod?5:9,.094,12);
+  if(lod===2)return;
+  m.box(0,12.69,0,1.07,.069,.073,band);
+  for(const x of [-.44,0,.44])m.cyl(x,12.814,0,.05,.151,0x52656a,5);
+  if(lod)return;
+  for(const h of [7.01,11.34,12.58])m.cyl(0,h,0,.139-(h-7)*.005,.057,band,8);
+  m.box(.065,11.42,0,.691,.053,.061,band);
+  m.box(0,2.075,.16,.078,.144,.013,0xcbb796)
+}
+
 function stopSign(m,level){
   m.cyl(0,1.27,-.044,.031,2.727,0x899089,5);
   for(const [r,z,c] of [[.388,0,0xf4ece2],[.359,.008,0xcc1925]]){
@@ -339,6 +353,7 @@ function renderProps(group,surface,lod,world){
       case 'touring': tourer(m,lod); break;
       case 'street_lamp': lantern(m,lod,o.side); break;
       case 'traffic_signals': crossing(m,o,lod); break;
+      case 'utility-pole': daytonPole(m,lod);break;
       case 'stop': stopSign(m,lod); break;
       case 'bus_stop': bus(m); break;
       case 'flagpole': pole(m); break;
@@ -445,7 +460,7 @@ function gather(w){
   const add=(kind,x,z,a,side=0,color)=>{
     const y=w.altitude(x,z),wide=kind==='bench'||kind==='picnic_table',
       rack=kind==='bicycle_parking'||kind==='bicycle_rental';
-    const r=kind==='mall-pot'?.555:kind==='mall-light'?.167:rack?.436:kind==='picnic_table'?.64:wide?.277:kind==='waste_basket'?.287:.099;
+    const r=kind==='utility-pole'?.164:kind==='mall-pot'?.555:kind==='mall-light'?.167:rack?.436:kind==='picnic_table'?.64:wide?.277:kind==='waste_basket'?.287:.099;
     if(y<.35||w.collide(x,z,r+.05)||!clearOfTraffic(w,x,z,r))return;
     const height=JUMPABLE[kind];
     const extent=wide?.695:rack?.86:0;
@@ -528,6 +543,7 @@ function gather(w){
   galleryRacks(w,tiles);
   lakeshoreFixtures(w,tiles);
   recFixtures(w,tiles,add);
+  if(w.daytonPole)add('utility-pole',606.49,582.66,-.781)
   return tiles
 }
 

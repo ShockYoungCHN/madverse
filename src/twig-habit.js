@@ -24,7 +24,9 @@ function sidewalkGrade(t,ground,world){
   const [x,z,h]=t;
   if(!world.street||h<4||h>11)return null;
   const mall=onStateMall(x,z);
-  if(!mall&&h>6)return null;
+  // The larger of two surveyed North Allen trees also overhangs a
+  // walk. The 2024 survey shows open space below it.
+  if(!mall&&h>6&&!t.raisedCrown)return null;
   let street=mall,grade=mall?ground:null;
   for(const [kind,width,,name,line] of world.street.near(x,z,4)){
     if(kind===0&&width>=1.25){
