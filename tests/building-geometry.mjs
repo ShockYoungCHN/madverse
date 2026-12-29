@@ -7,6 +7,7 @@ import * as T from 'three';
 import {Campus,closest} from '../src/geo.js';
 import {Batch} from '../src/mesh.js';
 import {building} from '../src/architecture.js';
+import {streetWindows} from '../src/building-reveals.js';
 import {streetSpec} from '../src/street-specs.js';
 import {subdivide} from '../src/partitions.js';
 import {registerGlazing} from '../src/building-glazing.js';
@@ -16,6 +17,31 @@ import {BUFF_BRICK,GLASS,IRON_SASH,PAINTED_SASH} from '../src/landmark-surfaces.
 const load=n=>gunzipSync(readFileSync(new URL('../public/world/'+n+'.gz',import.meta.url)));
 const h=load('height'),w=new Campus(JSON.parse(load('campus')),new Int16Array(h.buffer,h.byteOffset,h.length/2));
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster();
+// Consecutive punched windows share their head. A skipped bay or
+// high entrance interrupts it. Across both courses the glazing still
+// has one independent quad per opening, with a real ceiling over it.
+for(const style of [0,1,2]){
+  const m=new Batch(),width=3,length=69;
+  const door={t:16.5,y:.12,pad:1.42};
+  streetWindows(m,0,0,0,length,0,8.4,0xe9dbc8,8,style,length/width,2,2,door);
+  const ceiling=[],panes=[];
+  for(let i=0;i<m.tile.length;i+=4){
+    const k=3*i,l=m.pos[k],r=m.pos[k+3],y=m.pos[k+7];
+    if(m.ns[k+1]<-.999&&m.pos[k+2]<-.1)ceiling.push({l,r,y});
+    if(m.tile[i]===132.25+style)panes.push({l,r,y})
+  }
+  assert(ceiling.length>2&&ceiling.length<panes.length/2,'unbatched window heads');
+  assert(panes.length>=43&&panes.length<46,'door or glazing lost');
+  for(const a of ceiling){
+    assert(a.r-a.l<25.001,'overlong window head');
+    if(a.y<4.2)assert(a.r<=door.t-door.pad||a.l>=door.t+door.pad,'ceiling across entrance')
+  }
+  for(const p of panes){
+    assert.equal(ceiling.filter(a=>Math.abs(a.y-p.y)<.001&&a.l<=p.l&&a.r>=p.r).length,1,
+      'open or overlapping window head')
+  }
+}
+
 const budgets=[
   [-17672451,[35800,5120,1240],[BASCOM_STONE,SEAM_ROOF]],
   [-19355831,[55000,5600,740],[UNION_STONE,TILE_ROOF]],

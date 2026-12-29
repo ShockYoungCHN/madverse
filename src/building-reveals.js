@@ -67,7 +67,16 @@ export function streetWindows(m,x,z,angle,length,base,top,co,tile,style,count,le
   for(let j=0;j<rows;j++){
     const b=(j+low)*h,t=b+dh*h;
     socket(0,length,old,b);old=t;
-    let last=0;
+    // One continuous soffit for adjacent openings. The parts between
+    // lights lie inside the solid piers. End at every missing bay so
+    // there is no span across a door or a skipped section. Limit runs
+    // to a facade partition for culling and leave each pane independent.
+    let last=0,start=-1;
+    const close=()=>{
+      if(start<0)return;
+      m.quad([start,t,-depth],[last,t,-depth],[last,t,0],[start,t,0],soffit,trim);
+      start=-1
+    };
     for(let i=0;i<count;i++){
       const l=(i+left)*width,r=l+dw*width;
       if(door){
@@ -75,6 +84,8 @@ export function streetWindows(m,x,z,angle,length,base,top,co,tile,style,count,le
         // Keep sill ends clear even on an uphill or off-centre entrance.
         if(b<door.y+3.48&&t>door.y-.17&&l<door.t+door.pad&&r>door.t-door.pad)continue
       }else if(!j&&entry&&Math.abs(.5*(l+r-length))<dw*width*.5+Math.min(1.88,.265*length))continue;
+      if(start>=0&&(l-last>width||r-start>25))close();
+      if(start<0)start=l;
       socket(last,l,b,t);last=r;
       const far=-depth;
       // This quarter step survives interpolation and is rounded away by
@@ -82,13 +93,13 @@ export function streetWindows(m,x,z,angle,length,base,top,co,tile,style,count,le
       m.quad([l,b,far],[r,b,far],[r,t,far],[l,t,far],co,material+.25,dw,dh,i+left,j+low);
       m.quad([l,b,0],[l,b,far],[l,t,far],[l,t,0],wallSide,tile);
       m.quad([r,b,far],[r,b,0],[r,t,0],[r,t,far],wallSide,tile);
-      m.quad([l,t,far],[r,t,far],[r,t,0],[l,t,0],soffit,trim);
       const d=modern?.038:.087,skirt=modern?.064:.119;
       const L=l-(modern?.014:.079),R=r+(modern?.014:.079);
       m.quad([L,b-.018,d],[R,b-.018,d],[R,b+.006,far],[L,b+.006,far],sill,trim);
       m.quad([L,b-skirt,d],[R,b-skirt,d],[R,b-.018,d],[L,b-.018,d],sill,trim);
       if(!modern)m.quad([L,b-skirt,0],[R,b-skirt,0],[R,b-skirt,d],[L,b-skirt,d],0x685c50,trim)
     }
+    close();
     socket(last,length,b,t)
   }
   socket(0,length,old,h*rows);
