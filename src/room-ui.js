@@ -8,6 +8,7 @@ import {invitation,inviteURL,meetingPoint,closestPlace,pierMismatch} from './roo
 import {grounded,together} from './indoor-level.js';
 import {occupiedChair} from './indoor-chair.js';
 import {Company} from './room-avatars.js';
+import {characterPanel,mountProfile} from './character-panel.js';
 import {icon,worldPrivacy} from './interface.js';
 
 const action=(what,title,symbol,extra='')=>`<button type="button" data-room="${what}" class="${extra}">${icon(symbol,17)}${title}</button>`;
@@ -18,16 +19,15 @@ function setText(node,text){
 const titles={walk:'On foot',bike:'Bike',recumbent:'Recumbent',kayak:'Kayak',sail:'Sailboat'};
 const units=m=>m>999?(m*.001).toFixed(1)+' km':Math.max(1,Math.round(m))+' m';
 function rosterCard(id,person,canMeet=false){
-  // Names and colours come from local palettes. Both transports validate IDs.
-  const self=!id;
+  // Insert player-chosen text separately. IDs and palette colors are fixed.
   return `<li data-member="${id}"><span class="friend-disc" style="background:${person.color};color:${person.ink}">${icon('Bird',20)}</span>
-    <div><strong>${person.name}${self?' · You':''}</strong><small></small></div>
-    ${canMeet?`<button type="button" data-room="meet" aria-label="Meet ${person.name}">Meet${icon('Navigation',14)}</button>`:''}</li>`
+    <div><strong dir="auto"></strong><small></small></div>
+    ${canMeet?`<button type="button" data-room="meet">Meet${icon('Navigation',14)}</button>`:''}</li>`
 }
 const worldPage=`<strong>Public campus</strong>
   <p class="note room-privacy">${worldPrivacy}</p>
   ${action('world','Play online','UsersRound','primary')}`;
-const sharing=`<p class="note room-privacy">Anyone with the invitation can join. We share your in-game position, travel mode and waves. Your progress stays on your device.</p>
+const sharing=`<p class="note room-privacy">Anyone with the invitation can join. Players see your nickname, character, location and waves. Use a nickname you’re happy to share.</p>
   <label class="rtc-option"><input type="checkbox" name="direct">
     <span><strong>Direct connection</strong><small>Optional. Faster movement when both friends enable it. WebRTC may reveal your network address to peers and Cloudflare’s connection service.</small></span>
   </label>`;
@@ -48,6 +48,7 @@ const inviteControls=`<div class="room-share">
   ${action('copy-link','Copy invite link','Link2','primary')}
   <input hidden id="friend-link" aria-label="Invitation link" readonly>`;
 const activePage=isPublic=>`${isPublic?'<strong>Public campus</strong>':inviteControls}
+  <button class="room-plain edit-profile" data-do="character">${icon("Shirt",16)} Edit nickname and character</button>
   <p class="room-status" role="status"></p>
   ${isPublic?action('chat','Campus chat','MessageCircle','room-chat'):''}
   <div class="room-size"><b></b><small></small></div>
@@ -79,8 +80,8 @@ function groupArrivals(peers,records){
   }
 }
 export class Friends{
-  constructor({game,read,atlas,travel,toast,dismiss,popup,view}){
-    Object.assign(this,{game,read,atlas,travel,toast,dismiss,popup,view});
+  constructor({game,read,atlas,travel,toast,dismiss,popup,view,saveName}){
+    Object.assign(this,{game,read,atlas,travel,toast,dismiss,popup,view,saveName});
     this.endpoint=roomEndpoint(location);
     this.worldEndpoint=worldEndpoint(location);
     this.invite=invitation(location.hash);
@@ -152,7 +153,10 @@ export class Friends{
     const options=(this.worldEndpoint?worldPage:'')+
       (this.worldEndpoint&&this.endpoint?'<strong class="room-private">Private room</strong>':'')+
       (this.endpoint?invitePage:'');
-    box.innerHTML=this.invite&&this.endpoint?linkedPage:options+'<p class="room-status" role="status"></p>';
+    const settings=this.game.settings;
+    box.innerHTML=characterPanel(settings.character,true)+
+      (this.invite&&this.endpoint?linkedPage:options+'<p class="room-status" role="status"></p>');
+    mountProfile(box,settings);
     if(room?.status==='full')this.note(room.public?'The public campus is full. Try again soon.':'That room is full. Try again when someone leaves.');
     if(room?.status==='unavailable')this.note('Not available');
     box.querySelector('.primary')?.focus({preventScroll:true})
@@ -164,6 +168,7 @@ export class Friends{
   }
   start(code,onUnavailable){
     if(this.room&&!this.room.closed)return;
+    if(this.open&&!this.saveName())return;
     this.onUnavailable=onUnavailable;
     const direct=this.query('[name="direct"]')?.checked===true;
     this.clearInvite();
@@ -281,7 +286,9 @@ export class Friends{
     const time=performance.now(),{state}=this.read();
     for(const item of list.children){
       const p=r.peers.get(item.dataset.member);
-      const small=item.querySelector('small');
+      const small=item.querySelector('small'),name=p?.name||r.profile?.name||self?.name;
+      setText(item.querySelector('strong'),p?name:name+' · You');
+      if(p&&!r.public)item.querySelector('button').setAttribute('aria-label','Meet '+name);
       if(!p){setText(small,this.game.interior?.name||closestPlace(state).name);continue}
       const s=p.motion.read(time,this.game.interior??this.game.outdoorChairs);
       if(!s)continue;
@@ -326,13 +333,17 @@ export class Friends{
       const label=document.createElement('span');
       label.className='friend-label';label.hidden=true;
       label.style.setProperty('--friend',p.color);
-      label.textContent=p.name;this.hud.append(label);
+      label.dir='auto';label.textContent=p.name;this.hud.append(label);
       this.records.set(id,{label,name:p.name,greeting:p.motion.samples.at(-1)?.greeting??0,wave:Infinity,lastPose:-Infinity});
       if(!room.public&&this.view()==='game')this.toast(p.name+' joined',2300,'UsersRound')
     }
     // The transport can receive the greeting while the GPU is still
     // drawing. Notify the visitor now and keep the pose for the next view.
     for(const [id,p] of room.peers){
+      const record=this.records.get(id);
+      if(record.name!==p.name){
+        record.name=p.name;record.label.textContent=p.name
+      }
       const event=p.motion.samples.at(-1);
       if(event)this.greet(this.records.get(id),event.greeting,performance.now())
     }
@@ -411,7 +422,7 @@ export class Friends{
       if(since<2.2)name+=' · Waving';
       // Give closer players priority without measuring DOM widths every frame.
       if(r.public){
-        const half=20+4*name.length;
+        const half=20+4*name.length+2*(name.match(/[^\x00-\x7F]/g)?.length||0);
         if(labels.some(l=>Math.abs(X-l.x)<half+l.half&&Math.abs(Y-l.y)<28)){
           if(!label.hidden)label.hidden=true;
           continue

@@ -27,7 +27,8 @@ import {isAfloat} from './sailing-rules.js';
 import {SailingPanel} from './sailing-panel.js';
 import {DronePanel} from './drone-panel.js';
 import {defaultCharacter,isCharacter} from './characters.js';
-import {markCharacter} from './character-panel.js';
+import {markCharacter,readName} from './character-panel.js';
+import {playerProfile,validName} from './profile.js';
 import {Guide} from './guide.js';
 import {Atlas} from './atlas.js';
 import {resolveDestination} from './destinations.js';
@@ -68,6 +69,7 @@ const settings={
   reduce:stored.reduce??matchMedia('(prefers-reduced-motion:reduce)').matches,
   rays:rayChoice(link.get('rt'))??savedRays,
   quality:requestQuality.get(link.get('quality'))??savedQuality,
+  nickname:validName(stored.nickname)?stored.nickname:'',
   character:isCharacter(stored.character)?stored.character:undefined
 };
 const bag=new Pocket(stored.pocket);
@@ -220,7 +222,7 @@ async function launchChoices(unavailable=false){
   join.disabled=!available
 }
 async function joinWorld(){
-  if(view!=='title'||panelName!=='online'||$('#play-online').disabled)return;
+  if(view!=='title'||panelName!=='online'||$('#play-online').disabled||!saveName())return;
   await travel();
   // Let the first scene draw before the server starts waiting for a pose.
   await frame();
@@ -260,7 +262,7 @@ async function prepare(startsInside=!!initialVisit){
         onPeer:peer=>{atlas.close();popup('friends');friends.meet(peer.id).catch(()=>friends.note('Could not reach this spot.'))}
       });
       friends=game.friends=new Friends({
-        game,atlas,read:()=>({player,state,paused:view!=='game',interior:game.interior?.id,
+        game,atlas,saveName,read:()=>({player,state,profile:playerProfile(settings),paused:view!=='game',interior:game.interior?.id,
           fishing:game.fishing?.pose?.()}),toast,dismiss,popup,view:()=>view,
         travel:destination=>travel(destination,destination.mode)
       });
@@ -768,9 +770,20 @@ async function full(){
 }
 
 
+function saveName(){
+  const name=readName(panel);
+  if(name===null)return false;
+  if(name!==undefined&&settings.nickname!==name){
+    settings.nickname=name;persist()
+  }
+  return true
+}
 function pickCharacter(id){
+  if(!isCharacter(id))return;
   settings.character=id;persist();
   markCharacter(panel,id);
+  const list=panel.querySelector('.profile-outfit');
+  if(list){list.open=false;list.querySelector('summary').focus()}
   if(game?.ready)game.force=true
 }
 function dispatch(what){
@@ -816,7 +829,7 @@ function dispatch(what){
       panel.querySelector('[data-do="motion"]').setAttribute('aria-checked',String(settings.reduce));
       document.body.classList.toggle('still',settings.reduce);persist();break;
     case 'dismiss':case 'resume':dismiss();break;
-    case 'close':dismiss(false,true);break;
+    case 'close':if(panelName!=='character'||saveName())dismiss(false,true);break;
     case 'sound':audio.toggle();sound();persist();break;
     case 'full':full();break;
     case 'walk':case 'bike':case 'recumbent':case 'kayak':case 'sail':mode(what);break;
@@ -878,6 +891,12 @@ window.addEventListener('keydown',e=>{
   const key=e.code;
   if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||view==='pool'||e.defaultPrevented)return;
   if(panelName){
+    if(e.target.id==='player-name'&&key==='Enter'&&!e.isComposing){
+      e.preventDefault();
+      if(panelName==='character')dispatch('close');
+      else if(saveName())e.target.blur();
+      return
+    }
     // Chrome lets a page refuse Escape on a dialog only a few times, then closes
     // it while the game still waits behind the pause menu. Going back one step
     // here keeps both in agreement. Escape that ends text composition stays put.

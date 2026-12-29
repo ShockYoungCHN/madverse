@@ -135,6 +135,9 @@ func TestSessionLogs(t *testing.T) {
 	if err := c.WriteJSON(pose(1, 111223, -111224, 0)); err != nil {
 		t.Fatal(err)
 	}
+	if err := c.WriteMessage(websocket.TextMessage, []byte(`{"profile":{"name":"Private Name","character":"m11"}}`)); err != nil {
+		t.Fatal(err)
+	}
 	if err := c.WriteJSON(map[string]string{"chat": "private message"}); err != nil {
 		t.Fatal(err)
 	}

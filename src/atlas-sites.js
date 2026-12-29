@@ -194,7 +194,7 @@ export class SiteLayer {
       const spot=anchor(peer,ink(peer.color),true);
       if (!spot) continue;
       const b=this.button('peer:'+id,null);
-      const name=String(peer.name||'').trim().slice(0,24)||'Guest';
+      const name=Array.from(String(peer.name||'').trim()).slice(0,24).join('')||'Guest';
       if (name!==b.title) {
         b.title=b.lastChild.textContent=name;
         b.setAttribute('aria-label',name);

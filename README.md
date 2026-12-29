@@ -168,7 +168,7 @@ The opening screen shows **Not available** when the [public world server](#host-
 | --- | --- |
 | ![Play solo and disabled Play online with Not available](docs/screenshots/online-unavailable.jpg) | ![Play solo and enabled Play online](docs/screenshots/play-online.jpg) |
 
-The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your in-game position, activity, travel mode, pause state and waves. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
+The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your nickname, character, position, activity, travel mode, pause state and waves. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
 
 Press **/** or tap the speech bubble to open **Campus chat**. Press **Enter** to send, then **Esc** to return to the game. A gold dot marks new messages. Everyone connected to the same public campus can read them, even inside other buildings or beyond 185 m. Keep personal details and invitation codes private. Use **Mute** beside a message to hide that player’s messages for the connection.
 
@@ -186,7 +186,7 @@ Opening an invite link sets a nearby starting point, travel mode, light and pier
 
 On the lake, each sailor can adjust their own sail, rudder and weight. **Meet** places you nearby in clear water. Arriving from land puts you in a boat. A player already on the water keeps their kayak or dinghy.
 
-Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name identifies you for that visit. Your in-game location, travel mode, activity, pause state and waves are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
+Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name appears when you leave the nickname blank. Your nickname, character, in-game location, travel mode, activity, pause state and waves are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
 
 Multiplayer is optional. The client contacts the private room service only after you choose to create or join a room. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Private rooms have no chat, microphone or webcam access.
 
@@ -240,7 +240,9 @@ On a touch screen, drag the left stick to move or steer. Drag past the stick to 
 
 ### Choose your character
 
-Select **Character** on the title screen or in the pause menu and pick one of 13 people. You wear the same clothes on foot, on both bikes, in the kayak, on the sailboat, while fishing and while holding a snack. You can change it at any time, and your browser remembers it. Only you see your choice for now. Friends and other players online see a default character.
+Open **Character** from the title or pause menu to set a multiplayer nickname and choose one of 13 outfits. You can also set both before joining the public campus or a private room. Leave the nickname blank for an automatic bird name. Use a nickname you want to share. It appears on the map, in the roster, above your character and in public chat. Names can repeat and are not verified identities.
+
+The browser remembers your nickname and outfit in local storage on this site. The two game sites use separate storage. Invitation links don’t include your profile. The server shares your appearance during play. Earlier clients and servers may show the automatic names and outfits instead.
 
 Developers can retake the portraits with `node scripts/portraits.mjs` while a development server runs. The list is in `src/characters.js`. Its first four people are the defaults for friends in a room.
 
@@ -284,6 +286,8 @@ Build the game with `VITE_WORLD_URL=https://world.example.org npm run build`, re
 When configured, the opening screen checks `GET /healthz` with a four-second timeout. This sends no game state and takes no player slot. The browser opens a WebSocket only after the player confirms. If the first connection fails, the title shows **Not available**. Established sessions reconnect automatically after interruptions. With no server configured the title shows **Not available** immediately and makes no public server requests. File builds stay offline.
 
 The server assigns temporary IDs, validates movement against the limits in `src/room-wire.js`, and keeps the newest pose per socket in memory. Movement is client-reported. The server controls visibility and membership. Every 100 ms it searches nearby grid cells for the closest players, favoring visible avatars over those on another floor in Red Gym or overlapping the camera. Unchanged views get a heartbeat every five seconds. Slow connections can queue only one snapshot. Silent players expire after 30 seconds. A restart clears the campus and connected browsers retry with fresh IDs.
+
+The first public snapshot advertises profile support with a `profiles` map. Updated clients send their optional nickname and character separately from movement. Changes and resets are sent to nearby players, including stationary ones. The public server holds the latest choice only for the life of that connection. Private room overrides expire with the seat. Apply `drizzle/0001_room_profiles.sql` before switching to the new room worker.
 
 Public chat shares the world socket. The server supplies the sender ID and allows one message per connection every two seconds and ten messages per second across the whole campus. Each connection has space for 16 pending messages. A slow connection may miss messages so movement can keep updating. Chat has no server-side moderation or persistent accounts.
 

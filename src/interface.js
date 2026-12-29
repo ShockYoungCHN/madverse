@@ -9,7 +9,7 @@ import {
 } from 'lucide';
 import {RecumbentIcon} from './ride-icons.js';
 import {activityPanel,loadActivityPictures} from './activities.js';
-import {characterPanel,loadPortraits} from './character-panel.js';
+import {characterPanel,mountProfile} from './character-panel.js';
 import {PLACES} from './places.js';
 
 const icons={Footprints,Bike,ChevronDown,ArrowRight,MapPin,Gamepad2,Info,
@@ -141,18 +141,19 @@ function optionRow(name,sub,action,enabled){
 function pauseRow(name,action,image){
   return `<button class="pause-item" data-do="${action}">${icon(image)}${name}${icon('ChevronRight',17)}</button>`
 }
-export const worldPrivacy='Nearby players can see your in-game location, activity, travel mode and waves. Everyone online can read campus chat. Your progress stays on this device.';
+export const worldPrivacy='Nearby players see your nickname, character, location, activity and waves. Campus chat is public. Keep personal details private.';
 export function page(key,{origin,settings,audio,touch,area,character,race}){
   switch(key){
     case 'regatta':return [race.run.course.name,race.info()];
     case 'market':return ['Food & shops','<section id="market"></section>'];
     case 'chat':return ['Campus chat','<section id="world-chat"></section>'];
     case 'online':return ['Public campus',`
-      <p>${worldPrivacy}</p>
+      ${characterPanel(settings.character,true)}
+      <p class="note">${worldPrivacy}</p>
       <button class="primary" data-do="join-world">${icon('UsersRound')}Join campus</button>
       <button class="room-plain" data-do="dismiss">Cancel</button>`];
     case 'friends':return ['Friends','<section id="friends"></section>'];
-    case 'character':return ['Choose your character',characterPanel(character)];
+    case 'character':return ['Your player',characterPanel(character)];
     case 'activities':return ['Activities',activityPanel()];
     case 'locations':return ['Starting point',`<div class="choices">${PLACES.map(p=>`
       <button data-start="${p.id}" aria-pressed="${p===origin}"><i>${icon(p.icon,21)}</i>${p.name}${p===origin?icon('Check',18,2.5):''}</button>`).join('')}</div>`];
@@ -212,7 +213,7 @@ export function showPage(name,context,back=false){
     <h2 id="panel-title">${title}</h2>
     <button class="panel-x" data-do="dismiss" aria-label="Close">${icon('X')}</button>
     </header>${body}</div>`;
-  if(name==='character')loadPortraits(panel);
+  if(name==='character'||name==='online')mountProfile(panel,context.settings);
   if(name==='activities')loadActivityPictures(panel);
   if(name==='about'){
     const row=panel.querySelector('.sources');

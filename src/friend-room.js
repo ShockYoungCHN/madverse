@@ -1,6 +1,7 @@
 import {sessionToken,CODE,PEER,ROOM_SIZE,validSample,validSignal,sample,ROOM_PATH} from './room-wire.js';
 import {FriendMotion} from './room-motion.js';
 import {RoomLink} from './room-link.js';
+import {blankProfile,validProfile} from './profile.js';
 
 const host='https://autumn-in-madison.sapphirewombat7.chatgpt.site';
 export function roomEndpoint(location){
@@ -18,6 +19,9 @@ export const identities=[
   {name:'Oriole',color:'#f4ad3e',ink:'#231802'}
 ];
 const active=frame=>frame&&!frame[10]&&(Math.abs(frame[6])+Math.abs(frame[7])>5||frame[12]===2);
+function profile(value){
+  if(validProfile(value))return {name:value.name,character:value.character}
+}
 function description(response){
   return PEER.test(response.peer)&&Number.isSafeInteger(response.now)&&
     Array.isArray(response.members)&&response.members.length>0&&response.members.length<=ROOM_SIZE&&
@@ -52,13 +56,19 @@ export class FriendRoom{
     this.clock=setInterval(()=>this.send(),this.direct?66:120);
     this.sync()
   }
-  frame(){
-    const {state,player,interior,paused,fishing}=this.read();
+  frame(input=this.read()){
+    const {state,player,interior,paused,fishing}=input;
     return sample(++this.seq,state,player,interior,this.greeting,paused||document.hidden,this.direct,fishing)
   }
   send(){
-    if(this.closed||this.status!=='live'||!this.peers.size)return;
-    const now=performance.now(),s=this.frame();
+    if(this.closed||this.status!=='live'||!this.peers.size&&!this.profile)return;
+    const input=this.read(),next=input.profile;
+    // Profiles use room snapshots even when every pose travels directly.
+    // Old workers omit the profile map and stay on the normal poll cycle.
+    if(!this.pending&&this.profile&&next&&
+       (next.name!==this.profile.name||next.character!==this.profile.character)&&validProfile(next))this.schedule(0);
+    if(!this.peers.size)return;
+    const now=performance.now(),s=this.frame(input);
     if(!validSample(s))return;
     // Wake the slower transport when a stationary avatar suddenly moves
     // or changes mode, without delaying its next poll on every frame.
@@ -90,6 +100,9 @@ export class FriendRoom{
   links(snapshot){
     const now=performance.now(),seen=new Set();
     this.id=snapshot.peer;
+    const map=snapshot.profiles;
+    this.profile=map&&typeof map==='object'&&!Array.isArray(map)?
+      profile(map[this.id])??blankProfile:undefined;
     for(const [id,seat,age,frame] of snapshot.members){
       if(this.id===id){this.seat=seat;continue}
       seen.add(id);
@@ -98,7 +111,9 @@ export class FriendRoom{
         peer={id,motion:new FriendMotion()};
         this.peers.set(id,peer)
       }
-      Object.assign(peer,identities[seat],{seat,age});
+      const custom=this.profile&&profile(map[id]);
+      Object.assign(peer,identities[seat],{seat,age,
+        name:custom?.name||identities[seat].name,character:custom?.character||undefined});
       peer.motion.receive(frame,now,false,age);
       if(!this.direct||!frame[11]||age>10000){
         this.disconnect(id);continue
@@ -138,11 +153,12 @@ export class FriendRoom{
       if(performance.now()-this.lastPost>9150)timer=setTimeout(()=>controller.abort(),1250);
       else controller.abort()
     },8500);
-    const frame=this.frame(),outgoing=this.outgoing[0];
+    const input=this.read(),frame=this.frame(input),outgoing=this.outgoing[0];
     let delay=1700;
     try{
       if(!validSample(frame))throw Error('No current position');
-      const body=JSON.stringify({code:this.code,token:this.token,frame,outgoing,listen:this.direct?this.since:undefined});
+      const body=JSON.stringify({code:this.code,token:this.token,profile:profile(input.profile),
+        frame,outgoing,listen:this.direct?this.since:undefined});
       const r=await fetch(this.endpoint,{method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',
         signal:controller.signal,cache:'no-store'});
       if(this.closed)return;
@@ -167,7 +183,7 @@ export class FriendRoom{
       delay=Math.min(8500,350*2**Math.min(5,this.attempts));
       if(this.attempts>=3){
         for(const id of this.connections.keys())this.disconnect(id);
-        this.peers.clear();this.fast=0
+        this.peers.clear();this.fast=0;this.profile=undefined
       }
     }finally{
       clearTimeout(timer);this.pending=null;
@@ -181,7 +197,7 @@ export class FriendRoom{
     clearInterval(this.clock);clearTimeout(this.timer);
     this.pending?.abort();
     for(const link of this.connections.values())link.close();
-    this.connections.clear();this.peers.clear();this.outgoing.length=0;this.fast=0;
+    this.connections.clear();this.peers.clear();this.outgoing.length=0;this.fast=0;this.profile=undefined;
     this.change(this)
   }
   leave(beacon=false){

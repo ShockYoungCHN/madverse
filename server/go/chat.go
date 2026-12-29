@@ -52,10 +52,16 @@ func (w *world) chat(p *player, data []byte, now time.Time) {
 	p.nextChat = now.Add(2 * time.Second)
 	copy(w.chatWindow[:], w.chatWindow[1:])
 	w.chatWindow[len(w.chatWindow)-1] = now.Add(time.Second)
+	// Chat spans the campus, including people outside the nearby list.
+	var name string
+	if p.profile != nil {
+		name = p.profile.Name
+	}
 	message, _ := json.Marshal(struct {
 		From int    `json:"from"`
 		Chat string `json:"chat"`
-	}{p.id, text})
+		Name string `json:"name,omitempty"`
+	}{p.id, text, name})
 	for q := range w.players {
 		if q.seq != 0 {
 			q.queueChat(message)

@@ -119,7 +119,7 @@ export class Company{
   }
   draw(peer,s,since,time,dt,d,q){
     let r=this.records.get(peer.id);
-    const character=s.character??defaultCharacter(peer.seat);
+    const character=s.character??peer.character??defaultCharacter(peer.seat);
     const chair=occupiedChair(this.game.interior??this.game.outdoorChairs,s);
     if(r&&(r.mode!==s.mode||r.seat!==peer.seat||r.character!==character||r.chair!==chair)){this.remove(peer.id);r=null}
     // Keep every player visible at a crowded spawn. Spend the detailed

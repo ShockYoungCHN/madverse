@@ -71,7 +71,7 @@ export class WorldChat{
     },6000);
     this.input.focus()
   }
-  receive({from,chat,chatError}){
+  receive({from,chat,chatError,name:nickname}){
     if(chatError){
       clearTimeout(this.timeout);
       this.pending=null;
@@ -87,7 +87,8 @@ export class WorldChat{
       this.updateCount()
     }
     const item=document.createElement('li'),author=document.createElement('strong'),body=document.createElement('bdi');
-    const {name,color}=worldIdentity(from);
+    const bird=worldIdentity(from),color=bird.color,name=nickname||bird.name;
+    author.dir='auto';
     item.style.setProperty('--bird',color);
     author.textContent=self?name+' · You':name;
     body.textContent=chat;

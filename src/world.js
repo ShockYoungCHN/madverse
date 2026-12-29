@@ -1,5 +1,6 @@
 // The public campus has no room code or peer connections. One socket owns
 // one temporary identity. The server picks the visible set on every tick.
+import {blankProfile,validProfile,validName} from './profile.js';
 import {identities} from './friend-room.js';
 import {FriendMotion} from './room-motion.js';
 import {sample,validSample} from './room-wire.js';
@@ -10,8 +11,8 @@ function validChat(text){
   return typeof text==='string'&&text.trim()&&Array.from(text).length<=CHAT_LIMIT&&
     !/[\p{Cc}\p{Bidi_Control}\u2028\u2029]/u.test(text)
 }
-// Allow 210 bytes per pose plus ID, delimiters and header.
-const snapshotLimit=128+WORLD_NEARBY*232;
+// Bounded movement rows plus an optional nickname and outfit per player.
+const snapshotLimit=160+WORLD_NEARBY*(232+112);
 export function worldEndpoint(location){
   const host=import.meta.env?.VITE_WORLD_URL;
   if(!host||location.protocol==='file:')return null;
@@ -42,7 +43,7 @@ export function worldIdentity(seat){
   return {...bird,name:bird.name+' '+seat}
 }
 const positive=n=>Number.isSafeInteger(n)&&n>0;
-function validSnapshot({self,online,nearby}){
+function validSnapshot({self,online,nearby,profiles}){
   if(!positive(self)||!positive(online)||!Array.isArray(nearby)||
     nearby.length>WORLD_NEARBY||nearby.length>=online)return false;
   const seen=new Set([self]);
@@ -50,6 +51,12 @@ function validSnapshot({self,online,nearby}){
     if(!Array.isArray(row)||row.length!==2||!positive(row[0])||seen.has(row[0])||
       !validSample(row[1])||row[1][11])return false;
     seen.add(row[0])
+  }
+  if(profiles!==undefined){
+    if(!profiles||typeof profiles!=='object'||Array.isArray(profiles))return false;
+    for(const [id,p] of Object.entries(profiles)){
+      if(String(+id)!==id||+id===self||!seen.has(+id)||!validProfile(p))return false
+    }
   }
   return true
 }
@@ -84,6 +91,7 @@ export class World{
         if(typeof event.data!=='string'||event.data.length>snapshotLimit)return this.retry();
         data=JSON.parse(event.data);
         if(data.chat!==undefined||data.chatError!==undefined){
+          if(data.name!==undefined&&!validName(data.name))return this.retry();
           if(!(positive(data.from)&&validChat(data.chat))&&!['rate','invalid'].includes(data.chatError))return this.retry()
         }else if(!validSnapshot(data))return this.retry()
       }catch{this.retry();return}
@@ -106,10 +114,20 @@ export class World{
     this.greeting=(this.greeting+1)%256;
     this.send()
   }
+  // Older servers interpret every object as chat. Wait for the first
+  // profile-capable snapshot before sending a choice, including on reconnect.
+  syncProfile(profile=blankProfile){
+    const previous=this.profile,ws=this.socket;
+    if(!previous||!validProfile(profile)||ws?.readyState!==WebSocket.OPEN||ws.bufferedAmount>1024||
+      previous.name===profile.name&&previous.character===profile.character)return;
+    ws.send(JSON.stringify({profile}));
+    this.profile={...profile}
+  }
   send(){
     const ws=this.socket;
     if(ws?.readyState!==WebSocket.OPEN||ws.bufferedAmount>1024)return;
-    const {state,player,interior,paused,fishing}=this.read();
+    const {state,player,interior,paused,fishing,profile}=this.read();
+    this.syncProfile(profile);
     const frame=sample(++this.seq,state,player,interior,this.greeting,paused||document.hidden,false,fishing);
     if(!validSample(frame))return;
     const now=performance.now();
@@ -118,7 +136,11 @@ export class World{
     ws.send(JSON.stringify(frame));
     this.previous=frame;this.lastSend=now
   }
-  receive({self,online,nearby}){
+  receive({self,online,nearby,profiles}){
+    if(profiles&&!this.profile){
+      this.profile=blankProfile;
+      this.syncProfile(this.read().profile)
+    }
     const now=this.received=performance.now();
     this.id=String(self);this.seat=self;this.online=online;
     this.status='live';this.attempts=0;
@@ -126,6 +148,11 @@ export class World{
     for(const [seat,frame] of nearby){
       const id=String(seat);
       const peer=this.peers.get(id)??{id,seat,...worldIdentity(seat),motion:new FriendMotion()};
+      const choice=profiles?.[id];
+      if(choice){
+        peer.name=choice.name||worldIdentity(seat).name;
+        peer.character=choice.character||undefined
+      }
       peer.motion.receive(frame,now,true);
       peer.age=now-peer.motion.samples.at(-1).at;
       next.set(id,peer)
@@ -140,7 +167,7 @@ export class World{
       ws.onopen=ws.onmessage=ws.onclose=null;
       ws.close();this.socket=null
     }
-    this.peers.clear();
+    this.peers.clear();this.profile=undefined;
     this.id=this.seat=undefined
   }
   retry(){
