@@ -19,6 +19,9 @@ import {RegattaSession} from './regatta-session.js';
 import {FlockSession} from './flamingo-session.js';
 import {onLand} from './flamingo-hunt.js';
 import {PoolSession} from './pool.js';
+import {BagsSession,BAGS_SPOT} from './bags-session.js';
+import {atBags} from './bags-sim.js';
+import {BagsCourt} from './bags-court.js';
 import {Indoors} from './indoors.js';
 import {findSite} from './indoor-sites.js';
 import {Counters} from './counters.js';
@@ -88,11 +91,13 @@ let initialSeat=!initialVisit&&!initialCast&&origin.id==='terrace'&&link.get('si
 let initialRace=!invited&&!initialVisit&&!initialSeat&&!initialCast&&COURSES.find(c=>c.id===link.get('race'));
 let initialFlock=!invited&&!initialRace&&!initialVisit&&!initialCast&&!initialSeat&&link.get('hunt')==='flamingos';
 let initialTrip=!invited&&!initialVisit&&!initialSeat&&!initialCast&&!initialRace&&!initialFlock&&tripStop(link.get('trip'));
+let initialBags=!invited&&!initialVisit&&!initialSeat&&!initialCast&&!initialRace&&!initialFlock&&!initialTrip&&link.get('bags')==='1';
+if(initialBags)origin=place('terrace');
 if(initialTrip)origin=place(initialTrip.pin);
 if(initialRace)origin=place('terrace');
 if(initialFlock)origin=place('bascom');
 const linkedMode=link.get('mode');
-const initialMode=initialTrip?initialTrip.mode:initialRace?'sail':initialVisit||initialSeat?'walk':
+const initialMode=initialTrip?initialTrip.mode:initialRace?'sail':initialVisit||initialSeat||initialBags?'walk':
   initialFlock?(onLand(linkedMode)?linkedMode:'walk'):
   MODES.includes(linkedMode)?linkedMode:initialCast?'walk':stored.mode;
 const state={
@@ -110,7 +115,7 @@ function persist(changed){
 }
 let view='title',panelName='',previous='',area=origin.name;
 let game,player,atlas,guide,friends,helm,pilot,counters,indoors,booting,problem,zoom=1,showed=false,zoomDirty=false;
-let pool,race,flock,runOnFoot=false;
+let pool,bags,race,flock,runOnFoot=false;
 let lastDraw=0,lastTick=0,lastInfo=0,queued=0,toastTimer,hintTimer,touch=isTouch;
 const active=()=>view==='game'||view==='photo';
 const flying=()=>!!game?.drone?.flying;
@@ -148,6 +153,7 @@ function mode(to){
   if(game?.interior&&to!=='walk'){
     if(view==='game')toast('Step outside first',2100,'DoorOpen');return
   }
+  if(view==='title'&&initialBags)$('#origin').textContent=to==='walk'?'Alumni Park':origin.name;
   if(view==='title'&&initialTrip)$('#origin').textContent=to===initialTrip.mode?initialTrip.name:origin.name;
   const prev=state.mode,wheeled=isWheeled(to);
   if(prev!==to){
@@ -212,8 +218,8 @@ function stop(){
 // Keep direct-link hints for a solo retry if joining from the title fails.
 // A deliberate return home or a new destination consumes them together.
 function clearLaunchHints(){
-  if(initialTrip)$('#origin').textContent=origin.name;
-  initialVisit=null;initialRace=null;initialTrip=null;initialFlock=false;
+  if(initialTrip||initialBags)$('#origin').textContent=origin.name;
+  initialVisit=null;initialRace=null;initialTrip=null;initialFlock=initialBags=false;
   initialSeat=initialCast=false
 }
 let titleCheck=0;
@@ -256,6 +262,9 @@ function screen(to,{unavailable=false}={}){
   document.body.classList.toggle('playing',to!=='title');
   if(to==='title'){
     endFlight();race?.stop();flock?.stop();
+    bags?.close(false);bags=null;
+    game?.bagsCourt?.clear();
+    if(import.meta.env.DEV&&game)game.bags=null;
     if(!unavailable)clearLaunchHints();
     counters?.servings.pack();game?.fishing?.stow();indoors?.leave();friends?.leave();
     launchChoices(unavailable);audio.mode('title');return
@@ -297,6 +306,8 @@ async function prepare(startsInside=!!initialVisit){
       pilot=new DronePanel({hud,player,activity:()=>{takeOver();activity()}});
       $('#map-thumb').prepend(atlas.mini);
       indoors=new Indoors({game,hud,state,audio,atlas,friends,counters,guide});
+      game.bagsCourt=new BagsCourt(game);
+      indoors.actions.append($('#bags-near'));
       friends.roomName=id=>findSite(id)?.name;
       friends.enterRoom=(id,peer,others)=>enter(findSite(id),-1,peer,others);
       const lens={
@@ -376,6 +387,24 @@ async function enter(site,i=-1,peer,others){
     if(!starting&&!arrived)toast(peer?'No clear spot nearby':'Could not open the door. Try again.',3200,'DoorOpen')
   }
 }
+function nearBags(){
+  return !game.interior&&!flying()&&state.mode==='walk'&&!player.raised&&!player.airborne&&
+    !player.chair&&!game.fishing.busy&&!game.snack?.active&&!guide.active&&
+    atBags(state)
+}
+function playBags(){
+  if(view!=='game'||!nearBags())return;
+  stop();view='bags';
+  bags??=new BagsSession({game,audio,mute:()=>dispatch('sound'),reduce:()=>settings.reduce,leave:()=>screen('game')});
+  if(import.meta.env.DEV)game.bags=bags;
+  try{bags.open()}
+  catch(err){
+    bags.close(false);
+    screen('game');
+    console.warn('Cornhole unavailable',err);
+    toast('The cornhole board could not open. Try again.',3000)
+  }
+}
 function playPool(){
   if(view!=='game'||!indoors.nearTable())return;
   stop();view='pool';
@@ -427,6 +456,10 @@ async function travel(destination=origin,to,activity){
     launch&&state.mode===initialTrip?.mode&&!invitation(location.hash)&&initialTrip;
   if(trip){destination=trip;to=trip.mode}
   const cast=trip||activity?.cast||launch&&initialCast;
+  const toss=activity?.bags||launch&&initialBags&&!invitation(location.hash)&&state.mode==='walk';
+  // A public join opens the socket after arrival. Keep its Play button visible.
+  const startBags=toss&&panelName!=='online';
+  if(toss)destination={...place('terrace'),...BAGS_SPOT,name:'Alumni Park'};
   if(!launch)clearLaunchHints();
   dismiss(true);stop();endFlight();audio.init();view='loading';
   loading.querySelector('strong').textContent=destination.name;
@@ -449,6 +482,7 @@ async function travel(destination=origin,to,activity){
     if(activity||course)flock.stop();
     indoors.leave();
     if(to)mode(to);
+    if(toss)counters.servings.pack();
     state.target=null;atlas.routeTo(null,state);zoom=1;
     if(visit){
       // Direct interior links should not start a district build or spend
@@ -460,6 +494,9 @@ async function travel(destination=origin,to,activity){
     }
     // A clear aisle behind a green sunburst chair on the lower deck.
     const atLake=seating?{...destination,x:28.79,z:3.62,yaw:346.73,pitch:-14}:destination;
+    // A direct start paints the active court itself. Don't build and
+    // immediately discard the walk-up display during the loading screen.
+    if(startBags)game.bagsCourt.suspend(true);
     await game.arrive(atLake,fraction=>{
       loading.style.setProperty('--progress',.12+.84*fraction)
     },()=>{
@@ -470,18 +507,22 @@ async function travel(destination=origin,to,activity){
     await frame();
     screen('game');
     if(seating&&indoors.seat)indoors.sit();
-    if(!course&&!flock.hunt)firstWalk();
+    if(!course&&!flock.hunt&&!toss)firstWalk();
     friends.welcome();
     if(visit)toast('The room is unavailable. Try the door again.',3200,'DoorOpen');
     if(view==='game'){
-      if(journal)popup('flock');
+      if(startBags)playBags();
+      else if(journal)popup('flock');
       else if(cast&&(state.mode==='walk'||state.mode==='kayak'))game.fishing.toggle(trip);
       else if(activity?.counter&&counters.here===destination)counters.show()
     }
   }catch(err){
     if(err!==problem)console.error(err);
     screen('title');popup('error',err.message||String(err))
-  }finally{loading.hidden=true;loading.style.removeProperty('--progress')}
+  }finally{
+    if(startBags&&view!=='bags')game?.bagsCourt?.suspend(false);
+    loading.hidden=true;loading.style.removeProperty('--progress')
+  }
 }
 // Closer than this, the visitor's surroundings are still loaded on landing.
 const STILL_LOADED=60;
@@ -601,7 +642,7 @@ function flightTelemetry(){
   pilot.update(drone);atlas.draw(at);audio.update({...at,mode:'walk'},player.sail)
 }
 function telemetry(start=false){
-  if(flying())return flightTelemetry();
+  if(flying()){$('#bags-near').hidden=true;return flightTelemetry()}
   game.fishing.refresh(start);
   const {x,z,visited}=state;
   let nearest=null,best=Infinity;
@@ -620,6 +661,7 @@ function telemetry(start=false){
   }
   counters?.update();
   const room=indoors.update();
+  $('#bags-near').hidden=!nearBags()||!!indoors.seat||!indoors.action.hidden||!indoors.counter.hidden;
   const name=counters?.near?.name||room||(player.chair?'Memorial Union Terrace':areaName(nearest,best));
   if(area!==name||start){area=name;$('#area').textContent=name}
   $('#visited').textContent=room?'Campus map':visited.size+' / '+PLACES.length+' visited';
@@ -843,6 +885,7 @@ function dispatch(what){
     case 'online':if(view==='title'&&!$('#play-online').disabled)popup('online');break;
     case 'join-world':joinWorld();break;
     case 'door':doorway();break;
+    case 'bags':playBags();break;
     case 'pool':playPool();break;
     case 'flock':
       if(!flock?.hunt)break;
@@ -962,7 +1005,7 @@ canvas.addEventListener('wheel',e=>{
 document.addEventListener('fullscreenchange',fullIcon);
 window.addEventListener('keydown',e=>{
   const key=e.code;
-  if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||view==='pool'||e.defaultPrevented)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||view==='loading'||view==='pool'||view==='bags'||e.defaultPrevented)return;
   if(panelName){
     if(e.target.id==='player-name'&&key==='Enter'&&!e.isComposing){
       e.preventDefault();
@@ -1033,7 +1076,11 @@ window.addEventListener('keydown',e=>{
   if(view==='title'){
     if(['Enter','KeyW','Space','ArrowUp'].includes(key)){e.preventDefault();travel()}
   }else if(view==='game'){
-    if(key==='Enter'&&!flying()){e.preventDefault();doorway()}
+    if(key==='Enter'&&!flying()){
+      e.preventDefault();
+      if(!$('#bags-near').hidden&&nearBags())playBags();
+      else doorway()
+    }
     if(key==='KeyC'&&flock.hunt&&flock.outdoors&&!e.isComposing&&!e.target.isContentEditable&&!(e.target instanceof HTMLTextAreaElement))dispatch('flock');
     if(key==='KeyO')dispatch('market');
     if(key==='KeyX'&&!e.repeat)dispatch('sit');

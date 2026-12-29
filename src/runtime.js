@@ -333,6 +333,7 @@ export class Runtime{
     this.droneCatch.update(camera,dt,photo||flying);
     if(this.droneCatch.active||this.pilot.dancing)this.handling=Math.max(this.handling,.2);
     this.pilot.update(camera,this.time,dt,q);
+    this.bagsCourt?.update();
     if(this.interior){
       this.interior.tick?.(this.time,dt,camera);
       this.interior.people?.tick(this.time,dt,camera,q);

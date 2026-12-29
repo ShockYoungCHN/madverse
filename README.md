@@ -114,6 +114,14 @@ On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite 
 
 The [menu guide](docs/dining.md) includes sources for the 84 items. **Game price** marks an estimate. **Archive** marks an older or seasonal item. See how the [food illustrations](docs/counter-art.md), [handheld meals](docs/snack.md) and [kitchens behind the glass](docs/shop-windows.md) were made.
 
+## Play cornhole in Alumni Park
+
+[Start a round](https://odysa.github.io/madverse/?start=terrace&mode=walk&bags=1) or walk to the boards on the lakeside lawn just east of the Terrace and press **Enter**. Tap the board or use the arrow keys to aim. Hold **Shift** for fine adjustments. **C** centers the target, **L** changes between a slide and a lob, and **Space** tosses a bag. On touchscreens use **Slide**, **Lob** and **Toss**. Open the mode menu to practice or let a second player take turns on this device.
+
+Each side throws four bags. A bag on the board scores one, a bag through the hole scores three. Subtract the lower total from the higher one. A tie sends each side back for one more toss. **Esc** returns to campus. The round is local even when you visit campus online.
+
+The [Wisconsin Union’s Backyard Games](https://union.wisc.edu/events-and-activities/event-calendar/event/backyard-games) include cornhole at the Terrace. The lawn and teal finish follow [UW’s October 2022 Family Weekend photo](https://news.wisc.edu/family-weekend-a-time-to-share-campus-fun/familyweekend_terrace22_5818/). Board dimensions, the casual 15-foot spacing and cancellation scoring draw on the [American Cornhole Association’s rules](https://www.playcornhole.org/pages/rules). The lane position, throws, wind and one-inning format are game estimates. The campus backdrop stays still during a round.
+
 ## Take a seat on the Terrace
 
 [Start at a lakeside table](https://odysa.github.io/madverse/?start=terrace&sit=1). On foot, walk up behind a free sunburst chair and look towards its seat. Press **X** or tap **Sit down**. Look around, unpack a snack with **I** or wave to friends with **Y**. Press **X** again or start walking to stand up.
