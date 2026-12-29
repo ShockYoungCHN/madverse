@@ -404,7 +404,9 @@ export class StreetShadows{
         if(o.model==='gate'){
           for(const x of [-2.56,2.56])spot(o,x,0,.697,.667,.565,.427,3)
         }else if(o.model==='stand')spot(o,0,-.58,1.535,2.179,.694,.389,5);
-        else if(o.model==='light')spot(o,0,0,.591,.591,-.427,.429,2);
+        else if(o.model==='net'){
+          for(const x of [-o.detail.r,o.detail.r])spot(o,x,0,.195,.195,-.28,.51)
+        }else if(o.model==='light')spot(o,0,0,.591,.591,-.427,.429,2);
         else if(o.model==='board')for(const x of [-.93,.93])spot(o,x,0,.214,.214,-.27,.434);
       }else if(o.kind==='bus_shelter'){
         // The front posts stand in the gutter, which rises 2 cm above the ground.

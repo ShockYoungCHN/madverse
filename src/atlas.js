@@ -1,3 +1,4 @@
+import {courtPaths} from './rec-courts.js';
 import {
   Bird, Armchair, Landmark, Trees, Sailboat, Castle, BookOpen, FlaskConical, Bell,
   Telescope, Flower2, Waves, TreePine, Coffee, Trophy, Camera, BusFront, ArrowRight, LocateFixed,
@@ -121,6 +122,7 @@ class Paths {
       add(0,[-2020.43,-44.25,-1910,-57,-1846.4,4.93]);
       add(0,[-1798.57,-81.8,-1910,-57,-1796.9,-38.48])
     }
+    courtPaths(world,add);
     // Extend the footways onto the permanent deck and optional swim platform.
     add(0,[145.8,5.9,144.6,3,145.1,-18,145.5,-36,147.8,-36.8]);
     if(world.summerPiers)add(0,[49.2,7.2,49.26,4.8,56.82,-33.6,63,-32.4]);

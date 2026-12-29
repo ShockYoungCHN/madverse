@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {galleryRacks} from './union-plaza.js';
+import {recFixtures,drawNet} from './rec-fixtures.js';
 import {lakeshoreFixtures} from './lakeshore-fields.js';
 import {fieldFixture,fieldWire} from './lakeshore-fixtures.js';
 import {courtFurniture} from './white-site.js';
@@ -160,8 +161,8 @@ function lantern(m,level,side){
   if(side)banner(m,side)
 }
 
-function bench(m,level){
-  const fine=level===0,slat=0xe5c9ab;
+function bench(m,level,slat=0xe5c9ab){
+  const fine=level===0;
   for(const x of [-.704,.704]){
     for(const f of [-1,1])rail(m,[x,-.165,f*.217],[x,.43,f*.191],.034,iron);
     rail(m,[x,.39,-.235],[x,.39,.25],.041);
@@ -321,8 +322,12 @@ function renderProps(group,surface,lod,world){
     m.at(o.x,o.y,o.z,o.a);
     switch(o.kind){
       case 'sports-field':
-        if(!lod&&o.model==='rail')wire??=new Batch();
-        fieldFixture(m,world,o,lod,wire);
+        if(o.model==='net'){
+          drawNet(m,world,o,lod,lod<2?(wire??=new Batch()):null);
+        }else{
+          const bars=o.model==='rail'&&(!lod||lod===1&&o.detail.finish==='iron');
+          fieldFixture(m,world,o,lod,bars?(wire??=new Batch()):null)
+        }
         break;
       case 'basketball':
         selleryHoop(m,lod);
@@ -338,7 +343,7 @@ function renderProps(group,surface,lod,world){
       case 'bus_stop': bus(m); break;
       case 'flagpole': pole(m); break;
       case 'car': if(lod<2)car(m,o,lod); break;
-      case 'bench': if(lod<2)bench(m,lod);break;
+      case 'bench': if(lod<2)bench(m,lod,o.color);break;
       case 'waste_basket': if(lod<2)basket(m,lod);break;
       case 'bicycle_parking': case 'bicycle_rental':
         if(lod<2)rack(m,o,lod,world);break;
@@ -437,7 +442,7 @@ const JUMPABLE={bench:.49,picnic_table:.81,waste_basket:1.07,bicycle_parking:1.0
 function gather(w){
   const tiles=new Grid(52),banners=new Grid(38);
   let serial=482;
-  const add=(kind,x,z,a,side=0)=>{
+  const add=(kind,x,z,a,side=0,color)=>{
     const y=w.altitude(x,z),wide=kind==='bench'||kind==='picnic_table',
       rack=kind==='bicycle_parking'||kind==='bicycle_rental';
     const r=kind==='mall-pot'?.555:kind==='mall-light'?.167:rack?.436:kind==='picnic_table'?.64:wide?.277:kind==='waste_basket'?.287:.099;
@@ -455,6 +460,7 @@ function gather(w){
       }
     }
     const obj={kind,x,y,z,a,seed:serial++*977,side,rental:kind==='bicycle_rental'};
+    if(color!==undefined)obj.color=color;
     tiles.insert(obj,x,z);
     if(side)banners.insert(obj,x,z);
     const isDecor=kind==='bus_stop'||kind==='stop'||kind==='flagpole';
@@ -521,6 +527,7 @@ function gather(w){
   selleryPosts(w,add);
   galleryRacks(w,tiles);
   lakeshoreFixtures(w,tiles);
+  recFixtures(w,tiles,add);
   return tiles
 }
 

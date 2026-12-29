@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {recTile} from './rec-courts.js';
+import {recPaint} from './rec-paint.js';
 import {fieldTile} from './lakeshore-fields.js';
 import {lakeshorePaint} from './lakeshore-paint.js';
 import {selleryPaint} from './district-sellery.js';
@@ -42,6 +44,7 @@ float seam(vec2 uv,float w){
 }
 ${mallFunctions}
 ${lakeshorePaint}
+${recPaint}
 void main(){
   if(vP.y<.001)discard;
   // A separate continuous mesh owns the Terrace and the hard water's edge.
@@ -148,6 +151,9 @@ void main(){
   #endif
   vec3 color1=mix(mix(gravel,blocks,m.r),mix(forest,vec3(.98,.69,.23),m.r),m.g);
   base=mix(mix(color0,color1,m.b),understory,woodland);
+  #ifdef REC_COURTS
+    base=recSurface(base,asphalt,gravel,p,detail);
+  #endif
   ${walkEdges}
   base=mix(base,forest*vec3(.98,.876,.786),edgeDrift*.84);
   float leafMask=clamp((1.-m.a)*4.1+detail.z*.72+.061,0.,1.);
@@ -256,7 +262,9 @@ function splat(world,x,z,scale){
   }
   for(const n of [6,2,7,0,8,4,9,1,3,5])for(const area of areas){
     if(area[0]!==n)continue;
-    shape(terrainColors[n],area[1]);
+    // An acrylic court has asphalt relief. Its geometry still
+    // belongs to the athletic layer, separate from parking lots.
+    shape(terrainColors[n===7&&world.coleSurfaces?.[0]===area?2:n],area[1]);
     if(world.islands.has(area))for(const p of world.islands.get(area))shape(terrainColors[0],p);
   }
   if(x===0&&(z===512||z===640)&&world.selleryCourts)
@@ -369,6 +377,7 @@ export function buildGround(w,light,x,z,lod,walk){
   const extra=bank?{shoulders:{value:bank},tileOrigin:{value:new T.Vector2(x,z)}}:{};
   const defines=bank?{TEMIN:1}:{};
   if((z===128&&x>=128)||(z===256&&x>=768))defines.STATE_MALL=1;
+  if(recTile(w,x,z))defines.REC_COURTS=1;
   if(fieldTile(w,x,z))defines.LAKESHORE_FIELDS=1;
   extra.grassMap={value:grassField()};
   if(!lod&&walk){defines.WALK_FIELD=1;Object.assign(extra,walk.u)}

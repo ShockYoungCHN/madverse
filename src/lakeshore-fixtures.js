@@ -35,7 +35,7 @@ function mast(m,lod,{h,small,both}){
 function boundary(m,w,o,lod,wire){
   const {length,height:h,end}=o.detail,n=Math.ceil(length/(lod===2?6.25:3.19));
   const c=Math.cos(o.a),s=Math.sin(o.a),grade=x=>w.altitude(o.x+x*c,o.z+x*s)-o.y;
-  const step=length/n;
+  const step=length/n,screen=o.detail.finish==='wind',picket=o.detail.finish==='iron';
   if(wire)wire.at(o.x,o.y,o.z,o.a);
   let y=grade(-length/2);
   for(let i=0;i<n;i++){
@@ -57,12 +57,17 @@ function boundary(m,w,o,lod,wire){
       if(h>5)bar(2.22,2.297,rail);
       if(!o.detail.wall)bar(.11,.162,rail)
     }
+    if(screen){
+      m.quad([a,y+.13,.027],[b,Y+.13,.027],[b,Y+1.985,.027],[a,y+1.985,.027],
+        i%2?0x333a3b:0x353c40);
+      if(!lod)bar(1.924,1.994,black)
+    }
     if(wire){
-      const bottom=o.detail.wall?.412:.162,top=h-.076;
+      const bottom=screen?1.985:o.detail.wall?.412:.162,top=h-.076;
       // Anchor UVs to the run so separate 52 m street tiles meet.
       const u=o.x*c+o.z*s+a;
       wire.quad([a,y+bottom,.009],[b,Y+bottom,.009],[b,Y+top,.009],[a,y+top,.009],
-        rail,0,step,top-bottom,u,bottom)
+        rail,picket?-1:0,step,top-bottom,u,bottom)
     }
     y=Y
   }
@@ -75,21 +80,37 @@ export function fieldWire(batch){
   return batch.mesh(new ShaderMaterial({
     side:DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true,
     vertexShader:`
+      attribute float tile;
       varying vec2 grid;
       varying float fade;
+      varying vec2 radius;
       void main(){
-        grid=vec2(uv.x+uv.y,uv.x-uv.y)*12.5;
-        fade=1.-smoothstep(18.,47.,distance(position,cameraPosition));
+        float d=distance(position,cameraPosition);
+        if(tile<0.){
+          // Vertical iron bars. Hold coverage as they approach pixel size.
+          grid=vec2(uv.x*7.,0.);
+          radius=vec2(.092,0.);
+          fade=1.-smoothstep(32.,76.,d);
+        }else if(tile>0.){
+          grid=uv*tile;
+          radius=vec2(tile>15. ? .034 : .023);
+          fade=1.-smoothstep(29.,65.,d);
+        }else{
+          grid=vec2(uv.x+uv.y,uv.x-uv.y)*12.5;
+          radius=vec2(.028);
+          fade=1.-smoothstep(18.,47.,d);
+        }
         gl_Position=projectionMatrix*(viewMatrix*vec4(position,1.));
       }`,
     fragmentShader:`
       varying vec2 grid;
       varying float fade;
+      varying vec2 radius;
       void main(){
         vec2 w=max(fwidth(grid),vec2(.001));
         vec2 edge=abs(fract(grid+.5)-.5);
-        vec2 line=clamp(.5+(.028-edge)/w,vec2(0.),min(vec2(1.),.056/w));
-        line=mix(line,vec2(.056),smoothstep(.48,1.,w));
+        vec2 line=clamp(.5+(radius-edge)/w,vec2(0.),min(vec2(1.),2.*radius/w));
+        line=mix(line,2.*radius,smoothstep(.48,1.,w));
         gl_FragColor=vec4(.115,.142,.151,(1.-(1.-line.x)*(1.-line.y))*fade);
       }`
   }),false)

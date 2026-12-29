@@ -106,8 +106,7 @@ export function fieldLight(w,tiles,x,z,h,a,small=false,both=false){
 
 // The posts and collision rectangles use the same plan as the art.
 // Use the existing street tiles so distant stretches stream out in order.
-export function lakeshoreFixtures(w,tiles){
-  if(!w.lakeshoreFields)return;
+export function fieldPlan(w,tiles){
   const place=(model,x,z,a,detail)=>{
     const obj={kind:'sports-field',model,x,y:w.altitude(x,z),z,a,detail};
     tiles.insert(obj,x,z)
@@ -118,6 +117,23 @@ export function lakeshoreFixtures(w,tiles){
     const p=[...pt(-width,-depth),...pt(width,-depth),...pt(width,depth),...pt(-width,depth)];
     w.solid.extent({type:'wall',rings:[p]},p,.58)
   };
+  const rail=(height,p,finish)=>{
+    for(let i=2;i<p.length;i+=2){
+      const x=p[i-2],z=p[i-1],dx=p[i]-x,dz=p[i+1]-z;
+      const a=Math.atan2(dz,dx),length=Math.hypot(dx,dz),n=Math.ceil(length/24);
+      block(x+dx/2,z+dz/2,a,length/2,.054);
+      for(let j=0;j<n;j++){
+        const t=(j+.5)/n;
+        place('rail',x+t*dx,z+t*dz,a,{length:length/n,height,wall:!finish&&z===-99.6,finish,end:i===p.length-2&&j===n-1})
+      }
+    }
+  };
+  return {place,block,rail}
+}
+
+export function lakeshoreFixtures(w,tiles){
+  if(!w.lakeshoreFields)return;
+  const {place,block,rail}=fieldPlan(w,tiles);
   // The fourth pole on the south side is present in both orthophotos
   // even though there is no corresponding high peak in the old pack.
   for(const [x,z,h,a] of [...band,...bruce,[-1983.45,7.9,28,Math.PI]]){
@@ -130,15 +146,7 @@ export function lakeshoreFixtures(w,tiles){
     block(gateX+2.56*side,gateZ,0,.46,.46);
     block(gateX+2.032*side,gateZ-.932,0,.036,1.02)
   }
-  for(const [height,...p] of runs)for(let i=2;i<p.length;i+=2){
-    const x=p[i-2],z=p[i-1],dx=p[i]-x,dz=p[i+1]-z;
-    const a=Math.atan2(dz,dx),length=Math.hypot(dx,dz),n=Math.ceil(length/24);
-    block(x+dx/2,z+dz/2,a,length/2,.054);
-    for(let j=0;j<n;j++){
-      const t=(j+.5)/n;
-      place('rail',x+t*dx,z+t*dz,a,{length:length/n,height,wall:z===-99.6,end:i===p.length-2&&j===n-1})
-    }
-  }
+  for(const [height,...p] of runs)rail(height,p);
   // Two boards face north and three face south. The score windows
   // remain unlit. Leave the gate approaches open for visitors.
   for(const [x,z] of [[-1996.1,6.62],[-1952.7,-117.52],[-1910.2,-117.52],
