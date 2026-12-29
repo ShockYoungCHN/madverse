@@ -38,6 +38,7 @@ export function buildHenryHeight(w){
       field[j*cols+i]=y(c)*(1-f)+y(c+1)*f+.45+(delta-.45)*Math.max(0,1-i/16);
     }
   }
+  gradeFronts(w.buildings,field);
   return field
 }
 
@@ -46,6 +47,53 @@ export function henryHeight(h,x,z){
   const f=u-i,g=v-j,n=j*129+i;
   return f+g<=1?h[n]*(1-f-g)+h[n+1]*f+h[n+129]*g:
     h[n+130]*(f+g-1)+h[n+1]*(1-g)+h[n+129]*(1-f)
+}
+
+// The 2 m walking grid ends at x=1024. Beyond that point a clamped
+// elevation was burying shop windows by a full storey. Use a separate
+// visual grade for State Street, without extending the playable area.
+// USGS 3DEP transects [z, y1056, y1088, ..., y1280] relative to Mendota.
+// The first column, x=1024, comes from the actual Henry tile edge.
+const transects=[
+  [180,13.1,14.2,14.9,15.7,16.5,17.4,19.8,21.6],
+  [218,12.4,13.5,14.5,15.1,17.2,20.7,22.4,22.7],
+  [250,12,12.8,14,15.5,19.6,22.5,22.6,22.7],
+  [262,11.6,12.6,14,15.8,20,22.6,22.6,22.7],
+  [288,11.3,12.5,14.3,15.4,18.7,21.9,22.5,22.7],
+  [330,10.9,12.4,13.2,16.7,17.7,19.5,21.5,22.6]
+];
+export function squareGrade(field,x,z){
+  if(x<=1024)return henryHeight(field,x,z);
+  const col=(x-1024)/32,i=Math.min(7,Math.floor(col)),u=col-i;
+  let j=1;
+  while(j<transects.length-1&&z>transects[j][0])j++;
+  const a=transects[j-1],b=transects[j],v=Math.max(0,Math.min(1,(z-a[0])/(b[0]-a[0])));
+  const height=k=>k===0?henryHeight(field,1024,z):a[k]*(1-v)+b[k]*v;
+  return height(i)*(1-u)+height(i+1)*u
+}
+
+// Only the ungraded parcels fronting State beyond the station. Keep
+// Overture and the other authored landmarks on their own foundations.
+const raisedFronts=new Set([
+  359839966,102371335,359839960,359839961,359839962,314912398,
+  655265219,655263773,655265218,655263775,655263774,245018511,655263772,
+  655263771,245018513,314912397,245018514,314912396,245018512,305446413
+]);
+// The trim and door thresholds sample each bay separately. Their
+// world-floor query clamps to campus terrain beyond the last tile.
+export function frontageGrade(w,id,x,z){
+  return x>terrain.east&&w.east&&raisedFronts.has(id)?squareGrade(w.henryField,x,z):w.floor(x,z)
+}
+function gradeFronts(buildings,field){
+  for(const b of buildings)if(raisedFronts.has(b[0])){
+    const ring=b[6][0];
+    let nearest=Infinity,base;
+    for(let i=0;i<ring.length;i+=2){
+      const x=ring[i],z=ring[i+1],distance=Math.abs(z-249.9-(x-1024)*.026);
+      if(distance<nearest){nearest=distance;base=squareGrade(field,x,z)}
+    }
+    b[3]=base-.16;
+  }
 }
 
 export function henryFixtures(w){

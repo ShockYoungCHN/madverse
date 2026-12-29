@@ -3,6 +3,7 @@
  * zone repeats a rhythm of bays along every wall of the surveyed outline.
  * The same zones, colors and window positions are used at all three levels
  * of detail. Only the relief (reveals, blinds, railings) is dropped. */
+import {frontageGrade} from './henry.js';
 import {bbox,inPolygon,closest,random} from './geo.js';
 import {shade} from './mesh.js';
 import {capitals,ENAMEL,CUT_STONE,PAINTED_SASH,IRON_SASH,DENTIL,PICKETS,PANELS,STREET_BRICK,FAR_BRICK,FAR_WALL,FAR_STRIP} from './landmark-surfaces.js';
@@ -496,7 +497,7 @@ export function streetBuilding(m,b,w,lod,spec){
     const mode=elevations.length>1&&spec.pick?spec.pick(e,b):0;
     const zones=elevations[mode],ends=tops[mode];
     m.at(e.x,base,e.z,e.angle);
-    const level=(u,d=.3)=>{const [X,,Z]=m.point(u,0,d);return w.floor(X,Z)-base};
+    const level=(u,d=.3)=>{const [X,,Z]=m.point(u,0,d);return frontageGrade(w,b[0],X,Z)-base};
     const foot=Math.min(0,level(0),level(len/2),level(len))-.9;
     let y=0;
     for(let i=0;i<zones.length;i++){

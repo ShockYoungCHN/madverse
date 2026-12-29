@@ -79,6 +79,38 @@ const path=world.shore[0];
 for(let i=0;i<path.length;i+=2)assert(bank.has(key(path[i],path[i+1])),'missing shore vertex '+i/2);
 assert(ridges>8500&&wets>1600&&trees/4>2450&&buildings>5000&&shoreCount>1500);
 
+// The wooded 128 m backdrop used to cover the State Street windows and
+// the foot of the Capitol. Check the actual triangles, including when
+// the camera is right by the station and the west tiles have sunk away.
+const seams=new Set(),grades=new Map([[1024,11.05],[1056,12],[1088,12.8],
+  [1120,14],[1152,15.5],[1184,19.6],[1216,22.5]]);
+for(let i=0;i<p.count;i++){
+  if(tile.getX(i)!==1)continue;
+  const z=p.getZ(i);
+  if(p.getX(i)===1024&&z>=128&&z<=384){
+    close(p.getY(i),world.altitude(1024,z),.001);
+    seams.add(z)
+  }
+}
+for(let z=128;z<=384;z+=2)assert(seams.has(z),'missing State Street edge at '+z);
+const ray=new T.Raycaster();
+ray.ray.direction.set(0,-1,0);
+for(const [x,y] of grades){
+  const z=249.9+(x-1024)*.026;
+  ray.ray.origin.set(x,60,z);
+  // Only ground and hills. The shader substitutes the streamed
+  // buildings for the skyline boxes when standing in this district.
+  const hits=ray.intersectObject(horizon,false).filter(hit=>tile.getX(hit.face.a)<1.5);
+  assert(hits.length,'no ground east of State Street at '+x);
+  close(hits[0].point.y,y,.48);
+  assert.equal(tile.getX(hits[0].face.a),1,'hill occludes square at '+x)
+}
+for(const id of [359839962,314912398,655263773,245018511,314912396]){
+  const front=world.buildings.find(b=>b[0]===id);
+  assert(front[3]>8.8,'buried shopfront '+id)
+}
+assert.equal(world.east.east,874);
+
 // The moving, concentric lake mesh is continuous and faces upward.
 const surface=water.geometry,pos=surface.attributes.position,indices=surface.index.array;
 assert(indices.length/3<5600);

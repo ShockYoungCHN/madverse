@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import * as T from 'three';
 import {Campus,RAD} from '../src/geo.js';
+import {squareGrade} from '../src/henry.js';
 import {Street} from '../src/street.js';
 import {Terrace} from '../src/terrace.js';
 import {PLACES} from '../src/places.js';
@@ -23,6 +24,14 @@ const read=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',i
 assert.deepEqual(read('henry'),readFileSync(new URL('../src/henry.json',import.meta.url)));
 const h=read('height');
 const world=new Campus(JSON.parse(read('campus')),new Int16Array(h.buffer,h.byteOffset,h.byteLength/2));
+// The two opposing doors at the first addresses beyond the walking
+// grid previously sat over four metres below the rendered street.
+for(const id of [655263771,245018513]){
+  const m=new Batch();m.doors=[];
+  building(m,world.buildings.find(b=>b[0]===id),world,0);
+  const d=m.doors.find(q=>q.x>1024&&Math.abs(q.z-250)<14);
+  assert(d&&Math.abs(d.y-squareGrade(world.henryField,d.x,d.z))<.12,'doorway grade '+id)
+}
 const scene=new T.Scene(),light={solid:new T.ShaderMaterial(),u:{}};
 new Terrace(scene,world,light);
 const street=new Street(scene,world,light);
