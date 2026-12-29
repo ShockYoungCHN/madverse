@@ -550,14 +550,23 @@ function observed(b,w,r,{type,balcony},house){
   const brick=pickOne(r,bricks);
   if(type==='house'){const s=houseSpec(b,w,house);if(s)return s}
   if(type==='slab')return balcony?slab(r):seventies(brick,pickOne(r,[0x776657,0x8b7a66]));
-  if(type==='modern')return h>19&&r()<.5?tower(r,1+Math.floor(r()*2)):apartments(r,3+Math.floor(r()*2));
+  if(type==='modern'){
+    const s=h>19&&r()<.5?tower(r,1+Math.floor(r()*2)):apartments(r,3+Math.floor(r()*2));
+    if(balcony===false)for(const z of s.zones)z.bays=z.bays?.filter(q=>!q.balcony);
+    return s
+  }
   return balcony?balconies(brick,trim):walkups(r,brick,trim)
 }
-// Upper walls take the observed color. A shop front below stays darker.
+// Upper walls take the observed color. Shop fronts and brick below are darker.
 function painted(spec,[tile,tint]){
   const {zones}=spec,top=zones.at(-1);
   if(top.type==='deck')return spec;
-  if(top!==zones[0]&&zones[0].type==='shop')zones[0].wall=[tile===SIDING?B:tile,shade(tint,.62)];
+  const below=tile===SIDING?B:tile;
+  for(const z of zones){
+    if(z===top)break;
+    if(z.type==='shop')z.wall=[below,shade(tint,.62)];
+    else if(z.wall[0]===B)z.wall=[below,shade(tint,.86)]
+  }
   top.wall=[tile,tint];
   return spec
 }
