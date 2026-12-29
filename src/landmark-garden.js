@@ -1,4 +1,5 @@
 import {PI,TAU,random} from './geo.js';
+import {gardenPond} from './garden-pond.js';
 import {clump,englishGarden} from './english-garden.js';
 import {hipRoof,gable,entrance,plaque,steps} from './landmark-kit.js';
 
@@ -44,6 +45,7 @@ function beds(m,w,lod){
 
 export function residence(m,b,w,lod){
   englishGarden(m,w,lod);
+  gardenPond(m,w,lod);
   if(lod<2)beds(m,w,lod);
   const y=b[3],a=.078;
   const local=t=>m.at(b.x,y,b.z,a+t);

@@ -380,7 +380,10 @@ export function stand(trees,world,light,lod,collect=null){
     else {
       const tips=[],traits=identity(t),first=crown.tile.length;
       const quality=light.u?.highQuality?.value??0;
-      const layered=quality>.5&&!t.crownScale;
+      // A small spreading maple can put its entire crown in the
+      // close-up range. Keep the individual leaves on outer tips and
+      // use folded shoots for the shaded interior of that tree.
+      const layered=quality>.5&&!t.crownScale&&!t.outerTipsOnly;
       hardwood(t,ground,lod,trunk,crown,traits,tips,world,layered);
       fitProjections(crown,first);
       if(lod===0){

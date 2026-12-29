@@ -1,3 +1,4 @@
+import {gradePond,bridgeFloor,pondMaple} from './pond-site.js';
 import {gradePergola,gardenFloor} from './garden-site.js';
 import {markCourts,gradeCourts} from './rec-courts.js';
 import {prepareFields,reserveFields} from './lakeshore-fields.js';
@@ -205,6 +206,7 @@ export class Campus {
     reserveFields(this);
     gradeCourts(this);
     gradePergola(this);
+    gradePond(this);
     yield;
     gradePorticoes(this);
     gradeDairy(this);
@@ -248,7 +250,8 @@ export class Campus {
     this.grovesGrid=new Grid(16);
     if(a===-3584&&b===-1792){
       this.addShoreGroves();
-      labTrees(this)
+      labTrees(this);
+      pondMaple(this)
     }
   }
   // Supplemental trees share the spatial and collision indices of
@@ -305,6 +308,7 @@ export class Campus {
   }
   floor(x,z){
     const y=this.altitude(x,z);
+    if(x> -1127&&x< -1096&&z>23&&z<36)return bridgeFloor(x,z,y);
     if(x> -1121&&x< -1097&&z> -29&&z<13)return gardenFloor(x,z,y);
     if(x> -115&&x< -108&&z>44&&z<55)return courtFloor(x,z,y);
     if(x> -1790&&x< -1726&&z> -106&&z<178)return creekLevel(x,z,y);

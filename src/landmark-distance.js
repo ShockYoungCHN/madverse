@@ -129,6 +129,13 @@ void main(){
   else if(id==-12.){
     gl_FragColor=inscription(vUv,base,n,normalize(cameraPosition-vP),vP);
     return;
+  }else if(id==-56.){
+    // Keep the same dark shallows when using the lighter facade shader.
+    vec3 v=normalize(cameraPosition-vP);
+    vec3 reflected=lateReflection(vec3(.34,.45,.544),reflect(-v,n),n);
+    float f=pow(1.-sat(v.y),3.);
+    gl_FragColor=vec4(fogged(mix(base,reflected,.093+.462*f),vP),1.);
+    return;
   }else if(id==-1.||id==-13.||id==-14.||id==-15.||id==-26.){
     // Filter the narrow muntins to retain the architectural rhythm from
     // across Bascom Hill. The room geometry is only used at close range.

@@ -27,6 +27,7 @@ export const SIDING=-48,PANELS=-49,PICKETS=-50;
 export const FAR_BRICK=-51,FAR_WALL=-52,FAR_STRIP=-53;
 // Modular brick of any color, for the ordinary buildings on the streets.
 export const STREET_BRICK=-54;
+export const GARDEN_POND=-56;
 
 // Roman capitals for metal lettering, packed into a single mipmapped mask.
 // The geometry only has to carry a quad per glyph, independent of font size.
@@ -189,7 +190,7 @@ void main(){
   float dist=length(d);
   vec3 V=d/max(.001,dist),n=normalize(vN);
   float detail=highQuality<.5?.52*(1.-smoothstep(12.,36.,dist)):1.-smoothstep(42.,91.,dist);
-  bool glass=id==-1.||(id<=-13.&&id>=-15.)||id==-26.;
+  bool glass=id==-56.||id==-1.||(id<=-13.&&id>=-15.)||id==-26.;
   if(glass||id>=100.||(id>=16.&&id<=19.&&dist<103.)){
     vec3 pane;
     if(windowSurface(id,n,V,detail,pane)){

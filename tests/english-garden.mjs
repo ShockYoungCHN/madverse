@@ -9,6 +9,7 @@ import {Batch} from '../src/mesh.js';
 import {building} from '../src/architecture.js';
 import {districtSeed,openDistrict} from '../src/district-packets.js';
 import {gx,gz,angle,point,arbor,posts,rows,stairs,urns,seats,paving,houseId} from '../src/garden-site.js';
+import {gardenPond} from '../src/garden-pond.js';
 import {englishGarden} from '../src/english-garden.js';
 
 const unpack=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
@@ -26,7 +27,10 @@ for(let lod=0;lod<3;lod++){
     assert(a[k].every(Number.isFinite),k);
     assert.deepEqual(a[k],b[k]);
   }
-  counts.push(a.idx.length/3);
+  // The southern pond has its own budget in garden-pond.mjs.
+  const pond=new Batch();
+  gardenPond(pond,w,lod);
+  counts.push((a.idx.length-pond.idx.length)/3);
   assert(a.idx.length>g.idx.length);
   const c=Math.cos(angle),s=Math.sin(angle);
   for(let i=0;i<g.tile.length;i++){
