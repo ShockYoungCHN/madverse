@@ -1,3 +1,4 @@
+import {chemistryId,chemistryCourt} from './chemistry-site.js';
 import {labEdge,underLab} from './district-arcade.js';
 import {watersGround} from './district-waters-site.js';
 
@@ -123,6 +124,8 @@ export function gradeDistrict(w){
     // edge of the drive, where the old lawn strip crossed the doors.
     apron([-159.853,-3.481,-155.173,-3.271,-155.399,.406,-159.818,.299])
   }
+  const chemistry=w.buildings.find(b=>b[0]===chemistryId);
+  if(chemistry?.[6][0].length===176)chemistryCourt(w,chemistry,apron,grade);
   const lab=w.buildings.find(b=>b[0]===37749302);
   if(lab){
     // Keep the outer concrete slab edge solid for both lake and land

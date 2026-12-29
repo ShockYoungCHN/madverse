@@ -17,7 +17,7 @@ export const academicDoors = {
   38856044:[-906.18,224.1,0], // Bock Laboratories
   38855410:[-614.6,250.4,14], // Bradley Memorial
   39201159:[-491.9,337.53,33], // Chamberlin Hall
-  153060482:[-451.376,499.5,53], // Chemistry Building
+  153060482:[-350.57,427.9,0], // Chemistry, north portico at Mills
   870590639:[-2722.525,96.946,108], // University Hospital
   153660099:[-542.5,633.446,7], // Computer Sciences
   38263368:[-1540.45,269.4,13], // Dairy Barn

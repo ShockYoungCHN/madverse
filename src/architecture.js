@@ -33,6 +33,8 @@ import {waterScience} from './district-water-science.js';
 import {hasler} from './district-hasler.js';
 import {bakke} from './district-bakke.js';
 import {levy} from './district-levy.js';
+import {chemistryId,shainDoor} from './chemistry-site.js';
+import {chemistryLobby} from './district-chemistry.js';
 import {engineeringFront,westPortal} from './district-engineering.js';
 import {vilas,mosse} from './landmark-brutalist.js';
 import {chadbourne,sellery} from './landmark-residence.js';
@@ -215,10 +217,12 @@ export function building(m,b,w,lod){
   if(id===37965574)pyleRoof(m,b);
   else m.flat(rings,top,roofColor,home?13:10,4.25);
   const langdon=id===37965574?pyleWall:null;
-  // Engineering Hall has a modelled entrance on the north and a second
-  // door cut into the standard west wall, just as before.
+  // Both sites have a modelled main entrance and a separate west
+  // entrance in the standard wall. Keep the original Shain door.
+  const chemistry=id===chemistryId&&rings[0].length===176;
+  if(chemistry)chemistryLobby(m,b,w,lod,top);
   const portal=near&&!hasLandmark(id)&&id!==101606150&&id!==484383229&&
-    (id===56997838?westPortal:academicDoors[id]);
+    (id===56997838?westPortal:chemistry?shainDoor:academicDoors[id]);
   const frontage=near&&id!==37965212&&(!decorated||portal)&&!small&&!langdon?streetFrontages(rings[0],w,portal):null;
   if(id===173709889&&frontage?.entry>=28&&frontage.entry<=32)frontage.front=null;
   const site=frontage?.front;
@@ -231,6 +235,7 @@ export function building(m,b,w,lod){
       const x=p[i],z=p[i+1],X=p[j],Z=p[j+1],a=dist(x,z,X,Z);
       if(a<.012)continue;
       const dx=(X-x)/a,dz=(Z-z)/a,nx=-dz,nz=dx,midX=(x+X)*.5,midZ=(z+Z)*.5;
+      if(chemistry&&p===rings[0]&&(i<=6||i>=156))continue;
       if(useCustomFace(id,midX,midZ))continue;
       if(id===56997838&&p===rings[0]&&i===10){engineeringFront(m,b,w,lod);continue}
       if(id===37965212&&p===rings[0]&&i===14){slichter(m,b,w,lod);continue}

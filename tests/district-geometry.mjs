@@ -15,6 +15,7 @@ import {decks} from '../src/district-parking.js';
 import {districtStyles} from '../src/district-materials.js';
 import {labBase,arcade,underLab} from '../src/district-arcade.js';
 import {watersPoint} from '../src/district-waters-site.js';
+import {mills,chemistryId} from '../src/chemistry-site.js';
 import {morgridgePiers,levyPiers,alongJohnson,kronEntries,kronPositions} from '../src/district-ground.js';
 import {gym,farm,upper,lower,lateral,henry,plaza} from '../src/district-climbs.js';
 
@@ -69,8 +70,8 @@ for(const b of w.buildings){
       // A door has handles and several real panes very close to its
       // anchor. A flat wall, or a stale fallback on a second elevation,
       // must not pass this check.
-      // The Henry Mall anchor is on the original roof outline.
-      const [x,z]=id===38953076?farm.point(0,-3.818):entry;
+      // Henry Mall and Chemistry have doors behind the roof outline.
+      const [x,z]=id===38953076?farm.point(0,-3.818):id===chemistryId?[mills.x,mills.z]:entry;
       const Y=id===38953076?henry.h:w.altitude(x,z),{tile,pos}=m;
       let n=0;
       for(let k=0;k<tile.length;k++){
