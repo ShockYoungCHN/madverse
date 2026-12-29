@@ -65,7 +65,7 @@ async function enter(link,phone){
         if(!text.includes('#room='))throw Error('Use the manual copy field');
         window.copiedLink=text
       }}});
-      if(summer)localStorage.setItem('mendota.v1',JSON.stringify({summerPiers:true,sound:false}))
+      localStorage.setItem('mendota.v1',JSON.stringify({summerPiers:summer,sound:false}))
     },swimPier);
     if(swimPier){url.searchParams.set('start','steps');url.searchParams.set('mode','walk')}
   }

@@ -147,6 +147,23 @@ try{
   const retired=source.replace(js,'assets/index-old.js').replace(css,'assets/style-old.css');
   const start=pages+'?start=bascom&mode=bike&light=afternoon&piers=summer';
   const invite='#room=23456789ABCDEFGH';
+  for(const [name,url,shown] of [
+    ['new visitor',pages,true],
+    ['new visitor with October invite',pages+'?piers=fall'+invite,false]
+  ]){
+    await visit(name,{url},async({page})=>{
+      const state=await page.evaluate(()=>{
+        document.querySelector('#tools [data-do=options]').click();
+        const checked=()=>document.querySelector('[data-do=piers]').getAttribute('aria-checked');
+        const saved=()=>JSON.parse(localStorage.getItem('mendota.v1')).summerPiers;
+        document.querySelector('[data-do=motion]').click();
+        const before=[checked(),saved()];
+        document.querySelector('[data-do=piers]').click();
+        return [...before,checked(),saved()]
+      });
+      assert.deepEqual(state,[String(shown),true,String(!shown),!shown])
+    })
+  }
   await visit('invitation defaults',{url:start+invite},async({page})=>{
     await page.evaluate(()=>localStorage.setItem('mendota.v1',JSON.stringify({
       origin:'library',mode:'walk',afternoon:false,summerPiers:false,sound:false

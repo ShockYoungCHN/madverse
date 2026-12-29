@@ -50,17 +50,18 @@ let savedRays=rayChoice(stored.rays)||'auto';
 // Joining a room can set the scene for this visit. Keep the guest's
 // own defaults on autosaves until they make a choice for that field.
 const guestDefaults={};
+const usualPiers=stored.summerPiers!==false;
 const invited=!!invitation(location.hash);
 if(invited){
   if(link.has('start'))guestDefaults.origin=stored.origin;
   if(link.has('mode'))guestDefaults.mode=stored.mode;
   if(link.has('light'))guestDefaults.afternoon=stored.afternoon===true;
-  if(link.has('piers'))guestDefaults.summerPiers=stored.summerPiers===true
+  if(link.has('piers'))guestDefaults.summerPiers=usualPiers
 }
 const requestQuality=new Map([['auto','auto'],['performance','0'],['balanced','1'],['high','2']]);
 const settings={
   afternoon:requestedLight==='afternoon'||(requestedLight!=='morning'&&stored.afternoon===true),
-  summerPiers:invitedPiers(location)??(stored.summerPiers===true),
+  summerPiers:invitedPiers(location)??usualPiers,
   reduce:stored.reduce??matchMedia('(prefers-reduced-motion:reduce)').matches,
   rays:rayChoice(link.get('rt'))??savedRays,
   quality:requestQuality.get(link.get('quality'))??savedQuality

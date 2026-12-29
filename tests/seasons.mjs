@@ -6,8 +6,8 @@ try{
   await click('#where');await click('[data-start=steps]');
   await start();
   await page.waitForFunction(()=>document.getElementById('area').textContent==='Lakeside Steps');
-  await shot('october-steps');
-  for(const active of [true,false]){
+  await shot('summer-steps');
+  for(const active of [false,true]){
     await key('Escape');await click('#panel [data-do=options]');
     const btn=page.locator('[data-do=piers]');
     assert.equal(await btn.getAttribute('aria-checked'),String(!active));

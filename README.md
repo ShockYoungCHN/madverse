@@ -397,7 +397,7 @@ The terrain and some roof and canopy heights use public-domain U.S. Geological S
 
 ## Visiting the lake
 
-Use **Lakeside Steps** to enter on the lower walk at Memorial Union, then move toward the water to step down through the three broad tiers. **Lake Mendota** starts on Goodspeed Family Pier. In the default October scene the seasonal swimming dock is stowed. **Settings → Summer piers** adds the angled L-shaped swimming dock and the marina slips. Switching back to October while standing on a seasonal dock returns you to the lower walk.
+Use **Lakeside Steps** to enter on the lower walk at Memorial Union, then move toward the water to step down through the three broad tiers. **Lake Mendota** starts on Goodspeed Family Pier. New visits show the L-shaped swimming dock and marina slips alongside the autumn colors. Turn off **Settings → Summer piers** for the October shoreline with those docks put away. The browser remembers your choice. Removing a dock while standing on it returns you to the lower walk.
 
 The modeled shore is an interpretation of UW photographs and plans. References include the [2023 October aerial](https://news.wisc.edu/content/uploads/2024/04/Aerial-Memorial-Union-2023-10-22JM-4182.jpg), [UW lakefront plan](https://news.wisc.edu/content/uploads/2020/05/UW-Lakefront.pdf), [daytime view of the steps](https://news.wisc.edu/content/uploads/2026/09/Convocation-Ice-Cream-2026-09-01TW-0248.jpg) and [June view from the lake](https://news.wisc.edu/content/uploads/2026/08/Memorial-Union-Lake-Life-2026-06-12TW-0076.jpg). Exact dimensions and seasonal layouts are estimates. Those reference images are separate from the game.
 
