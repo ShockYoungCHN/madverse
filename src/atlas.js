@@ -625,6 +625,7 @@ function layout() {
         <h3 tabindex="-1"></h3>
         <p></p>
         ${roomControls()}
+        <div class="atlas-games" hidden></div>
         <div class="atlas-actions">
           <button type="button" data-action="route"></button>
           <button type="button" data-action="travel">Travel here ${icon(ArrowRight,17)}</button>
@@ -637,8 +638,8 @@ function layout() {
 
 
 export class Atlas {
-  constructor(world,{onTravel,onClose,onTarget,destinations=[],onPeer}={}) {
-    Object.assign(this,{world,onTravel,onClose,onTarget,onPeer});
+  constructor(world,{onTravel,onClose,onTarget,destinations=[],onPeer,onGame}={}) {
+    Object.assign(this,{world,onTravel,onClose,onTarget,onPeer,onGame});
     this.mini=document.createElement('canvas');
     this.mini.className='atlas-mini';
     this.mini.setAttribute('aria-hidden','true');
@@ -711,6 +712,7 @@ export class Atlas {
     this.state=state;
     this.el.hidden=false;
     this.selected=state.target??null;
+    this.gameChoice=null;
     this.directory.open(this.selected?.bird?PLACES.find(p=>p.id==='bascom'):this.selected);
     this.list(false);
     this.status();
@@ -972,7 +974,8 @@ export class Atlas {
       this.action('hide-list').focus();
     }
   }
-  choose(place) {
+  choose(place,game=null) {
+    this.gameChoice=game;
     this.layer.hoverOver(null);
     this.selected=place;
     this.list(false);
@@ -1306,14 +1309,19 @@ export class Atlas {
     this.el.addEventListener('click',event=>{
       const b=event.target.closest('button');
       if (b) {
-        const {action,place,pin,destination,peer}=b.dataset;
+        const {action,place,pin,destination,peer,play}=b.dataset;
+        if (play&&this.onGame) {
+          this.close();
+          this.onGame(play);
+          return;
+        }
         if (action) this.act(action);
         else if (peer!==undefined) {
           const player=this.layer.peers.get(peer);
           if (player) this.onPeer?.(player);
         } else {
           const item=this.directory.resolve(destination||place||pin);
-          if (item) this.choose(item);
+          if (item) this.choose(item,b.dataset.game);
         }
       } else if (this.el.classList.contains('atlas-list-open') &&
         !event.target.closest('.atlas-side')) this.act('hide-list');

@@ -2,7 +2,7 @@ import './style.css';
 import './hud.css';
 import './panels.css';
 import './activities.css';
-import {activityList} from './activities.js';
+import {activityList,featureGames} from './activities.js';
 import './fishing.css';
 import {Fishing} from './fishing.js';
 import {tripStop} from './fishing-trip.js';
@@ -243,6 +243,7 @@ async function launchChoices(unavailable=false){
   const invite=invitation(location.hash);
   // Idle preparation can finish before a fragment-only invitation arrives.
   if(friends)friends.invite=invite;
+  $('#featured').hidden=!!invite;
   const choices=location.protocol!=='file:'&&!invite;
   const play=$('#play'),join=$('#play-online');
   if(!choices&&panelName==='online')dismiss();
@@ -300,7 +301,7 @@ async function prepare(startsInside=!!initialVisit){
       game=await new Runtime(canvas,state,settings,audio,toast).prepare(startsInside);
       player=game.player;
       atlas=new Atlas(game.world,{
-        destinations:VENUES,onTravel:travel,
+        destinations:VENUES,onTravel:travel,onGame:id=>startActivity(id,'map'),
         onClose:()=>{if(view==='map')screen('game')},
         onTarget:p=>target(p),
         onPeer:peer=>{atlas.close();popup('friends');friends.meet(peer.id).catch(()=>friends.note('Could not reach this spot.'))}
@@ -452,12 +453,16 @@ function doorway(){
   if(d?.leave)return travel(indoors.outside(),'walk');
   if(d)return enter(d.site,d.i)
 }
-async function startActivity(id){
-  if(panelName!=='activities'||(view!=='title'&&view!=='pause'))return;
+async function startActivity(id,source='menu'){
+  if(source==='map'){
+    if(view!=='game'||panelName)return
+  }else if(source==='quick'){
+    if(view!=='title'||panelName||invitation(location.hash))return
+  }else if(panelName!=='activities'||(view!=='title'&&view!=='pause'))return;
   const action=activityList.find(p=>p.id===id);
   if(!action)return;
   // In play the old room and chair must survive a failed interior load.
-  if(view==='pause'&&action.inside){
+  if(view!=='title'&&action.inside){
     if(await enter(findSite(action.inside,action.start))){
       flock.stop();
       if(action.pool)playPool()
@@ -1006,6 +1011,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(b?.dataset.do)dispatch(b.dataset.do);
   if(b?.dataset.outing)startActivity(b.dataset.outing);
+  if(b?.dataset.quick)startActivity(b.dataset.quick,'quick');
   if(b?.dataset.character)pickCharacter(b.dataset.character);
   if(b?.dataset.start){
     clearLaunchHints();
@@ -1051,6 +1057,7 @@ window.addEventListener('keydown',e=>{
     // here keeps both in agreement. Escape that ends text composition stays put.
     if(key==='Escape'&&!e.isComposing){e.preventDefault();if(!e.repeat)dismiss(false,true);return}
     if((key==='KeyO'||key==='KeyI')&&panelName==='market'&&!e.repeat)dismiss(false,true);
+    if(key==='Digit6'&&panelName==='activities'&&!e.repeat)dismiss(false,true);
     if(key==='KeyN'&&panelName==='gestures'&&!e.repeat)dismiss(false,true);
     if(key==='KeyV'&&panelName==='friends'&&!e.repeat&&!(e.target instanceof HTMLInputElement))dismiss(false,true);
     if((key==='KeyH'||e.key==='?')&&panelName==='help'&&!e.repeat)dismiss(false,true);
@@ -1096,6 +1103,7 @@ window.addEventListener('keydown',e=>{
   if(key==='KeyP'&&active())return photo();
   if(view==='photo'){if(key==='Enter')save();if(key==='KeyL')changeFocus();if(key==='KeyN')dispatch('net');return}
   if(key==='KeyH'||e.key==='?')return popup('help');
+  if(key==='Digit6'&&(view==='title'||view==='game'))return popup('activities');
   if(key==='Digit1'||key==='Digit2'||key==='Digit3'||key==='Digit4'||key==='Digit5'||key==='KeyB'){
     hintOff();
     if(key==='Digit1')mode('walk');
@@ -1154,6 +1162,7 @@ canvas.addEventListener('webglcontextlost',e=>{
 });
 
 decorate();
+featureGames($('#featured'));
 launchChoices();
 window.addEventListener('hashchange',()=>{if(view==='title')launchChoices()});
 window.addEventListener('online',()=>{if(view==='title'&&!panelName)launchChoices()});
