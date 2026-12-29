@@ -74,7 +74,7 @@ export async function testMeeting({a,b,wait,log,out,tag}){
   await b.locator('[data-do="friends"]').tap();
   await b.locator('[data-room="meet"]').tap();
   await wait(b,()=>tour.view()==='game'&&tour.game.interior);
-  await wait(a,()=>performance.now()-tour.friends.wavedAt>1400);
+  await wait(a,()=>performance.now()-tour.friends.gestures.wavedAt>1400);
   await a.keyboard.press('y');
   await wait(b,()=>[...tour.friends.room.peers.values()][0].motion.samples.at(-1).greeting===2);
   const seated=await inspect(b,'indoor-chair');

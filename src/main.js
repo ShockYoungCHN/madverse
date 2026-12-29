@@ -112,6 +112,7 @@ function toast(text,duration=2450,symbol=''){
 }
 function hintOff(){clearTimeout(hintTimer);hint.classList.remove('visible')}
 function activity(){
+  friends?.gestures.stop();
   cancelGuide();
   if(game)game.handling=.7;
   if(showed)hintOff()
@@ -138,6 +139,7 @@ function mode(to){
   }
   const prev=state.mode,wheeled=isWheeled(to);
   if(prev!==to){
+    friends?.gestures.reset();
     if(to!=='sail')race?.stop();
     if(wheeled&&player&&active()&&!isAfloat(prev)&&!player.makeRoomForCycle(to)){
       toast('Step into a wider space to ride',2400,'Footprints');return
@@ -184,6 +186,7 @@ function mode(to){
 }
 function unlock(){if(document.pointerLockElement)document.exitPointerLock?.()}
 function stop(){
+  friends?.gestures.reset();
   game?.snack?.quiet();
   game?.fishing?.suspend();
   cancelGuide();
@@ -262,7 +265,8 @@ async function prepare(startsInside=!!initialVisit){
         onPeer:peer=>{atlas.close();popup('friends');friends.meet(peer.id).catch(()=>friends.note('Could not reach this spot.'))}
       });
       friends=game.friends=new Friends({
-        game,atlas,saveName,read:()=>({player,state,profile:playerProfile(settings),paused:view!=='game',interior:game.interior?.id,
+        game,atlas,saveName,activity,read:()=>({player,state,profile:playerProfile(settings),paused:view!=='game',interior:game.interior?.id,
+          dance:friends?.gestures.dance,
           snack:state.mode==='walk'&&!flying()&&!game.fishing?.busy?game.snack?.presence:undefined,
           fishing:game.fishing?.pose?.()}),toast,dismiss,popup,view:()=>view,
         travel:destination=>travel(destination,destination.mode)
@@ -456,6 +460,7 @@ function endFlight(){
 }
 function launch(){
   if(view!=='game'||flying())return;
+  friends.gestures.reset();
   if(game.interior){toast('Step outside to launch the drone',2300,'DoorOpen');return}
   cancelGuide();game.fishing.stow();counters.servings.pack();
   // The boat waits for its pilot, so the race clock does too.
@@ -643,6 +648,7 @@ function update(){
   const now=performance.now(),ms=now-lastDraw;
   physics(now);
   if(!active())return;
+  friends.gestures.tick();
   if(now-lastInfo>65){
     if(view==='game')telemetry();else if(!flying())audio.update(state,player.sail);
     lastInfo=now
@@ -691,6 +697,7 @@ function popup(name,error){
   panelName=name;
   showPage(name,{origin,settings,audio,touch,area,error,character:game?.character??settings.character??defaultCharacter(),race},!!previous);
   if(name==='friends')friends?.mount();
+  if(name==='gestures')friends.gestures.mount();
   if(name==='chat')friends.chat.mount();
   if(name==='options')rayOptions()
 }
@@ -703,6 +710,7 @@ function dismiss(silent=false,back=false){
 }
 function photo(){
   if(!active())return;
+  friends.gestures.reset();
   game.fishing.suspend();game.snack?.quiet();
   if(view==='game')race.suspend();
   cancelGuide();player.stop();unlock();hintOff();flash.classList.remove('visible');
@@ -811,7 +819,11 @@ function dispatch(what){
     case 'sit':if(view==='game')indoors.sit();break;
     case 'friends':if(friends&&(view==='game'||view==='pause'))popup('friends');break;
     case 'chat':if(friends?.chat&&(view==='game'||view==='pause'))popup('chat');break;
-    case 'wave':friends?.wave();break;
+    case 'gestures':
+      if(view==='game'&&!flying())friends.gestures.toggle();
+      else if(panelName==='friends')popup('gestures');
+      break;
+    case 'wave':friends?.gestures.play('wave');break;
     case 'market':if(counters&&(view==='game'||view==='pause'))counters.show();break;
     case 'home':dismiss(true);stop();screen('title');break;
     case 'character':case 'help':case 'activities':case 'locations':case 'about':case 'options':case 'pause':popup(what);break;
@@ -910,6 +922,7 @@ window.addEventListener('keydown',e=>{
     // here keeps both in agreement. Escape that ends text composition stays put.
     if(key==='Escape'&&!e.isComposing){e.preventDefault();if(!e.repeat)dismiss(false,true);return}
     if((key==='KeyO'||key==='KeyI')&&panelName==='market'&&!e.repeat)dismiss(false,true);
+    if(key==='KeyN'&&panelName==='gestures'&&!e.repeat)dismiss(false,true);
     if(key==='KeyV'&&panelName==='friends'&&!e.repeat&&!(e.target instanceof HTMLInputElement))dismiss(false,true);
     if((key==='KeyH'||e.key==='?')&&panelName==='help'&&!e.repeat)dismiss(false,true);
     return
@@ -973,6 +986,7 @@ window.addEventListener('keydown',e=>{
     if(key==='KeyI')counters.show(counters.here,true);
     if(key==='KeyV')dispatch('friends');
     if(key==='KeyY')dispatch('wave');
+    if(key==='KeyN')dispatch('gestures');
     if(key==='KeyG')assist();
     if(key==='KeyM')openMap();
     if(key==='KeyU'&&!e.repeat)dispatch(!flying()&&indoors.nearTable()?'pool':'drone');
@@ -992,6 +1006,7 @@ window.addEventListener('blur',()=>{
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&view==='game'&&race?.run&&!race.run.finished)popup('pause');
+  friends?.gestures.reset();
   audio.fade();player?.stop();lastTick=lastDraw=performance.now();
   photoSession.reset();
   if(!document.hidden&&active()&&!queued)queued=requestAnimationFrame(update)

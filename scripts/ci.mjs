@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 const suites={
   rooms:{node:'rooms friends world-avatars room-profiles player-profile presence room-activities room-snack'},
   chat:{browser:'chat-bubbles'},
+  gestures:{node:'room-dance dance-view',browser:'gestures'},
   pool:{node:'pool-sim pool-opponent',browser:'pool-view'},
   lake:{node:'regatta regatta-log regatta-marks sailing sailing-geometry sailing-traffic fishing-sim fishing-view fishing-water',
     browser:'regatta-map sailing-layout'},
@@ -40,7 +41,9 @@ const rules=[
   [/^src\/world\.js$/, 'world rooms entry'],
   [/^src\/room-wire\.js$/, 'world rooms travel rides layout'],
   [/^src\/(indoor-level|redgym-plan)\.js$/, 'world rooms indoors campus travel film'],
-  [/^src\/(room-ui\.|world-chat\.|chat-|player-profile\.)/, 'rooms chat layout'],
+  [/^src\/(room-ui\.|room-avatars\.)/, 'rooms chat layout gestures'],
+  [/^src\/(world-chat\.|chat-|player-profile\.)/, 'rooms chat layout'],
+  [/^src\/(gestures\.|room-dance\.|dance-view\.|drone-pilot\.)/, 'gestures rooms travel'],
   [/^src\/(room-|friend-room\.)/, 'rooms'],
   [/^(scripts\/(package|standalone)\.mjs|tests\/portable\.mjs|public\/credits\.txt)$/, 'portable'],
   [/^index\.html$/, 'film portable '+client],

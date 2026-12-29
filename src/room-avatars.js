@@ -12,6 +12,7 @@ import {Controller} from './drone-controller.js';
 import {bridgeFloor} from './park-bridge.js';
 import {visitorFor} from './life-visitor.js';
 import {characterStyle,defaultCharacter} from './characters.js';
+import {danceBeat,dancePose} from './room-dance.js';
 
 const sideNames=[['l',-1],['r',1]];
 export function crewMember(light,seat){
@@ -135,6 +136,13 @@ export class Company{
     const {x,z,y}=s;
     const speed=Math.hypot(s.forward,s.side),heading=(chair?.yaw??s.yaw)*Math.PI/180;
     const dx=Math.sin(heading),dz=-Math.cos(heading);
+    const step=r.hidden?0:Math.hypot(r.x-x,r.z-z);
+    const delta=bearing(heading,r.heading);
+    const jump=r.hidden||step>Math.max(1.3,Math.abs(dt)*22)||Math.abs(delta)>.68;
+    const moving=!s.paused&&(speed>.14||!jump&&step>.019);
+    const dance=peer.dance;
+    const beat=dance&&danceBeat(dance,mode==='walk'&&!peer.snack&&!chair&&!s.fishing&&!s.piloting,
+      moving||step>.019||speed>.07,performance.now(),this.game.software);
     if(boat){
       actor.mesh.visible=false;
       boat.root.visible=true;
@@ -146,14 +154,10 @@ export class Company{
       if(this.game.interior)indoorVisitor(actor)
     }
     const water=mode==='kayak',seated=mode==='recumbent'||water;
-    const step=r.hidden?0:Math.hypot(r.x-x,r.z-z);
-    const delta=bearing(heading,r.heading);
-    const jump=r.hidden||step>Math.max(1.3,Math.abs(dt)*22)||Math.abs(delta)>.68;
     if(jump)resetGait(actor.walk);
     const reverse=s.forward<-.2&&Math.abs(s.forward)>Math.abs(s.side);
     if(!jump)r.travel+=step*(reverse?-1:1);
     if(r.travel<10||r.travel>9990){r.travel=30;resetGait(actor.walk)}
-    const moving=!s.paused&&(speed>.14||!jump&&step>.019);
     r.heading=heading;r.hidden=false;r.x=x;r.z=z;
     const turn=jump?0:clamp(-delta/Math.max(.3,step),-.47,.47);
     actor.steering=agent.ride?turn:0;
@@ -183,6 +187,7 @@ export class Company{
       actor.dx=dx;actor.dz=dz;entry.travel=time
     }
     animateStudent(actor,entry,floor,time);
+    const gripAtRest=beat?dancePose(actor,entry,floor,dance.kind,beat,this.game.settings?.reduce):.237;
     if(seated){
       r.effort+=(clamp(speed/2.4)-r.effort)*(1-Math.exp(-8*Math.abs(dt)));
       r.stroke+=Math.min(.27,Math.abs(dt))*(2.57+r.effort*1.49);
@@ -198,7 +203,7 @@ export class Company{
       r.controller??=new Controller(this.game);
       r.controller.update(actor,s,dt,seated||!!chair,hand)
     }else if(r.controller?.mesh.visible)r.controller.visible(false);
-    wave(actor,since);
+    wave(actor,this.game.software?Math.max(.32,since):since);
     // Keep all nearby hands visible, even in a crowd. Beyond six metres
     // follow the same per-frame budget as the full visitor mesh.
     if(peer.snack&&mode==='walk'&&!s.fishing&&!s.piloting&&(d<6||quality&&d<19)){
@@ -208,8 +213,8 @@ export class Company{
     if(actor.visitor){
       const grip=actor.visitor.shader.uniforms.grasp.value;
       const closed=agent.ride||seated||s.fishing||s.piloting;
-      grip.x=chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===-1?.831:.237;
-      grip.y=(chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===1?.831:.237)*(1-actor.wave);
+      grip.x=chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===-1?.831:gripAtRest;
+      grip.y=(chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===1?.831:gripAtRest)*(1-actor.wave);
       actor.visitor.update(actor,grade);
       if(r.snack)finishSnack(r)
     }

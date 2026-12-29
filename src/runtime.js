@@ -325,15 +325,21 @@ export class Runtime{
     renderer.info.reset();
     if(flying)drone.camera(camera,zoom);
     else player.camera(camera,this.settings.reduce||photo,zoom);
+    const cut=this.pilot.camera(camera,photo);
+    if(cut){
+      this.optics.temporal.reset();this.optics.rays.reset();
+      if(this.pilot.dancing)this.droneCatch.stop()
+    }
     this.droneCatch.update(camera,dt,photo||flying);
-    if(this.droneCatch.active)this.handling=Math.max(this.handling,.2);
+    if(this.droneCatch.active||this.pilot.dancing)this.handling=Math.max(this.handling,.2);
+    this.pilot.update(camera,this.time,dt,q);
     if(this.interior){
       this.interior.tick?.(this.time,dt,camera);
       this.interior.people?.tick(this.time,dt,camera,q);
       light.u.time.value=this.time;
       if(this.friends?.room)this.friends.frame(camera,dt,this.time,q,photo);
       this.optics.renderInterior(this.interior.scene,camera,q);
-      this.snack?.render(renderer,camera,dt,{photo,save,indoor:true,seated:!!player.chair,visible:true});
+      this.snack?.render(renderer,camera,dt,{photo,save,indoor:true,seated:!!player.chair,visible:!this.pilot.dancing});
       return
     }
     const meter=this.optics.u.exposure,target=exposureAt(light,camera.position)*(light.afternoon?1.061:1.);
@@ -356,12 +362,12 @@ export class Runtime{
     // overlay across the dinghy, even on an immediate B-key switch.
     if(this.state.mode==='sail')this.kayak.raising=this.recumbent.raising=this.bike.raising=0;
     for(const ride of [this.bike,this.recumbent,this.kayak])ride.wear(this.character);
-    const showBoat=this.kayak.preparePose(camera,player,dt,photo||flying,this.settings.reduce);
+    const hideCockpit=photo||flying||this.pilot.dancing;
+    const showBoat=this.kayak.preparePose(camera,player,dt,hideCockpit,this.settings.reduce);
     if(showBoat)this.fishing?.paddle(this.kayak);
     this.weather.wake.update(this.kayak,this.time,this.settings.reduce);
     updateSailing(this,this.settings.reduce||photo);
     if(this.friends?.room)this.friends.frame(camera,dt,this.time,q,photo);
-    this.pilot.update(camera,this.time,dt,q);
     this.rays.update();
     this.optics.rayBudget.update(camera,dt,this.rays.active,this.settings.quality==='auto',this.software);
     // Center the sun map on the ground below, where its shadows land.
@@ -369,15 +375,15 @@ export class Runtime{
     light.updateShadow(scene,shaded,force||changed||tables||street||planted||signs||curbs||bridge);
     const reflections=save&&!this.software?Math.max(1,q):q;
     this.landscape.view.render(this.landscape.cells,camera,reflections>0&&camera.position.y<15&&camera.position.z<135);
-    this.weather.reflect(renderer,scene,camera,this.time,reflections,force||moveLens||settle);
+    this.weather.reflect(renderer,scene,camera,this.time,reflections,force||moveLens||settle||cut);
     const fishing=this.fishing?.prepare(photo,zoom);
     if(save&&q>0&&!this.software)this.optics.photograph(scene,camera,this.time);
     else this.optics.render(scene,camera,this.time,save&&!this.compact?2:q);
-    this.bike.render(renderer,camera,player,dt,photo||flying,this.settings.reduce);
-    this.recumbent.render(renderer,camera,player,dt,photo||flying,this.settings.reduce);
+    this.bike.render(renderer,camera,player,dt,hideCockpit,this.settings.reduce);
+    this.recumbent.render(renderer,camera,player,dt,hideCockpit,this.settings.reduce);
     if(showBoat)this.kayak.draw(renderer);
     if(fishing)this.fishing.draw(renderer);
     this.snack?.render(renderer,camera,dt,{photo,save,indoor:false,seated:!!player.chair,
-      visible:!flying&&this.state.mode==='walk'&&!this.fishing?.busy})
+      visible:!flying&&!this.pilot.dancing&&this.state.mode==='walk'&&!this.fishing?.busy})
   }
 }

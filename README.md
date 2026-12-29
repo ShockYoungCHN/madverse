@@ -94,7 +94,7 @@ Press **O** or choose **Food, shops & bag** in the pause menu. Browse 22 stops, 
 
 You start with $65 in play money and earn $5 at each new landmark. At a counter, add items with **+**, choose **Buy**, then open **Bag** and choose **Hold**. You can refill a low balance for free. Beer requires a 21+ character. Your bag and balance stay in this browser. No orders or payments go to the businesses.
 
-On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite or sip. The dots count down as you go. Press **K** or tap the bag icon to put it away. Press **I** to pick up where you left off. Picking up a rod, a bike, a recumbent, a kayak or a sailboat also puts your order away. Friends see your movements. Contents of your bag and first-person hands stay local.
+On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite or sip. The dots count down as you go. Press **K** or tap the bag icon to put it away. Press **I** to pick up where you left off. Picking up a rod, a bike, a recumbent, a kayak or a sailboat also puts your order away. On servers with activity support, other players can see the item in your hand and when you take a bite or sip. The rest of your bag stays private.
 
 | [Take a Box Combo to the Terrace](https://odysa.github.io/madverse/?start=canes&mode=walk) | [Carry a Colectivo latte up Bascom Hill](https://odysa.github.io/madverse/?start=colectivo&mode=walk) |
 | --- | --- |
@@ -168,6 +168,8 @@ The opening screen shows **Not available** when the [public world server](#host-
 | --- | --- |
 | ![Play solo and disabled Play online with Not available](docs/screenshots/online-unavailable.jpg) | ![Play solo and enabled Play online](docs/screenshots/play-online.jpg) |
 
+Tap the hand or press **N** to open **Gestures**. From a standstill on foot, choose **Side step**, **Twist** or **Hands up**. Use **Y** for a quick wave. If a player close by waves or starts dancing, tap **Wave back** or **Join dance**, or press **N** to respond. Move or tap **Stop** to finish early. In a narrow aisle the camera stays in first person. Solo players can preview gestures. On older servers that only support waves, the menu marks dances as local previews.
+
 The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your nickname, character, position, activity, travel mode, pause state, waves and what you’re holding. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
 
 When both players and the server support it, take out an order with **I** and a nearby friend can see it in your hand. Press **Space** to take a bite or a sip. Press **K** to put it away. Friends see the kind of food or drink and the gesture. Your bag, balance, purchase history and age confirmation stay on your device. Different flavors can share a model.
@@ -229,6 +231,7 @@ The regular bike cruises at 16 mph and reaches 23 mph with Shift. The recumbent 
 | Brake / ring bike bell | Space / R |
 | Map / follow a route | M / G |
 | Friends / wave | V / Y |
+| Gestures, respond or stop | N |
 | Food and shops / open bag | O / I |
 | Eat or drink / put away | Space / K |
 | Go inside or step out / sit down or stand up | Enter / X |

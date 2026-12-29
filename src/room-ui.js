@@ -1,6 +1,7 @@
 import './room-ui.css';
 import * as T from 'three';
 import {FriendRoom,identities,roomEndpoint} from './friend-room.js';
+import {Gestures} from './gestures.js';
 import {WorldChat} from './world-chat.js';
 import {World,worldEndpoint,worldIdentity,WORLD_NEARBY} from './world.js';
 import {roomCode,humanCode,ROOM_SIZE} from './room-wire.js';
@@ -54,13 +55,16 @@ const activePage=isPublic=>`${isPublic?'<strong>Public campus</strong>':inviteCo
   <div class="room-size"><b></b><small></small></div>
   <ul id="friend-roster"${isPublic?' class="world-roster"':''}></ul>
   <div class="room-row">${action('leave',isPublic?'Go offline':'Leave room','LogOut','room-plain')}
+    <button data-do="gestures" aria-haspopup="dialog" class="show-gestures">Gestures</button>
     ${action('wave','Wave','Hand','room-wave')}</div>
   <button data-do="dismiss" class="room-resume">Continue exploring ${icon('ArrowRight',16)}</button>`;
 const position=new T.Vector3();
 const spot=(person,mode)=>mode==='walk'?2.06:mode==='bike'?2.13:mode==='recumbent'?1.56:mode==='sail'?2.73:1.58;
 // Fast travel can place several people at one position. Group their
 // centimetre samples once per snapshot. Keep every pin and roster
-// entry but draw one avatar. Give a wave priority, then prefer lower IDs.
+// entry but draw one avatar. Show the freshest wave first, then someone
+// dancing or holding a snack. Break ties by seat rather than packet order.
+const actionRank=(peer,entry)=>entry.wave<2.2?entry.wave:peer.dance?3:peer.snack?4:5;
 function groupArrivals(peers,records){
   const groups=new Map();
   for(const [id,p] of peers){
@@ -71,8 +75,8 @@ function groupArrivals(peers,records){
     const other=groups.get(key);
     if(other){
       const current=records.get(other.id);
-      const wave=Math.min(e.wave,2.2),prior=Math.min(current.wave,2.2);
-      if(prior<wave||prior===wave&&other.seat<p.seat){current.crowd++;continue}
+      const rank=actionRank(p,e),prior=actionRank(other,current);
+      if(prior<rank||prior===rank&&other.seat<p.seat){current.crowd++;continue}
       e.crowd=current.crowd;current.crowd=0
     }
     e.crowd++;
@@ -80,7 +84,7 @@ function groupArrivals(peers,records){
   }
 }
 export class Friends{
-  constructor({game,read,atlas,travel,toast,dismiss,popup,view,saveName}){
+  constructor({game,read,atlas,travel,toast,dismiss,popup,view,saveName,activity}){
     Object.assign(this,{game,read,atlas,travel,toast,dismiss,popup,view,saveName});
     this.endpoint=roomEndpoint(location);
     this.worldEndpoint=worldEndpoint(location);
@@ -90,6 +94,7 @@ export class Friends{
     this.panel=document.getElementById('panel');
     this.hud=document.getElementById('hud');
     this.button.title='Friends (V)';
+    this.gestures=new Gestures(this,activity);
     this.panel.addEventListener('click',e=>{
       const b=e.target.closest('[data-room]');
       if(!b||!this.open)return;
@@ -214,21 +219,13 @@ export class Friends{
       }
       case 'cancel':this.clearInvite();this.dismiss();break;
       case 'copy-link':case 'copy-code':await this.copy(what==='copy-link');break;
-      case 'wave':this.dismiss();this.wave();break;
+      case 'wave':this.dismiss();this.gestures.play('wave');break;
       case 'meet':await this.meet(b.closest('li').dataset.member);break;
       case 'leave':{
         const message=this.room.public?'You’re offline':'You left the room';
         this.leave();this.dismiss();this.toast(message,2300,'LogOut');break
       }
     }
-  }
-  wave(){
-    const r=this.room;
-    if(r?.status!=='live')return;
-    if(!r.peers.size){this.toast(r.public?'No players nearby':'Invite a friend to wave to',1900,'UsersRound');return}
-    if(this.wavedAt&&performance.now()-this.wavedAt<1280)return;
-    this.wavedAt=performance.now();
-    r.wave();this.toast('You waved',1450,'Hand')
   }
   async meet(id,retry=false){
     this.waiting=null;
@@ -306,6 +303,7 @@ export class Friends{
   }
   changed(room){
     if(room!==this.room)return;
+    if(room.status!=='live')this.gestures.reset();
     this.updateButton();
     if(room.closed){
       if(this.panel.open&&this.panel.dataset.name==='chat')this.dismiss();
@@ -325,6 +323,7 @@ export class Friends{
     this.lastStatus=room.status;
     this.chat?.sync();
     for(const [id,entry] of this.records)if(!room.peers.has(id)){
+      if(this.gestures.source===entry)this.gestures.clearReply();
       entry.label.remove();this.records.delete(id);
       this.company?.remove(id);
       if(!room.public&&this.view()==='game')this.toast(entry.name+' left',2100,'UsersRound')
@@ -345,6 +344,12 @@ export class Friends{
         record.name=p.name;record.label.textContent=p.name
       }
       const event=p.motion.samples.at(-1);
+      const {state,interior}=this.game;
+      record.near=event&&distance(event,state)<20&&(event.interior||0)===(interior?.id||0)&&
+        (!interior||grounded(interior,event)&&together(interior,state,event));
+      if(this.gestures.source===record&&(!record.near||!p.dance&&this.gestures.reply!=='wave'))this.gestures.clearReply();
+      if(record.near&&p.dance&&p.dance!==record.lastDance)this.gestures.offer(p.dance.kind,4200,record);
+      record.lastDance=p.dance;
       if(event)this.greet(this.records.get(id),event.greeting,performance.now())
     }
     if(room.public)groupArrivals(room.peers,this.records);
@@ -366,6 +371,7 @@ export class Friends{
     if(back>=128)return;
     entry.greeting=greeting;entry.wave=0;entry.fresh=now;
     if(this.view()==='game'){
+      if(entry.near)this.gestures.offer('wave',4800,entry);
       this.toast(entry.name+' waved',1830,'Hand');
       if(!entry.label.hidden)entry.label.textContent=entry.name+' · Waving'
     }
@@ -380,11 +386,12 @@ export class Friends{
   }
   projectChat(labels,camera,photo){
     if(!this.chat)return;
-    const {state,drone,player}=this.game;
-    // Normally we see through our own eyes. The drone and chase camera
-    // also show the local avatar, including on an otherwise empty lake.
-    if(!photo&&(drone?.flying||state.mode==='sail'&&player.sail.chase)){
-      position.set(state.x,player.eye+.28,state.z);
+    const {state,pilot,player}=this.game;
+    // The drone and gesture previews use the animated head. The boat
+    // chase camera has its own pilot and an independent anchor.
+    if(!photo&&(pilot?.head||state.mode==='sail'&&player.sail.chase)){
+      if(pilot?.head)position.copy(pilot.head);
+      else position.set(state.x,player.eye+.28,state.z);
       const d=position.distanceTo(camera.position);
       position.project(camera);
       if(d>.7&&d<86&&position.z>0&&position.z<1&&Math.abs(position.x)<.89&&Math.abs(position.y)<.84){
@@ -437,6 +444,7 @@ export class Friends{
       let name=p.name;
       if(entry.crowd>1)name+=' +'+(entry.crowd-1);
       if(since<2.2)name+=' · Waving';
+      else if(p.dance)name+=' · Dancing';
       // Give closer players priority without measuring DOM widths every frame.
       if(r.public){
         const half=20+4*name.length+2*(name.match(/[^\x00-\x7F]/g)?.length||0);
@@ -455,6 +463,7 @@ export class Friends{
     if(now-(this.lastMap||0)>128){this.lastMap=now;this.updateMap(now)}
   }
   cleanup(){
+    this.gestures.reset();
     this.chat?.dispose();this.chat=null;
     this.waiting=null;
     for(const {label} of this.records.values())label.remove();

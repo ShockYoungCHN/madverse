@@ -26,6 +26,7 @@ const scene=new T.Scene(),light={solid:new T.ShaderMaterial(),u:{},sun:new T.Vec
 const game={world,scene,light,life:{people:new People(scene,world,light)}};
 const {x,z}=PLACES[0],spawn={x,z,foot:world.floor(x,z),yaw:359,mode:'walk'};
 const state={...spawn,z:z-3},player={forward:0,side:0};
+Object.assign(game,{state,player});
 const camera=new T.PerspectiveCamera();
 camera.position.set(x,spawn.foot+1.71,z-3);
 camera.lookAt(x,spawn.foot+1.71,z);
@@ -36,7 +37,8 @@ globalThis.innerWidth=900;globalThis.innerHeight=600;
 globalThis.location=new URL('file:///game.html');
 globalThis.document={
   querySelector:()=>({classList:{toggle(){}},querySelector:()=>({}),setAttribute(){}}),
-  getElementById:()=>({addEventListener(){},append(){}}),
+  getElementById:()=>({addEventListener(){},append(){},querySelector:()=>({}),classList:{toggle(){}},
+    setAttribute(){},removeAttribute(){}}),
   createElement:()=>({style:{setProperty(){}},remove(){}})
 };
 const atlas={setPeers(all){this.peers=all}};
@@ -70,6 +72,7 @@ crowd[0][2]=1;
 publish(crowd.toReversed());
 assert.deepEqual(visible().map(r=>r.seat),[18]);
 assert(visible()[0].actor.wave>0);
+assert.equal(ui.gestures.reply,'wave');
 assert.deepEqual(labels(),[room.peers.get('18').name+' +7 · Waving']);
 crowd[0][1]={...spawn,x:x+1};
 publish(crowd);
@@ -78,6 +81,27 @@ assert.equal(labels().length,2);
 draw(true);
 assert.equal(visible().length,2);
 assert.deepEqual(labels(),[]);
+
+// Move apart and rejoin. Leave no stale invitation when a dancer stops.
+publish([]);
+assert(!ui.gestures.reply);
+const active=crowd.slice(1);
+publish(active);
+const dancer=room.peers.get('16'),snacking=room.peers.get('15');
+snacking.snack={kind:'cone',bite:0};
+dancer.dance={kind:'twist',started:now};
+publish(active.toReversed());
+assert.equal(ui.gestures.reply,'twist');
+assert.deepEqual(visible().map(r=>r.seat),[16]);
+assert.match(labels()[0],/Dancing/);
+dancer.dance=null;
+publish(active);
+assert(!ui.gestures.reply);
+assert.deepEqual(visible().map(r=>r.seat),[15]);
+publish([[16,{...spawn,x:x+32}]]);
+dancer.dance={kind:'groove',started:now};
+publish([[16,{...spawn,x:x+32}]]);
+assert(!ui.gestures.reply,'distant dance disrupted local controls');
 
 // The same location is deck in summer and open water in fall. Changing
 // local settings needs no new packet and must retain the other map pin.

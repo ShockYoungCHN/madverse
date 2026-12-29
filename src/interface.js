@@ -98,6 +98,7 @@ function controls(touch){
     ${line('Change mode','Tap a travel icon')}
     ${line('Find a landmark','Tap the minimap')}
     ${line('Invite friends','Tap the two people')}
+    ${line('Wave or dance','Tap the hand or Friends → Gestures')}
     ${line('Enter or leave','Tap the door prompt')}
     ${line('Sit or stand','Tap the chair prompt')}
     ${line('Pool in Der Stiftskeller','Tap Play pool')}
@@ -122,6 +123,7 @@ function controls(touch){
     ${line('Map / photo',key('M')+' / '+key('P'))}
     ${line('Launch or land a drone',key('U'))}
     ${line('Friends / wave',key('V')+' / '+key('Y'))}
+    ${line('Gestures / respond',key('N'))}
     ${line('Enter or leave a building',key('Enter'))}
     ${line('Sit down or stand up',key('X'))}
     ${line('Pool in Der Stiftskeller',key('U'))}
@@ -154,6 +156,7 @@ export function page(key,{origin,settings,audio,touch,area,character,race}){
       <p class="note">${worldPrivacy}</p>
       <button class="primary" data-do="join-world">${icon('UsersRound')}Join campus</button>
       <button class="room-plain" data-do="dismiss">Cancel</button>`];
+    case 'gestures':return ['Gestures','<section id="gestures"></section>'];
     case 'friends':return ['Friends','<section id="friends"></section>'];
     case 'character':return ['Your player',characterPanel(character)];
     case 'activities':return ['Activities',activityPanel()];
