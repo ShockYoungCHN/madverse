@@ -35,7 +35,7 @@ export const academicDoors = {
   39015619:[-816.929,288.649,0], // 445 Henry Mall
   39015620:[-817.78,344.45,3], // Genetics–Biotech
   '-2071317':[-538.05,691.15,1], // Weeks Hall
-  37862323:[-1548.65,-189.913,13], // Goodnight Hall
+  37862323:[-1515.15,-194.711,11], // Goodnight Hall
   37748615:[-1943.6,72.484,1], // Walnut Greenhouse
   107463323:[-2433.861,-60.73,23], // Health Sciences
   38019749:[-1314.15,170.0,1], // Horse Barn
@@ -45,7 +45,7 @@ export const academicDoors = {
   38953059:[-937.8,61.45,0], // Soils Building
   39201161:[-245.31,352.203,5], // Lathrop Hall
   37749302:[-225.716,-25.21,0], // Hasler Lab
-  37722267:[-1372.7,153.7,2], // Livestock Lab
+  37722267:[-1377.7,153.662,2], // Livestock Lab
   60320800:[-922.67,427.351,7], // Materials Science
   39015616:[-750.711,276.65,3], // McArdle Building
   38263351:[-1351.75,266.3,12], // Meat Science Lab
@@ -92,7 +92,7 @@ export const academicDoors = {
   37691885:[-1459.25,149.75,0], // Army ROTC
   38342302:[-2228.355,260.29,12], // Forest Products Lab
   38311314:[-1760.77,256.7,22], // Veterinary Diagnostics
-  103321356:[-852.6,877.05,4], // Air Force ROTC
+  103321356:[-861.331,884.286,4], // Air Force ROTC
   38855860:[-954.8,187.444,28], // Microbial Sciences
   175079855:[-2527.621,-102.91,32], // Medical Research
   107463303:[-2726.75,69.1,12], // Children’s Hospital
@@ -102,6 +102,6 @@ export const academicDoors = {
   173506603:[-880.65,322.396,7], // Biochemical Sciences
   174188355:[-2300.1,-72.1,1], // Cooper Hall
   484383229:[162.71,400.658,7], // Hamel Music Center
-  490171328:[-1526.8,75.15,1], // Meat Science Discovery
+  490171328:[-1519.91,75.242,1], // Meat Science Discovery
   '-17899257':hospital, // Veterinary North
 };

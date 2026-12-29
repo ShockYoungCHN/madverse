@@ -1,5 +1,6 @@
 // Run with node tests/district-geometry.mjs. Geometry, doorway projection
 // and pedestrian continuity. No renderer, external data or GPU required.
+import {checkAcademicWalks} from './academic-walks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -251,4 +252,5 @@ for(const [id,x,z,dx,dz] of [
 }
 checkHeights(w,community);
 checkChildrens(w,medical);
+checkAcademicWalks(w);
 console.log({count,doors,budget,walked,treads});
