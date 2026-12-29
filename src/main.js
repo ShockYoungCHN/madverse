@@ -8,6 +8,7 @@ import {Fishing} from './fishing.js';
 import {tripStop} from './fishing-trip.js';
 import {decorate,icon,$,all,showPage} from './interface.js';
 import {PLACES} from './places.js';
+import {shoreName} from './waterfront-place.js';
 import {dist,closest} from './geo.js';
 import {Friends} from './room-ui.js';
 import {worldAvailable,worldEndpoint} from './world.js';
@@ -573,9 +574,11 @@ function target(p){
   if(p&&!p.bird)toast((endTrial?'Course ended · Route to ':'Follow the route to ')+p.name,3000,'Navigation')
 }
 function areaName(nearest,distance,{x,z,mode}=state){
-  if(distance<Math.max(39,nearest.radius*1.51))return nearest.name;
   const w=game.world;
-  if(isAfloat(mode)||w.deck(x,z)||mode==='drone'&&w.onWater(x,z))return 'Lake Mendota';
+  const shore=shoreName(w,x,z,mode);
+  if(shore)return shore;
+  if(distance<Math.max(39,nearest.radius*1.51))return nearest.name;
+  if(w.deck(x,z))return 'Lake Mendota';
   let best=24,name='';
   for(const r of w.roadsGrid.get(x,z)){
     if(!r[3]||r[0]===7)continue;

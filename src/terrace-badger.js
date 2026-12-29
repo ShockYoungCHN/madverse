@@ -375,7 +375,9 @@ function head(b){
 
 // Local -Z faces the lakefront path. Keep the base embedded on the slope.
 export function terraceBadger(b,w){
-  const x=92,z=12.5,y=w.altitude(x,z);
+  // Well Red sits east of Lakefront Green beside the steps to the
+  // Classroom (OSM node 5444472571, Alumni Park map stop 7).
+  const x=117.57,z=14.77,y=w.altitude(x,z);
   b.at(x,y,z,-.65);
   w.circle(x,z,.65,'monument');
   books(b);
