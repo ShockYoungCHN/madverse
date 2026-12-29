@@ -5,7 +5,7 @@ import {appendFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const suites={
-  rooms:{node:'rooms friends world-avatars room-profiles player-profile'},
+  rooms:{node:'rooms friends world-avatars room-profiles player-profile presence room-activities room-snack'},
   chat:{browser:'chat-bubbles'},
   pool:{node:'pool-sim pool-opponent',browser:'pool-view'},
   lake:{node:'regatta regatta-log regatta-marks sailing sailing-geometry sailing-traffic fishing-sim fishing-view fishing-water',
@@ -19,7 +19,7 @@ const suites={
     browser:'ray-shaders facade-fallback'},
   roads:{node:'roadside roadside-signals life-traffic'},
   shaders:{browser:'ray-shaders'},
-  indoors:{node:'dining-doors indoor indoor-stairs running',browser:'indoor-layout'},
+  indoors:{node:'dining-doors indoor indoor-stairs running snack-life',browser:'indoor-layout'},
   foliage:{node:'tree-view',browser:'leaf-lighting ray-shaders'},
   visitors:{node:'visitor-arrival visitor-wardrobe visitor-cast visitor-attention visitor-accessories visitor-reflections visitor-lens world-avatars characters',
     browser:'visitor-grip'}
@@ -35,7 +35,7 @@ const rules=[
   [/^(server\/go\/|\.dockerignore$)/, 'world'],
   [/^(server\/(local\.mjs|meeting\.js|site\.js)$|drizzle\/|scripts\/build-rooms\.mjs$|vite\.rooms\.config\.js$)/, 'rooms'],
   // The Go world mirrors the profile, character, wire and floor definitions.
-  [/^src\/profile\.js$/, 'world rooms'],
+  [/^src\/(profile|presence)\.js$/, 'world rooms'],
   [/^src\/characters\.js$/, 'world rooms visitors travel rides'],
   [/^src\/world\.js$/, 'world rooms entry'],
   [/^src\/room-wire\.js$/, 'world rooms travel rides layout'],

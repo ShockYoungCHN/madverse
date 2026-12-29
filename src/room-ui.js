@@ -27,7 +27,7 @@ function rosterCard(id,person,canMeet=false){
 const worldPage=`<strong>Public campus</strong>
   <p class="note room-privacy">${worldPrivacy}</p>
   ${action('world','Play online','UsersRound','primary')}`;
-const sharing=`<p class="note room-privacy">Anyone with the invitation can join. Players see your nickname, character, location and waves. Use a nickname you’re happy to share.</p>
+const sharing=`<p class="note room-privacy">Anyone with the invitation can join. Players see your nickname, character, location, gestures and anything you hold. Use a nickname you’re happy to share.</p>
   <label class="rtc-option"><input type="checkbox" name="direct">
     <span><strong>Direct connection</strong><small>Optional. Faster movement when both friends enable it. WebRTC may reveal your network address to peers and Cloudflare’s connection service.</small></span>
   </label>`;

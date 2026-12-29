@@ -2,6 +2,7 @@ import {sessionToken,CODE,PEER,ROOM_SIZE,validSample,validSignal,sample,ROOM_PAT
 import {FriendMotion} from './room-motion.js';
 import {RoomLink} from './room-link.js';
 import {blankProfile,validProfile} from './profile.js';
+import {activityCode,checkActivity,receiveActivity,validActivity} from './presence.js';
 
 const host='https://autumn-in-madison.sapphirewombat7.chatgpt.site';
 export function roomEndpoint(location){
@@ -61,21 +62,37 @@ export class FriendRoom{
     return sample(++this.seq,state,player,interior,this.greeting,paused||document.hidden,this.direct,fishing)
   }
   send(){
-    if(this.closed||this.status!=='live'||!this.peers.size&&!this.profile)return;
+    const now=performance.now();
+    for(const peer of this.peers.values())if(peer.dance)checkActivity(peer,null,now);
+    if(this.closed||this.status!=='live'||!this.peers.size&&!this.profile&&this.activity===undefined)return;
     const input=this.read(),next=input.profile;
     // Profiles use room snapshots even when every pose travels directly.
     // Old workers omit the profile map and stay on the normal poll cycle.
     if(!this.pending&&this.profile&&next&&
        (next.name!==this.profile.name||next.character!==this.profile.character)&&validProfile(next))this.schedule(0);
-    if(!this.peers.size)return;
-    const now=performance.now(),s=this.frame(input);
+    if(!this.peers.size&&!this.activity&&!input.snack&&!input.dance)return;
+    const s=this.frame(input);
     if(!validSample(s))return;
+    const code=this.activity===undefined?0:activityCode(input,s,now,this);
+    if(!this.pending&&this.activity!==undefined&&(code!==this.activity||this.activityPending))this.schedule(0);
+    if(!this.peers.size)return;
     // Wake the slower transport when a stationary avatar suddenly moves
     // or changes mode, without delaying its next poll on every frame.
     if(!this.pending&&this.fast<this.peers.size&&now-this.lastPost>=160&&
        this.posted&&(!active(this.posted)&&active(s)||s[5]!==this.posted[5]||
        s[8]!==this.posted[8]||s[9]!==this.posted[9]||s[12]!==this.posted[12]))this.schedule(0);
     if(!this.direct||!this.connections.size)return;
+    // Keep poses numeric for legacy peers. A lost optional update is
+    // repaired by the next normal HTTPS snapshot, even in a direct room.
+    if(this.activity!==undefined)for(const link of this.connections.values()){
+      if(link.open&&code!==(link.sentActivity??0)&&
+         link.send(JSON.stringify({seq:s[0],activity:code}))!==false){
+        link.sentActivity=code;
+        // A short hold + clear can finish before the first HTTPS write.
+        // Confirm even an apparently unchanged value if a direct peer saw it.
+        if(code!==this.activity||this.activityPending)this.activityPending=s[0]
+      }
+    }
     if(now-this.lastSend<950&&this.previous&&s.every((n,i)=>!i||n===this.previous[i]))return;
     const text=JSON.stringify(s);
     this.previous=s;this.lastSend=now;
@@ -103,8 +120,15 @@ export class FriendRoom{
     const map=snapshot.profiles;
     this.profile=map&&typeof map==='object'&&!Array.isArray(map)?
       profile(map[this.id])??blankProfile:undefined;
+    const actions=snapshot.activities;
+    const supported=actions&&typeof actions==='object'&&!Array.isArray(actions);
+    this.activity=supported?(validActivity(actions[this.id])?actions[this.id]:0):undefined;
     for(const [id,seat,age,frame] of snapshot.members){
-      if(this.id===id){this.seat=seat;continue}
+      if(this.id===id){
+        this.seat=seat;
+        if(supported&&frame[0]>=this.activityPending)this.activityPending=0;
+        continue
+      }
       seen.add(id);
       let peer=this.peers.get(id);
       if(!peer){
@@ -115,13 +139,22 @@ export class FriendRoom{
       Object.assign(peer,identities[seat],{seat,age,
         name:custom?.name||identities[seat].name,character:custom?.character||undefined});
       peer.motion.receive(frame,now,false,age);
+      receiveActivity(peer,supported?actions[id]??0:0,now,frame[0]);
+      checkActivity(peer,frame,now);
       if(!this.direct||!frame[11]||age>10000){
         this.disconnect(id);continue
       }
       let link=this.connections.get(id);
       if(!link){
         link=new RoomLink({remote:id,iceServers:this.iceServers,
-          receive:s=>peer.motion.receive(s,performance.now(),true),
+          receive:s=>{
+            const at=performance.now();
+            peer.motion.receive(s,at,true);
+            checkActivity(peer,s,at)
+          },
+          activity:(code,seq)=>{
+            if(this.activity!==undefined)receiveActivity(peer,code,performance.now(),seq)
+          },
           send:s=>{
             if(this.closed||this.connections.get(id)!==link)return;
             this.outgoing=this.outgoing.filter(m=>m[0]!==id);
@@ -157,7 +190,10 @@ export class FriendRoom{
     let delay=1700;
     try{
       if(!validSample(frame))throw Error('No current position');
+      const code=activityCode(input,frame,performance.now(),this);
+      if(this.activity!==undefined&&code!==this.activity)this.activityPending=frame[0];
       const body=JSON.stringify({code:this.code,token:this.token,profile:profile(input.profile),
+        activity:(this.activityPending||this.status==='joining'&&code)?code:undefined,
         frame,outgoing,listen:this.direct?this.since:undefined});
       const r=await fetch(this.endpoint,{method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',
         signal:controller.signal,cache:'no-store'});
@@ -183,7 +219,7 @@ export class FriendRoom{
       delay=Math.min(8500,350*2**Math.min(5,this.attempts));
       if(this.attempts>=3){
         for(const id of this.connections.keys())this.disconnect(id);
-        this.peers.clear();this.fast=0;this.profile=undefined
+        this.peers.clear();this.fast=0;this.profile=this.activity=undefined
       }
     }finally{
       clearTimeout(timer);this.pending=null;
@@ -197,7 +233,7 @@ export class FriendRoom{
     clearInterval(this.clock);clearTimeout(this.timer);
     this.pending?.abort();
     for(const link of this.connections.values())link.close();
-    this.connections.clear();this.peers.clear();this.outgoing.length=0;this.fast=0;this.profile=undefined;
+    this.connections.clear();this.peers.clear();this.outgoing.length=0;this.fast=0;this.profile=this.activity=undefined;
     this.change(this)
   }
   leave(beacon=false){

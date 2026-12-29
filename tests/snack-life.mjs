@@ -73,11 +73,12 @@ function finish(){
 globalThis.Image=Art;
 globalThis.MENDOTA_FILES={'art/snack/pantry.webp':'data:image/webp,inline'};
 try{
-  assert.equal(snack.active,false);
+  assert.equal(snack.active,false);assert.equal(snack.presence,undefined);
   assert.equal(snack.key,null);assert(!snack.taste());
   assert(!render()&&!snack.hold('book-store/tee')&&!snack.hold('canes/box',0));
   assert.equal(requests.length,0);
   assert(snack.hold({key:'stiftskeller/tap'}));
+  assert.deepEqual(snack.presence,{kind:'beer',bite:0});
   await waitForArt(1);
   assert(requests[0].url.startsWith('blob:'));
   const coat=snack.paint,interim=disposal(coat.u.pantry.value);
@@ -115,6 +116,7 @@ try{
   assert.equal(coat.u.outsideMap.value,game.light.u.outsideMap.value);
   assert.equal(coat.u.meter.value,1.1);
   assert(snack.taste());assert(snack.busy);assert(!snack.taste());
+  assert.deepEqual(snack.presence,{kind:'beer',bite:1});
   assert(!render(.48,hidden));assert.equal(snack.rig.age,0);
   assert(render(.38));const age=snack.rig.age;
   assert(render(.29,photo));assert.equal(snack.rig.age,age);
@@ -122,7 +124,9 @@ try{
   finish();assert(snack.active);assert.equal(snack.rig.remaining,3);
   assert.equal(coat.u.drained.value,.25);
   assert(snack.hold('stiftskeller/tap',2));assert.equal(snack.rig.remaining,2);
+  assert.deepEqual(snack.presence,{kind:'beer',bite:1});
   assert(snack.taste());assert(snack.hold('canes/box'));
+  assert.deepEqual(snack.presence,{kind:'tender',bite:0});
   assert.equal(snack.key,'canes/box');assert(!snack.busy);
   assert.equal(clear(),1);assert.equal(ale(),1);assert.equal(target(),1);
   assert.equal(coat.shadow,null);assert.equal(coat.u.snackMap.value,null);
@@ -134,7 +138,7 @@ try{
     render(1/32);crumbs||=snack.effect.mesh.visible;empty||=!snack.rig.loaded
   }
   assert(crumbs&&empty&&snack.rig.loaded);assert.equal(snack.rig.remaining,3);
-  assert(snack.taste(true));finish();assert(!snack.active);
+  assert(snack.taste(true));finish();assert(!snack.active);assert.equal(snack.presence,undefined);
   assert.equal(crumb(),1);assert.equal(crumbPaint(),1);
   assert(snack.hold('peets/havana'));
   assert(render());assert(snack.effect.mesh.visible);

@@ -85,20 +85,3 @@ func (w *world) handleProfile(p *player, data []byte) bool {
 	}
 	return true
 }
-
-// Usually a peer stays in the same slot. If distance sorting changes, check
-// by seat instead. A seat returning to range gets its current profile again.
-func (v *view) profileAt(slot, id int) *profile {
-	if v.nearby[slot].id == id {
-		return v.nearby[slot].profile
-	}
-	for i := range v.nearby {
-		if v.nearby[i].id == 0 {
-			break
-		}
-		if v.nearby[i].id == id {
-			return v.nearby[i].profile
-		}
-	}
-	return nil
-}

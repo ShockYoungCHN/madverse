@@ -143,7 +143,7 @@ function optionRow(name,sub,action,enabled){
 function pauseRow(name,action,image){
   return `<button class="pause-item" data-do="${action}">${icon(image)}${name}${icon('ChevronRight',17)}</button>`
 }
-export const worldPrivacy='Nearby players see your nickname, character, location, activity and waves. Campus chat is public. Keep personal details private.';
+export const worldPrivacy='Nearby players see your nickname, character, location, activity and anything you hold. Campus chat is public. Keep personal details private.';
 export function page(key,{origin,settings,audio,touch,area,character,race}){
   switch(key){
     case 'regatta':return [race.run.course.name,race.info()];

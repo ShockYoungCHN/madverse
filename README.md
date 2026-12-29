@@ -168,7 +168,9 @@ The opening screen shows **Not available** when the [public world server](#host-
 | --- | --- |
 | ![Play solo and disabled Play online with Not available](docs/screenshots/online-unavailable.jpg) | ![Play solo and enabled Play online](docs/screenshots/play-online.jpg) |
 
-The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your nickname, character, position, activity, travel mode, pause state and waves. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
+The roster shows the total online and up to 100 other players within 185 m, either outdoors or in the same interior. A group of 20 can gather at one landmark. People at the exact same point share an avatar and a count until they move apart. If someone stands on a dock hidden by your pier settings, the map keeps their pin and the roster shows **Different pier layout**. If more than 100 players are nearby, the closest take priority. Walk up to someone and press **Y** to wave. Choose **Go offline** to disconnect. Nearby players can see your nickname, character, position, activity, travel mode, pause state, waves and what you’re holding. Public play uses the server only. Progress, traffic, sunlight and pedestrians stay local.
+
+When both players and the server support it, take out an order with **I** and a nearby friend can see it in your hand. Press **Space** to take a bite or a sip. Press **K** to put it away. Friends see the kind of food or drink and the gesture. Your bag, balance, purchase history and age confirmation stay on your device. Different flavors can share a model.
 
 Press **/** or tap the speech bubble to open **Campus chat**. Press **Enter** to send, then **Esc** to return to the game. New messages briefly appear in the corner, and a bubble follows a visible speaker above their name. The chat button shows how many messages are unread. Select a preview to reply or dismiss it with the ×. Muting hides that player’s messages and bubbles. Everyone connected to the same public campus can read them, even inside other buildings or beyond 185 m. Keep personal details and invitation codes private. Use **Mute** beside a message to hide that player’s messages for the connection.
 
@@ -186,7 +188,7 @@ Opening an invite link sets a nearby starting point, travel mode, light and pier
 
 On the lake, each sailor can adjust their own sail, rudder and weight. **Meet** places you nearby in clear water. Arriving from land puts you in a boat. A player already on the water keeps their kayak or dinghy.
 
-Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name appears when you leave the nickname blank. Your nickname, character, in-game location, travel mode, activity, pause state and waves are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
+Anyone with the link can use a free seat. Create a fresh room if a link is shared too widely. A bird name appears when you leave the nickname blank. Your nickname, character, in-game location, travel mode, activity, pause state, waves and what you’re holding are shared with the room. Each device runs its own campus simulation and keeps its own progress. Traffic, pedestrians and sunlight can differ between screens.
 
 Multiplayer is optional. The client contacts the private room service only after you choose to create or join a room. The service retains the latest movement update per seat. A silent seat expires after 30 seconds and expired records are cleared on later requests. **Direct connection** uses a WebRTC data channel when both players opt in. This can reveal network addresses to the other player and Cloudflare’s connection service. Otherwise updates go through HTTPS and motion can lag. Private rooms have no chat, microphone or webcam access.
 
@@ -290,6 +292,8 @@ The server assigns temporary IDs, validates movement against the limits in `src/
 
 The first public snapshot advertises profile support with a `profiles` map. Updated clients send their optional nickname and character separately from movement. Changes and resets are sent to nearby players, including stationary ones. The public server holds the latest choice only for the life of that connection. Private room overrides expire with the seat. Apply `drizzle/0001_room_profiles.sql` before switching to the new room worker.
 
+Support for shared food is negotiated separately through an optional `activities` map. The public server only receives changes to the activity code. Private room updates include the code when the activity changes. Apply `drizzle/0002_room_activities.sql` after the profile migration before updating the room worker. Clients on older servers still support the previous features. Release the public Go service manually during a quiet period. Replacing it disconnects active players.
+
 Public chat shares the world socket. The server supplies the sender ID and allows one message per connection every two seconds and ten messages per second across the whole campus. Each connection has space for 16 pending messages. A slow connection may miss messages so movement can keep updating. Chat has no server-side moderation or persistent accounts.
 
 To test capacity, start a dedicated server with the default origin policy and run these commands from `server/go` using Go 1.26. The load client uses loopback only. The `-chat` option checks that a broadcast reaches every connection while players move. The group check expects each player to receive all 19 others. The two larger scenarios send 10 updates per second from 512 players for 15 seconds with up to 100 neighbors per client. The final run puts everyone within range of one another.
@@ -369,6 +373,9 @@ node tests/terrace-friends.mjs
 node tests/pocket.mjs
 node tests/snack-fit.mjs
 node tests/snack-life.mjs
+node tests/room-snack.mjs
+node tests/presence.mjs
+node tests/room-activities.mjs
 node tests/snack-sound.mjs
 node scripts/menu-guide.mjs --check
 node tests/waterfront.mjs

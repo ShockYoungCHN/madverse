@@ -178,12 +178,15 @@ func TestProfileCrowd(t *testing.T) {
 	data := []byte(`{"profile":{"name":"` + strings.Repeat("𠀀", 20) + `","character":"m20"}}`)
 	p := w.join(nearbyLimit + 1)
 	w.move(p, poseAtHeight(1, frame[1], frame[2], frame[3], frame[8]))
+	now := time.Now()
 	for range nearbyLimit {
 		q := w.join(nearbyLimit + 1)
 		w.move(q, frame)
 		w.handleProfile(q, data)
+		// Stress the encoder with every field at maximum width, even
+		// though normal fishing poses cannot simultaneously dance.
+		q.activity, q.danceUntil = activityLimit, now.Add(6*time.Second)
 	}
-	now := time.Now()
 	w.broadcast(now)
 	b := queuedPacket(t, p.out)
 	// Older browsers check WebSocket message.length in UTF-16 units.
@@ -192,22 +195,24 @@ func TestProfileCrowd(t *testing.T) {
 		t.Fatalf("legacy client would disconnect at %d characters", n)
 	}
 	var packet struct {
-		Nearby   [][2]json.RawMessage
-		Profiles map[string]profile
+		Nearby     [][2]json.RawMessage
+		Profiles   map[string]profile
+		Activities map[string]uint16
 	}
 	if json.Unmarshal(b, &packet) != nil || len(packet.Nearby) != nearbyLimit || len(packet.Profiles) != nearbyLimit {
 		t.Fatal("crowd lost seats or profiles")
 	}
 	for _, row := range packet.Nearby {
 		v, err := decode(row[1])
-		if err != nil || !slices.Equal(v, frame) || packet.Profiles[string(row[0])].Character != "m20" {
-			t.Fatal("movement row or profile changed")
+		if err != nil || !slices.Equal(v, frame) || packet.Profiles[string(row[0])].Character != "m20" ||
+			packet.Activities[string(row[0])] != activityLimit {
+			t.Fatal("movement row, activity or profile changed")
 		}
 	}
 	w.broadcast(now.Add(5 * time.Second))
 	next := queuedPacket(t, p.out)
-	if strings.Contains(string(next), `"profiles"`) {
-		t.Fatal("steady-state snapshot repeated the full profiles")
+	if strings.Contains(string(next), `"profiles"`) || strings.Contains(string(next), `"activities"`) {
+		t.Fatal("steady-state snapshot repeated optional fields")
 	}
 	t.Logf("100 profiles: %d UTF-16 units, %d bytes. Next snapshot: %d bytes", n, len(b), len(next))
 }
@@ -267,7 +272,7 @@ func TestSocketProfile(t *testing.T) {
 	if err := c.ReadJSON(&first); err != nil || first.Self != sender.id || string(first.Profiles) != "{}" || len(first.Nearby) != 0 {
 		t.Fatalf("missing capability: %+v, %v", first, err)
 	}
-	for _, data := range []string{campusProfile, `{"chat":"Hi"}`} {
+	for _, data := range []string{campusProfile, `{"activity":257}`, `{"chat":"Hi"}`} {
 		if err := c.WriteMessage(websocket.TextMessage, []byte(data)); err != nil {
 			t.Fatal(err)
 		}
@@ -279,6 +284,12 @@ func TestSocketProfile(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("offscreen chat missing")
+	}
+	w.mu.Lock()
+	activity := sender.activity
+	w.mu.Unlock()
+	if activity != 257 {
+		t.Fatal("socket lost held item")
 	}
 	w.handleProfile(sender, []byte(`{"profile":{"name":"","character":"m20"}}`))
 	w.chat(sender, []byte(`{"chat":"Again"}`), time.Now().Add(3*time.Second))

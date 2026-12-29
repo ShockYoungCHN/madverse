@@ -201,7 +201,7 @@ func (w *world) readLoop(conn *websocket.Conn, p *player) string {
 			return "rate_limit"
 		}
 		if bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
-			if !w.handleProfile(p, data) {
+			if !w.handleProfile(p, data) && !w.handleActivity(p, data, now) {
 				w.chat(p, data, now)
 			}
 			continue

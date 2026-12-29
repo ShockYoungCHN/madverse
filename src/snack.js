@@ -24,6 +24,8 @@ export class Snack{
     this.ready=Promise.resolve(false)
   }
   get active(){return !!this.model}
+  // Only the visible serving and its last successful bite leave this view.
+  get presence(){return this.active?{kind:this.model.info.kind,bite:this.bite}:undefined}
   get key(){return this.model?.info.key??null}
   get busy(){return this.active&&this.rig.busy}
   hold(item,remaining){
@@ -44,6 +46,7 @@ export class Snack{
     this.paint??=new SnackPaint(this.game,this.rig);
     this.ready=this.paint.ready;
     const order=this.model=serving(info);
+    this.bite=0;
     this.rig.select(info,order.spec,count);
     this.paint.hold(order);
     this.scene.add(mesh('Held '+info.key,order.opaque,this.paint.paint));
@@ -59,6 +62,7 @@ export class Snack{
   }
   taste(last=false){
     if(!this.active||!this.rig.taste(!!last,!!this.game.settings?.reduce))return false;
+    this.bite=this.bite%255+1;
     this.sound??=new SnackSound(this.game.audio);
     this.sound.arm(this.rig);
     return true

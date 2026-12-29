@@ -7,6 +7,7 @@ import {Footprints} from './life-shadows.js';
 import {animateStudent,reachTarget,shoulderPoint} from './people.js';
 import {Vehicles,pedals,spindle,crankHeight} from './room-vehicles.js';
 import {Angler} from './room-angler.js';
+import {SharedSnacks,finishSnack,dropSnack} from './room-snack.js';
 import {Controller} from './drone-controller.js';
 import {bridgeFloor} from './park-bridge.js';
 import {visitorFor} from './life-visitor.js';
@@ -196,14 +197,21 @@ export class Company{
     if(actor.piloting){
       r.controller??=new Controller(this.game);
       r.controller.update(actor,s,dt,seated||!!chair,hand)
-    }
+    }else if(r.controller?.mesh.visible)r.controller.visible(false);
     wave(actor,since);
+    // Keep all nearby hands visible, even in a crowd. Beyond six metres
+    // follow the same per-frame budget as the full visitor mesh.
+    if(peer.snack&&mode==='walk'&&!s.fishing&&!s.piloting&&(d<6||quality&&d<19)){
+      this.snacks??=new SharedSnacks(this.game);
+      this.snacks.hold(r,peer.snack,time,hand)
+    }else if(r.snack)dropSnack(r);
     if(actor.visitor){
       const grip=actor.visitor.shader.uniforms.grasp.value;
       const closed=agent.ride||seated||s.fishing||s.piloting;
       grip.x=chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===-1?.831:.237;
       grip.y=(chair&&!s.piloting?.084:closed?.962:actor.walk?.grip===1?.831:.237)*(1-actor.wave);
-      actor.visitor.update(actor,grade)
+      actor.visitor.update(actor,grade);
+      if(r.snack)finishSnack(r)
     }
     if(mode==='recumbent'){entry.ride=true;entry.lowCycle=parts}
     if(!water&&d<72)this.shadows.place(floor,entry,actor);
@@ -212,6 +220,7 @@ export class Company{
   hide(id){
     const r=this.records.get(id);
     if(!r)return;
+    if(r.snack)dropSnack(r);
     r.hidden=true;r.actor.mesh.visible=r.parts.root.visible=false;
     if(r.boat)r.boat.root.visible=false;
     r.cast?.visible(false);r.controller?.visible(false)
@@ -220,6 +229,7 @@ export class Company{
     const r=this.records.get(id);
     if(!r)return;
     this.records.delete(id);
+    if(r.snack)dropSnack(r);
     r.actor.mesh.removeFromParent();
     r.parts.root.removeFromParent();
     r.actor.shader.dispose();r.actor.visitor?.shader.dispose();
@@ -231,7 +241,7 @@ export class Company{
   end(){this.shadows.flush()}
   dispose(){
     for(const id of this.records.keys())this.remove(id);
-    this.frames.dispose();
+    this.frames.dispose();this.snacks?.dispose();
     if(this.shadows instanceof IndoorShadows){this.shadows.dispose();return}
     const {day,afternoon,mesh,texture,tables}=this.shadows;
     mesh.removeFromParent();tables.mesh.removeFromParent();

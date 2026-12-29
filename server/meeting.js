@@ -1,20 +1,27 @@
 import {CODE,TOKEN,ROOM_PATH,TIMEOUT,validSample,validSignal} from '../src/room-wire.js';
 import {validProfile} from '../src/profile.js';
+import {activityLimit,danceMs,snackLimit,validActivity} from '../src/presence.js';
 
 // D1 provides an atomic batch even when two devices join the last open
 // seat at once. Occupied seats never move when a participant leaves.
 const seat=`WITH slots(n) AS (VALUES (0),(1),(2),(3))
-  INSERT INTO room_members(room,seat,peer,touched,sequence,frame,profile)
-  SELECT ?1,s.n,?2,?3,?4,?5,?6 FROM slots s
+  INSERT INTO room_members(room,seat,peer,touched,sequence,frame,profile,activity,dance_until)
+  SELECT ?1,s.n,?2,?3,?4,?5,?6,coalesce(?9,0),?10 FROM slots s
   LEFT JOIN room_members m ON m.room=?1 AND m.seat=s.n
   WHERE m.peer IS NULL OR m.peer=?2
   ORDER BY m.peer IS NULL,s.n LIMIT 1
   ON CONFLICT(room,seat) DO UPDATE SET touched=excluded.touched,
     sequence=excluded.sequence,frame=excluded.frame,
-    profile=CASE WHEN ?7=1 THEN excluded.profile ELSE room_members.profile END
+    profile=CASE WHEN ?7=1 THEN excluded.profile ELSE room_members.profile END,
+    activity=CASE WHEN ?9 IS NOT NULL OR room_members.activity>?11 OR room_members.dance_until<=excluded.touched
+      THEN excluded.activity ELSE room_members.activity END,
+    dance_until=CASE WHEN room_members.activity>?11 OR room_members.dance_until<=excluded.touched
+        OR (?9 IS NOT NULL AND room_members.activity<>excluded.activity)
+      THEN excluded.dance_until ELSE room_members.dance_until END
     WHERE room_members.peer=excluded.peer AND room_members.sequence<excluded.sequence
     AND room_members.touched<=excluded.touched-120
     AND (?8=1 OR (?7=1 AND room_members.profile IS NOT excluded.profile)
+      OR ?9 IS NOT NULL
       OR substr(room_members.frame,instr(room_members.frame,','))<>substr(excluded.frame,instr(excluded.frame,','))
       OR room_members.touched<=excluded.touched-6000)`;
 const signal=`INSERT INTO room_signals (room,sender,recipient,touched,signal)
@@ -65,17 +72,23 @@ export async function roomRequest(request,db,now=Date.now()){
       await query('DELETE FROM room_members WHERE room=? AND peer=?',room,peer).run();
       return reply(204)
     }
-    const {frame,outgoing,listen,profile}=data;
+    const {frame,outgoing,listen,profile,activity}=data;
     if(!validSample(frame)||profile!==undefined&&!validProfile(profile)||
+      activity!==undefined&&!validActivity(activity)||
       outgoing&&(!validSignal(outgoing)||outgoing[0]===peer)||
       listen!=null&&(!Number.isSafeInteger(listen)||listen<0))return reply(400);
     // Omitted profiles preserve existing seats. Two empty strings explicitly
     // restore the defaults. A stationary edit still follows the pose sequence.
     const custom=profile&&(profile.name||profile.character)?
       JSON.stringify({name:profile.name,character:profile.character}):null;
+    const allowed=activityLimit(frame);
+    // Null means no change. Reusing a wrapped dance token after expiry
+    // counts as a new gesture, even if the original row was never rewritten.
+    const code=activity>allowed?0:activity??null;
     const batch=[
       query('DELETE FROM room_members WHERE room=? AND touched<?',room,now-TIMEOUT),
-      query(seat,room,peer,now,frame[0],JSON.stringify(frame),custom,profile===undefined?0:1,outgoing?1:0)
+      query(seat,room,peer,now,frame[0],JSON.stringify(frame),custom,profile===undefined?0:1,outgoing?1:0,
+        code,code>snackLimit?now+danceMs:null,allowed)
     ];
     // Bound housekeeping work per request. Do not retain a trail of poses.
     if(frame[0]===1||Math.random()<.025){
@@ -83,7 +96,7 @@ export async function roomRequest(request,db,now=Date.now()){
       batch.push(query('DELETE FROM room_signals WHERE rowid IN (SELECT rowid FROM room_signals WHERE touched<? ORDER BY touched LIMIT 64)',now-18000))
     }
     if(outgoing)batch.push(query(signal,room,peer,outgoing[0],now,JSON.stringify(outgoing.slice(1)),frame[0]));
-    batch.push(query('SELECT peer,seat,frame,touched,profile FROM room_members WHERE room=? ORDER BY seat',room));
+    batch.push(query('SELECT peer,seat,frame,touched,profile,activity,dance_until FROM room_members WHERE room=? ORDER BY seat',room));
     if(listen!=null){
       batch.push(query('SELECT sender,signal,touched FROM room_signals WHERE room=? AND recipient=? AND touched>=?',room,peer,Math.max(listen,now-18000)))
     }
@@ -91,9 +104,12 @@ export async function roomRequest(request,db,now=Date.now()){
     const signals=listen==null?[]:result.pop().results;
     const members=result.pop().results;
     if(!members.some(m=>m.peer===peer))return reply(409,{reason:'full'});
-    const profiles={};
-    for(const m of members)if(m.profile)profiles[m.peer]=JSON.parse(m.profile);
-    return reply(200,{peer,now,profiles,members:members.map(m=>[m.peer,m.seat,Math.max(0,now-m.touched),JSON.parse(m.frame)]),
+    const profiles={},activities={};
+    for(const m of members){
+      if(m.profile)profiles[m.peer]=JSON.parse(m.profile);
+      if(m.activity&&(!m.dance_until||m.dance_until>now))activities[m.peer]=m.activity
+    }
+    return reply(200,{peer,now,profiles,activities,members:members.map(m=>[m.peer,m.seat,Math.max(0,now-m.touched),JSON.parse(m.frame)]),
       incoming:signals.map(s=>[s.sender,...JSON.parse(s.signal)])})
   }catch(error){
     // Surface deployment errors in the service logs. Never record an

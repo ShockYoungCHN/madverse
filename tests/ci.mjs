@@ -25,7 +25,7 @@ test('docs, films, Go, private rooms and packaging stay separate',()=>{
     assert.deepEqual(select([file]),{...none,world:true});
   for(const file of ['server/meeting.js','drizzle/0000_rooms.sql','src/friend-room.js']){
     const plan=select([file]);
-    includes(plan.node,'rooms friends room-profiles player-profile');
+    includes(plan.node,'rooms friends room-profiles player-profile presence room-activities room-snack');
     assert.deepEqual({...plan,node:''},none)
   }
   for(const file of ['scripts/standalone.mjs','tests/portable.mjs','scripts/package.mjs'])
@@ -33,7 +33,7 @@ test('docs, films, Go, private rooms and packaging stay separate',()=>{
 });
 
 test('shared paths select both sides; multiple inputs deduplicate work',()=>{
-  for(const file of ['src/room-wire.js','src/indoor-level.js','src/profile.js','src/redgym-plan.js','src/characters.js']){
+  for(const file of ['src/room-wire.js','src/indoor-level.js','src/profile.js','src/presence.js','src/redgym-plan.js','src/characters.js']){
     const plan=select([file]);
     assert.ok(plan.world,file);
     includes(plan.node,'rooms friends room-profiles')

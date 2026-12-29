@@ -263,6 +263,7 @@ async function prepare(startsInside=!!initialVisit){
       });
       friends=game.friends=new Friends({
         game,atlas,saveName,read:()=>({player,state,profile:playerProfile(settings),paused:view!=='game',interior:game.interior?.id,
+          snack:state.mode==='walk'&&!flying()&&!game.fishing?.busy?game.snack?.presence:undefined,
           fishing:game.fishing?.pose?.()}),toast,dismiss,popup,view:()=>view,
         travel:destination=>travel(destination,destination.mode)
       });
