@@ -21,6 +21,7 @@ import {labBase,arcade,underLab} from '../src/district-arcade.js';
 import {watersPoint} from '../src/district-waters-site.js';
 import {mills,chemistryId} from '../src/chemistry-site.js';
 import {morgridgePiers,levyPiers,alongJohnson,kronEntries,kronPositions} from '../src/district-ground.js';
+import {checkStrips} from './district-strips.mjs';
 import {checkChildrens} from './district-childrens.mjs';
 import {middletonId,entrance,lobby} from '../src/district-middleton-site.js';
 import {checkMiddleton} from './district-middleton.mjs';
@@ -88,6 +89,7 @@ for(const b of w.buildings){
     if(site){
       const tris=m.idx.length/3;
       budget[lod]+=tris;
+      checkStrips(id,m,lod);
       assert(tris>0&&tris<=[9800,2540,1500][lod],b[1]+' LOD '+lod+' '+tris);
       assert(m.tile.every(t=>t> -48||t< -59),b[1]+' tile collision');
       if(kronEntries[id]||id===37965212)

@@ -162,7 +162,7 @@ function groundWalls(m,p,base){
       rain(m,0,a,.783,first);
       if(m.buildingLod!==2){
         glazing(m,a-length-1,a-1,.784,4.32,.034,8,1,0x8c958e);
-        for(let j=0;j<8;j++)if(j%3!==1)face(m,a-1-(j+1)*length/8,a-1-j*length/8,.784,4.32,0x865838,ENAMEL,.064);
+        for(const [l,r] of [[0,1],[2,4],[5,7]])face(m,a-1-r*length/8,a-1-l*length/8,.784,4.32,0x865838,ENAMEL,.064);
         belt(m,a-length-1,a-1,3.318,3.357,.093,metal,ENAMEL);
         belt(m,a-length-1,a-1,4.32,4.414,.133,iron,ENAMEL)
       }
@@ -323,9 +323,9 @@ function research(m,p,y,front){
       face(m,0,a,first,high,clay,TERRACOTTA)
     }else{
       const count=Math.round(a/3.268),pitch=a/count;
+      face(m,0,a,first,high,clay,TERRACOTTA,0,.588);
       for(let j=0;j<count;j++){
         const x=pitch*j;
-        face(m,x,x+pitch,first,high,clay,TERRACOTTA,0,.588);
         glazing(m,x+pitch*.316,x+pitch*.684,first+.34,high-.262,.042,1,2,glass);
         if(!m.buildingLod)for(const u of [.316,.684])blade(m,x+pitch*u,.074,first+.277,high-.164,.128,bronze,ENAMEL)
       }

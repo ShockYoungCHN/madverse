@@ -102,12 +102,13 @@ function clinic(m,a,j,f,lod){
     for(const b of [4.11,8.45,12.69])face(m,0,a,b,b+1.42,brick,7,.051);
     return
   }
-  const wing=j===18||j===17;
+  const wing=j===18||j===17,apron=1.015;
+  face(m,0,a,f,f+.474,sill,CUT_STONE);
   for(let row=0;row<3;row++){
     const bottom=row?4.835+(row-1)*4.695:f,top=row===2?14.13:4.835+row*4.695;
-    const left=row?1.015:.474,right=row===2?.49:.429;
-    face(m,0,a,bottom,bottom+left,row===2?brick:sill,row===2?7:CUT_STONE);
-    face(m,0,a,top-right,top,row?brick:sill,row?7:CUT_STONE);
+    const left=row?apron:.474,right=row===2?.49:.429;
+    // One continuous band from the window head to the next sill.
+    face(m,0,a,top-right,top+(row===2?0:apron),row?brick:sill,row?7:CUT_STONE);
     for(let k=0;k<bays;k++){
       const x=k*pitch,r=Math.min(a,(k+1)*pitch),pier=row===2?.744:.238;
       if(!k)face(m,0,pier,bottom+left,top-right,brick,7);
