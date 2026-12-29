@@ -1,0 +1,14 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "watchPatterns": [
+      "/server/go/*.go",
+      "!/server/go/*_test.go",
+      "/server/go/go.mod",
+      "/server/go/go.sum",
+      "/server/go/Dockerfile",
+      "/server/go/.dockerignore",
+      "/railway.json"
+    ]
+  }
+}
