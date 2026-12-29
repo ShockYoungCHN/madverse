@@ -378,9 +378,26 @@ export class Friends{
     }
     this.atlas.setPeers?.(peers)
   }
+  projectChat(labels,camera,photo){
+    if(!this.chat)return;
+    const {state,drone,player}=this.game;
+    // Normally we see through our own eyes. The drone and chase camera
+    // also show the local avatar, including on an otherwise empty lake.
+    if(!photo&&(drone?.flying||state.mode==='sail'&&player.sail.chase)){
+      position.set(state.x,player.eye+.28,state.z);
+      const d=position.distanceTo(camera.position);
+      position.project(camera);
+      if(d>.7&&d<86&&position.z>0&&position.z<1&&Math.abs(position.x)<.89&&Math.abs(position.y)<.84){
+        labels.push({id:String(this.room.seat),self:true,
+          x:Math.round((position.x+1)*.5*innerWidth),y:Math.round((1-position.y)*.5*innerHeight)})
+      }
+    }
+    this.chat.project(labels)
+  }
   frame(camera,dt,time,q,photo){
     const r=this.room;
-    if(!r||r.closed||!r.peers.size)return;
+    if(!r||r.closed)return;
+    if(!r.peers.size){if(this.chat)this.projectChat([],camera,photo);return}
     const now=performance.now();
     const {state,interior}=this.read(),room=this.game.interior;
     this.company??=new Company(this.game,r.public?WORLD_NEARBY:ROOM_SIZE);
@@ -427,13 +444,14 @@ export class Friends{
           if(!label.hidden)label.hidden=true;
           continue
         }
-        labels.push({x:X,y:Y,half})
+        labels.push({id,x:X,y:Y,half})
       }
       if(label.hidden)label.hidden=false;
       label.style.transform='translate('+X+'px,'+Y+'px) translate(-50%,-100%)';
       setText(label,name)
     }
     this.company.end();
+    if(r.public)this.projectChat(labels,camera,photo);
     if(now-(this.lastMap||0)>128){this.lastMap=now;this.updateMap(now)}
   }
   cleanup(){

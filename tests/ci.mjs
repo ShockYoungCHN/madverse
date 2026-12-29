@@ -40,7 +40,7 @@ test('shared paths select both sides; multiple inputs deduplicate work',()=>{
   }
   const plan=select(['src/travel-speeds.js','src/world-chat.js','src/hud.css','tests/jump.mjs']);
   includes(plan.node,'jump guide riding-speeds player-profile');
-  includes(plan.browser,'launch-pad-dom vehicle-layout recumbent kayak');
+  includes(plan.browser,'launch-pad-dom vehicle-layout recumbent kayak chat-bubbles');
   for(const list of [plan.node,plan.browser])assert.equal(new Set(list.split(' ')).size,list.split(' ').length);
   assert.ok(!plan.film&&!plan.world&&!plan.portable);
   for(const file of ['src/main.js','src/runtime.js','index.html','vite.config.js','package-lock.json'])
