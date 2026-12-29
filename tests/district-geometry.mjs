@@ -12,6 +12,7 @@ import {building} from '../src/architecture.js';
 import {streetFrontages} from '../src/building-reveals.js';
 import {academicDoors} from '../src/directory-doors.js';
 import {rises} from '../src/district-roofs.js';
+import {apartments} from '../src/district-apartments.js';
 import {decks} from '../src/district-parking.js';
 import {districtStyles} from '../src/district-materials.js';
 import {labBase,arcade,underLab} from '../src/district-arcade.js';
@@ -21,6 +22,27 @@ import {morgridgePiers,levyPiers,alongJohnson,kronEntries,kronPositions} from '.
 import {checkChildrens} from './district-childrens.mjs';
 import {checkHeights} from './district-heights.mjs';
 import {gym,farm,upper,lower,lateral,henry,plaza} from '../src/district-climbs.js';
+
+// A buried footing stays hidden at every ground resolution. The two
+// ends alone can miss a dip at the diagonal or a coarse tile vertex.
+{
+  const slab=(height,p)=>{
+    const batch=new Batch();
+    const district={street:{get:()=>[]},altitude:height};
+    const b=[0,null,null,0,8,2,[p]];
+    apartments(batch,b,district,1,'heights');
+    return batch.tile.filter(t=>t===10).length/4
+  };
+  const rectangle=[-16,-16,-16,16,16,16,16,-16];
+  assert.equal(slab(()=>.5,rectangle),0);
+  assert.equal(slab(()=>-.2,rectangle),4);
+  assert.equal(slab((x,z)=>x===0&&z===16?-.2:.5,rectangle),1);
+  // At z=9 only the 16 m grid includes the low point in the edge.
+  assert.equal(slab((x,z)=>x===0&&z===0?-2:.5,[-16,9,-16,18,16,18,16,9]),1);
+  // x+z=16 crosses a coarse triangle at (8,8). Neither endpoint lies
+  // on a low part of that grid, and none of the finer cells meet it.
+  assert.equal(slab((x,z)=>x+z===16&&x*z===0?-.09:.5,[7,7,7,9,9,9]),1)
+}
 
 const load=name=>gunzipSync(readFileSync(new URL('../public/world/'+name+'.gz',import.meta.url)));
 const height=load('height');
