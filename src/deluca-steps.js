@@ -1,7 +1,6 @@
 // The ramp wall cuts off the upper flight on the west. The lower
 // flight turns the corner at a mitre with the side approach.
 import {CUT_STONE,ENAMEL,PAVING,STAIR} from './landmark-surfaces.js';
-import {shrubs} from './landmark-planting.js';
 import {bough} from './botany.js';
 import {random} from './geo.js';
 import {unit} from './mesh.js';
@@ -14,14 +13,14 @@ const distance=([x,z],[X,Z])=>Math.hypot(x-X,z-Z);
 
 // Adjacent nosings have different lengths. End every tread and riser
 // at the shared corner, including the small west-facing end of each.
-function course(m,p,q,h,last,apron){
+export function course(m,p,q,h,last,apron,drop=rise,going=run){
   for(let i=0;i<p.length-1;i++){
     const a=p[i],b=p[i+1],c=q[i+1],d=q[i];
-    const depth=apron ? .43 : rise,span=distance(a,b)/1.584;
+    const depth=apron ? .43 : drop,span=distance(a,b)/1.584;
     m.quad(xyz(a,h-depth),xyz(b,h-depth),xyz(b,h),xyz(a,h),shade,STAIR,span,.09);
     if(!last){
-      const y=h-rise;
-      m.quad(xyz(d,y),xyz(c,y),xyz(b,y),xyz(a,y),stone,apron?PAVING:STAIR,span,run/1.584)
+      const y=h-drop;
+      m.quad(xyz(d,y),xyz(c,y),xyz(b,y),xyz(a,y),stone,apron?PAVING:STAIR,span,going/1.584)
     }
     const bright=([x,z],[X,Z],v)=>[x+.013*(X-x),h+v,z+.013*(Z-z)];
     m.quad(bright(a,d,-.028),bright(b,c,-.028),bright(b,c,0),bright(a,d,0),cap,STAIR,span,.031)
@@ -112,6 +111,8 @@ function rampWall(m,lod){
     m.quad([0,f+.128,.135],[len,t+.128,.135],[len,t+.128,-.135],[0,f+.128,-.135],
       cap,CUT_STONE,len/1.323,1);
     for(const [u,y,s] of [[0,f,-1],[len,t,1]]){
+      // Only the two open ends are visible beyond sidewalk range.
+      if(lod&&(u||z!==291.95))continue;
       const h=s*.135;
       m.quad([u,y-2.017,h],[u,y-2.017,-h],[u,y+.128,-h],[u,y+.128,h],stone,CUT_STONE)
     }
@@ -157,8 +158,6 @@ function planting(m,w,lod){
   m.box(east,9.755,5.871,.316,.106,5.233,cap,CUT_STONE);
   m.box(east+1.437,9.755,8.295,2.573,.106,.289,cap,CUT_STONE);
   m.box(east+2.58,9.755,5.725,.293,.106,4.82,cap,CUT_STONE);
-  shrubs(m,w,east+1.27,7.419,1.395,3,.89,367,9.55);
-  shrubs(m,w,east+1.12,5.338,1.394,3,.958,134,9.55);
   m.at();
   westBed(m,w)
 }

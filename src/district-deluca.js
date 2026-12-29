@@ -3,6 +3,7 @@
 import {GLASS,ENAMEL,IRON_SASH,CUT_STONE} from './landmark-surfaces.js';
 import {blade,lobbyDoor} from './district-kit.js';
 import {level} from './deluca-site.js';
+import {babcockCourt} from './deluca-court.js';
 import {delucaSteps} from './deluca-steps.js';
 
 const cream=0xdacbb2,trim=0xe7d8bc,brick=0xf6ded0,metal=0xadaba4;
@@ -64,8 +65,7 @@ function west(m,len,h,lod){
   }
 }
 
-function doors(m,h,lod){
-  const x=4.58939;
+function doors(m,h,lod,x=4.58939){
   m.panel(x,2.468,.022,4.604,4.924,0x464849,ENAMEL);
   if(!lod)for(const dir of [-1,1]){
     const a=x+1.594*dir;
@@ -123,6 +123,17 @@ function south(m,len,h,lod){
 }
 
 function side(m,l,h,i,lod){
+  if(i===13)return doors(m,h,lod?2:0,l/2);
+  if(i===14||i===12){
+    const u=i===14?l-1.002:.899;
+    sash(m,u,.67,.073,1.443,3.64,2,4,lod);
+    sash(m,u,5.92,.074,1.445,h-6.88,2,13,lod);
+    if(i===12){
+      m.panel(5.079,9.85,.04,5.23,18.447,brick,7,2.031,7.19);
+      fin(m,2.092,.1,h-.066,.49,.249,lod?2:0)
+    }
+    return
+  }
   if(i===15)return south(m,l,h,lod);
   if(i===19)return west(m,l,h,lod);
   if(i===16){
@@ -148,7 +159,7 @@ function side(m,l,h,i,lod){
 
 export function delucaLobby(m,b,w,lod,top){
   const p=b[6][0],h=top-level;
-  for(let i=30;i<=38;i+=2){
+  for(let i=24;i<=38;i+=2){
     const x=p[i],z=p[i+1],dx=p[i-2]-x,dz=p[i-1]-z,len=Math.hypot(dx,dz);
     m.at(x,level,z,Math.atan2(dz,dx));
     m.panel(len/2,(h-4.2)/2,0,len,h+4.2,cream,CUT_STONE,len/1.3,(h+4.2)/1.3);
@@ -157,5 +168,7 @@ export function delucaLobby(m,b,w,lod,top){
   }
   m.at();
   delucaSteps(m,w,lod);
+  m.at();
+  babcockCourt(m,lod);
   m.at()
 }

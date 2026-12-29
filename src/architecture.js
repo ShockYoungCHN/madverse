@@ -263,7 +263,7 @@ export function building(m,b,w,lod){
       const x=p[i],z=p[i+1],X=p[j],Z=p[j+1],a=dist(x,z,X,Z);
       if(a<.012)continue;
       const dx=(X-x)/a,dz=(Z-z)/a,nx=-dz,nz=dx,midX=(x+X)*.5,midZ=(z+Z)*.5;
-      if(deluca&&p===rings[0]&&i>=30&&i<=38)continue;
+      if(deluca&&p===rings[0]&&i>=24&&i<=38)continue;
       if(chemistry&&p===rings[0]&&(i<=6||i>=156))continue;
       if(useCustomFace(id,midX,midZ))continue;
       if(id===56997838&&p===rings[0]&&i===10){engineeringFront(m,b,w,lod);continue}

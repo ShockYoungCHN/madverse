@@ -122,6 +122,10 @@ export class Campus {
     // a tree. Restore the young tree beside the north walk instead.
     const babcock=this.trees.find(t=>t[0]===-1011&&t[1]===324&&t[2]===20.7);
     if(babcock){babcock[0]=-1033.84;babcock[1]=292.84;babcock[2]=5.46}
+    // The east entrance has the same roof-edge false positive. Restore
+    // a young deciduous tree in the easternmost pit by Babcock Drive.
+    const planter=this.trees.find(t=>t[0]===-951&&t[1]===349&&t[2]===20.7);
+    if(planter){planter[0]=-968.92;planter[1]=353.38;planter[2]=5.46;planter[3]=0}
     hospitalTrees(this.trees);
     weeksTrees(this.trees);
     yield;

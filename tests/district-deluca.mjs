@@ -5,6 +5,7 @@ import * as T from 'three';
 import {Drone} from '../src/drone.js';
 import {academicDoors} from '../src/directory-doors.js';
 import {GLASS,IRON_SASH,STAIR,PAVING} from '../src/landmark-surfaces.js';
+import {terrace} from '../src/deluca-east.js';
 import {labId,axis,labPoint,delucaGround} from '../src/deluca-site.js';
 
 export function checkDeluca(w,levels){
@@ -16,9 +17,12 @@ export function checkDeluca(w,levels){
   const flight=new Drone(w);
   for(const a of [2.016,7.163])for(const d of [1.03,1.4])
     assert(flight.lowest(...labPoint(a,d))>35.19,'unprotected stone pier');
+  const right=Math.atan2(3.2,6.3),u=Math.cos(right),v=Math.sin(right);
+  const east=(a,d)=>[-952.75+a*u-d*v,347.4+a*v+d*u];
+  for(const a of [-2.574,2.574])assert(flight.lowest(...east(a,1.412))>35.19);
   const ray=new T.Raycaster();
   for(const [lod,mesh] of levels.entries()){
-    assert(mesh.geometry.index.count<=[5370,480,270][lod]*3);
+    assert(mesh.geometry.index.count<=[6550,504,320][lod]*3);
     const hit=([x,z],y,dx=0,dz=0)=>{
       ray.ray.origin.set(x,y,z);ray.ray.direction.set(dx,dx||dz?0:-1,dz);
       const h=ray.intersectObject(mesh,false)[0];
@@ -45,7 +49,13 @@ export function checkDeluca(w,levels){
       close(door.distance-2.413,.081);
       if(!lod)assert.equal(tile,GLASS)
     }
-    for(const p of [labPoint(4.59,1.78),labPoint(4.59,6.05),[-1021.51,322.81],[-1014.47,322.92],
+    for(const a of [-.48,.48]){
+      const [door,tile]=hit(east(a,2.58),11.4,v,-u);
+      close(door.distance-2.409,.045);
+      assert.equal(tile,lod?IRON_SASH:GLASS)
+    }
+    for(const p of [east(0,1.4),terrace(56.55,2.88),[-948.71,353.4],[-944.2,353.44],[-938.71,353.4],
+      labPoint(4.59,1.78),labPoint(4.59,6.05),[-1021.51,322.81],[-1014.47,322.92],
       [-1021.38,294],[-1021.47,302.83],[-1021.5,319.64]]){
       const [h,tile]=hit(p,10.26);
       assert.equal(tile,PAVING);
@@ -59,6 +69,15 @@ export function checkDeluca(w,levels){
         close(h.point.y-y);close(w.floor(...p)-y);
         assert(w.altitude(...p)<y-.01,'terrain above tread '+p)
       };
+      for(let i=1;i<4;i++)for(const a of [52.37,56.55,59.754]){
+        tread(terrace(a,.65+(i-.5)*.34),9.72-i*.139);
+        tread(terrace(a,3.62+(i-.5)*.34),9.164-i*.139)
+      }
+      // At the east return, the three treads also run north.
+      // Keep the two-metre survey grid below the raised bed.
+      for(let i=1;i<4;i++)tread([-950.05+(i-.5)*.34,355.71],9.164-i*.139);
+      for(let a=3;a<49.84;a+=.455)for(const d of [.226,1.84,3.04,4.79])
+        assert(w.altitude(...terrace(a,d))<9.609,'terrain through raised bed');
       for(let i=1;i<5;i++){
         for(const a of [1.61,4.59,8.21]){
           tread(labPoint(a,3.6+i*.32),9.72-i*.148);
@@ -97,6 +116,32 @@ export function checkDeluca(w,levels){
   assert.equal(w.collide(...labPoint(2.01,.776),.12),'wall');
   clear([-1011,324]);
   assert(w.onLawn(-1026,307),'west garden covered');
+  // Cross the eastern flights and approach the same door from the
+  // paved path at the foot of the ramp, including the turn at its head.
+  const door=east(0,.716);
+  traverse([terrace(56.55,7.61),door],.417);
+  traverse([[-938.1,375.8],[-937.1,371.9],[-936.1,369],[-936,367.4]],.057);
+  for(const offset of [-1.75,0,1.75]){
+    const lane=[[-1011.7,340],[-937.1,371.9]];
+    traverse(lane.map(([x,z])=>[x-.3932*offset,z+.9195*offset]),.033)
+  }
+  for(const d of [-.59,0,.59])
+    traverse([[-936,367.4],[-936,353.46+d],[-948.79,353.46+d],[-948.79,350.53],
+      [-951.83,350.48],door],.104);
+  traverse([[-947,358.55],[-947,355.968],[-950.612,355.966],terrace(59.91,2.542)],.422);
+  // The two-metre survey previously spread the retaining wall across
+  // the sidewalk. Check all three tracks and the crossfall too.
+  const walk=[[-1009.1,334.3],[-962.8,353.9],[-936,367.4]];
+  for(const d of [-1,0,1])traverse(walk.map(([x,z])=>[x-.386*d,z+.923*d]),.06);
+  for(let i=0;i<79;i++)traverse([terrace(i,6.96),terrace(i,7.96)],.084);
+  for(const d of [5.74,8.31])traverse([terrace(2.94,d),terrace(49.87,d)],.087);
+  for(const p of [terrace(54.371,2.32),[-946,352.1],[-942,355.18]])
+    assert.equal(w.collide(...p,.08),'railing');
+  assert.equal(w.collide(...terrace(29,5.08),.12),'wall');
+  assert.equal(w.collide(...east(2.574,.861),.12),'wall');
+  assert(!w.trees.some(t=>t[0]===-951&&t[1]===349));
+  assert(w.onLawn(...terrace(43.66,8.84)),'Babcock tree pit covered');
+  clear(east(.981,1.651));
   // Unrelated fragments of the world pack must not acquire this apron.
   const unexpected=()=>assert.fail('incomplete DeLuca pack');
   delucaGround({bounds:w.bounds,buildings:[]},unexpected,unexpected);

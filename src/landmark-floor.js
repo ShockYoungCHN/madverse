@@ -6,6 +6,7 @@ import {stockFloor,stockWall} from './stock-steps.js';
 import {dairyFloor,dairyWall} from './babcock-steps.js';
 import {farmApproach,farmRail,lathropApproach,lathropRail,plazaFloor} from './district-climbs.js';
 import {labSlab,labRailing} from './district-arcade.js';
+import {eastLabFloor} from './deluca-east.js';
 import {delucaFloor} from './deluca-site.js';
 import {watersFloor} from './district-waters-site.js';
 import {lutherFloor,lutherWall} from './luther-site.js';
@@ -68,6 +69,7 @@ export function unionFloor(x,z,ground){
   if(x> -1238&&x< -1228&&z>212&&z<220)return stockFloor(x,z,ground);
   if(x> -1122&&x< -1113&&z>212&&z<227)return dairyFloor(x,z,ground);
   if(x> -258&&x< -234&&z>377&&z<398)return lathropApproach(x,z,ground);
+  if(x> -966&&x< -936&&z>345&&z<361)return eastLabFloor(x,z,ground);
   if(x> -1023&&x< -1004&&z>290&&z<335)return delucaFloor(x,z,ground);
   if(x> -562&&x< -553&&z>31&&z<46)return watersFloor(x,z,ground);
   if(x> -262&&x< -220&&z> -40&&z< -31)return labSlab(x,z,ground);

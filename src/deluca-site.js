@@ -1,6 +1,7 @@
 // DeLuca Biochemistry Laboratories, 433 Babcock. See tests/deluca.md.
 // Local a follows wall 17 east. d points out across Babcock Drive.
 // The *lower* stair also wraps the west end, perpendicular to the ramp.
+import {eastLabGround} from './deluca-east.js';
 export const labId=37516023;
 export const corner=[-1013.2,321.3],axis=Math.atan2(3.7,8.4);
 const c=Math.cos(axis),s=Math.sin(axis);
@@ -85,5 +86,6 @@ export function delucaGround(w,apron,grade){
   const bed=[...labPoint(east-.128,3.254),...labPoint(east+2.704,3.254),
     ...labPoint(east+2.704,8.442),...labPoint(east-.128,8.442)];
   w.solid.extent({type:'wall',rings:[bed]},bed,.6);
-  for(const a of [2.012,7.16])guard([...labPoint(a,0),...labPoint(a,1.44)],.278,'wall')
+  for(const a of [2.012,7.16])guard([...labPoint(a,0),...labPoint(a,1.44)],.278,'wall');
+  eastLabGround(w,apron,grade,guard)
 }
