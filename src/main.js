@@ -27,7 +27,7 @@ import {FieldGoalSession} from './field-goal-session.js';
 import {Indoors} from './indoors.js';
 import {findSite} from './indoor-sites.js';
 import {Counters} from './counters.js';
-import {VENUES} from './dining.js';
+import {VENUES,VENUE_BY_ID} from './dining.js';
 import {Pocket} from './pocket.js';
 import {Runtime} from './runtime.js';
 import {Outdoors} from './audio.js';
@@ -123,7 +123,14 @@ let game,player,atlas,guide,friends,helm,pilot,counters,indoors,booting,problem,
 let pool,race,flock,runOnFoot=false;
 const localGames={};
 const sessions={bags:BagsSession,bowling:BowlingSession,fieldgoal:FieldGoalSession};
-const invitations=gameIds.map(id=>({id,button:$('#'+id+'-near'),pin:place(venues[id])}));
+// The campus pins are viewpoints across the street. Follow the approach
+// to The Sett and the west arcade on Breese Terrace as visitors walk in.
+const sett=VENUE_BY_ID.get('sett-pub');
+const approaches={bowling:[sett.x,sett.z],fieldgoal:[-1125,799,-1123,817,-1128,833]};
+const invitations=gameIds.map(id=>{
+  const {x,z}=place(venues[id]);
+  return {id,button:$('#'+id+'-near'),path:[x,z,...(approaches[id]||[x,z])]}
+});
 let lastDraw=0,lastTick=0,lastInfo=0,queued=0,toastTimer,hintTimer,touch=isTouch;
 const active=()=>view==='game'||view==='photo';
 const flying=()=>!!game?.drone?.flying;
@@ -398,13 +405,15 @@ async function enter(site,i=-1,peer,others){
     if(!starting&&!arrived)toast(peer?'No clear spot nearby':'Could not open the door. Try again.',3200,'DoorOpen')
   }
 }
-// Return one walk-up invitation. A real door, counter or chair takes precedence.
+// A door, chair or other counter takes precedence. The Sett shares its
+// entrance between the pub on floor 1 and bowling on the lower level.
 function nearbyGame(){
   if(game.interior||flying()||state.mode!=='walk'||player.raised||player.airborne||
     player.chair||game.fishing.busy||game.snack?.active||guide.active||
-    indoors.seat||!indoors.action.hidden||!indoors.counter.hidden)return;
-  for(const {id,pin} of invitations){
-    if(id==='bags'?atBags(state):dist(state.x,state.z,pin.x,pin.z)<10)return id
+    indoors.seat||!indoors.action.hidden)return;
+  if(!indoors.counter.hidden&&counters.near!==sett)return;
+  for(const {id,path} of invitations){
+    if(id==='bags'?atBags(state):closest(path,state.x,state.z).dist<10)return id
   }
 }
 function playLocal(id){
@@ -685,6 +694,7 @@ function telemetry(start=false){
   const room=indoors.update();
   const nearby=nearbyGame();
   for(const {id,button} of invitations)button.hidden=nearby!==id;
+  if(indoors.action.hidden)indoors.actions.classList.toggle('joint',nearby==='bowling'&&counters.near===sett);
   const name=counters?.near?.name||room||(player.chair?'Memorial Union Terrace':areaName(nearest,best));
   if(area!==name||start){area=name;$('#area').textContent=name}
   $('#visited').textContent=room?'Campus map':visited.size+' / '+PLACES.length+' visited';
