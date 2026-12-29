@@ -115,6 +115,12 @@ class Paths {
       if (k===7 || k===0 && p.length===4 && p[0]===-28.5 && p[1]===254.6 && p[2]===-78.6) continue;
       add(k,p);
     }
+    // The Bruce field is open between the four gates. These links are
+    // only for directions. Keep the turf free of painted footpaths.
+    if(world.lakeshoreFields){
+      add(0,[-2020.43,-44.25,-1910,-57,-1846.4,4.93]);
+      add(0,[-1798.57,-81.8,-1910,-57,-1796.9,-38.48])
+    }
     // Extend the footways onto the permanent deck and optional swim platform.
     add(0,[145.8,5.9,144.6,3,145.1,-18,145.5,-36,147.8,-36.8]);
     if(world.summerPiers)add(0,[49.2,7.2,49.26,4.8,56.82,-33.6,63,-32.4]);
@@ -221,7 +227,13 @@ class Paths {
     }
   }
   find(start,end,mode) {
-    if (distance(start,end)<34 && this.clear(start,end)) return [start,end];
+    // A long line across a fenced field can be clear even when the
+    // closest mapped road is on the far side of the perimeter fence.
+    const turf=this.world.lakeshoreFields;
+    const inside=p=>p.x>=-2030&&p.x<=-1789&&p.z>=-195&&p.z<=8;
+    const across=turf&&inside(start)&&inside(end)&&turf.some(([,rings])=>
+      inPolygon(rings,start.x,start.z)&&inPolygon(rings,end.x,end.z));
+    if ((distance(start,end)<34||across) && this.clear(start,end)) return [start,end];
     const last=this.entrances(end);
     const costs=new Map(), via=new Map(), open=new Queue();
     const push=(p,cost,from)=>{

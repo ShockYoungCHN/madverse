@@ -127,11 +127,14 @@ const {Atlas}=await import('../src/atlas.js');
 loader.deregister();
 const atlas=Object.assign(Object.create(Atlas.prototype),{world:w});
 for(const [x,z,u,v] of [[-2011,-114,-1807,-3],[-1974,-156,-1846.2,45.5],
-    [-1969.5,-206.8,-1846.4,6.9],[-1799.5,-82,-1770.6,-103.2]]){
+    [-1973,-156,-1973,-61],[-1969.5,-206.8,-1846.4,6.9],[-1799.5,-82,-1770.6,-103.2]]){
   for(const mode of ['walk','bike','recumbent']){
     const {path}=atlas.routeTo({x:u,z:v},{x,z,mode});
     assert(path.length>=2,'No route from '+[x,z]);
-    for(let i=1;i<path.length;i++)assert(atlas.paths.clear(path[i-1],path[i]))
+    if(x===-2011)assert.equal(path.length,2,'Guide left the open field');
+    if(x===-1973)assert(path.length>2,'Cut through the band fence');
+    const points=path.map(([x,z])=>({x,z}));
+    for(let i=1;i<points.length;i++)assert(atlas.paths.clear(points[i-1],points[i]))
   }
 }
 console.log('Lakeshore fields',origins.length,'tiles,',fixtures.length,'pieces, triangles',tris);
