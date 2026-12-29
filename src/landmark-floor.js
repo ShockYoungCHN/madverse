@@ -8,6 +8,7 @@ import {farmApproach,farmRail,lathropApproach,lathropRail,plazaFloor} from './di
 import {labSlab,labRailing} from './district-arcade.js';
 import {eastLabFloor} from './deluca-east.js';
 import {delucaFloor} from './deluca-site.js';
+import {wendtFloor} from './wendt-site.js';
 import {watersFloor} from './district-waters-site.js';
 import {lutherFloor,lutherWall} from './luther-site.js';
 import {libraryFloor,libraryWall} from './library-steps.js';
@@ -61,6 +62,7 @@ function societyWall(x,z,r){
 }
 export function unionFloor(x,z,ground){
   if(x> -1726&&x< -1723&&z>65&&z<87)return emergencyFloor(x,z,ground);
+  if(x> -721&&x< -694&&z>582&&z<592)return wendtFloor(x,z,ground);
   if(x> -289&&x< -274&&z>422&&z<427)return lutherFloor(x,z,ground);
   if(x>116&&x<124&&z>17&&z<24)return alumniFloor(x,z,ground);
   if(x>110&&x<125&&z>169&&z<192)return libraryFloor(x,z,ground);

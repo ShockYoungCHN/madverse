@@ -126,5 +126,5 @@ export const buildings = [
   [443,"0510",37751417,"Washburn Observatory","1401 Observatory Dr.","Research","",["Observatory Hill"],["Honors Program (College of Letters & Science)"],"",[],-727.0,91.8,-732.35,104.86,344.5,16,"South entrance"],
   [488,"0403",37749299,"Water Science and Engineering Laboratory","660 N. Park St.","Research","Water Science Lab",["WSEL"],[],"",[],-152.2,-11.3,-151.6,4.05,318.6,5,"South approach"],
   [389,"0521",-2071317,"Weeks Hall for Geological Sciences","1215 W. Dayton St.","Academic","Weeks Hall",["geology","geoscience","Geology Museum","Weeks Geology","Geosciences","Geological Sciences"],["Geoscience"],"",[],-497.1,734.4,-497.24,671.25,140.27,13,"Dayton entrance"],
-  [489,"0404",37257115,"Wendt Commons","215 N. Randall Ave.","Library","",["Wendt Library","CAE"],["Computer-Aided Engineering Center (CAE)"],"",[],-704.7,614.7,-708.48,579.71,181.4,15.4,"North entrance"],
+  [489,"0404",37257115,"Wendt Commons","215 N. Randall Ave.","Library","",["Wendt Library","CAE"],["Computer-Aided Engineering Center (CAE)"],"",[],-704.7,614.7,-696.86,580.15,235.16,12.9,"North entrance"],
 ];

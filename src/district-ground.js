@@ -9,6 +9,7 @@ import {labEdge,underLab} from './district-arcade.js';
 import {childrensId,childrensApproach} from './childrens-site.js';
 import {middletonId,middletonGround} from './district-middleton-site.js';
 import {delucaGround} from './deluca-site.js';
+import {wendtId,wendtGround} from './wendt-site.js';
 import {watersGround} from './district-waters-site.js';
 import {heightsGround} from './district-heights-site.js';
 
@@ -206,6 +207,9 @@ export function gradeDistrict(w){
       if(t[0]===-181&&t[1]===566){t[1]=554.17;t[2]=4.55}
     }
   }
+
+  const wendt=w.buildings.find(b=>b[0]===wendtId);
+  if(wendt?.[6][0].length===16)wendtGround(w,wendt,apron,grade);
 
   if(west){
     west[6]=[morgridgeBase];west[4]=31.97;west[5]=7;
