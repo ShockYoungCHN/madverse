@@ -1,5 +1,6 @@
 // Run with node tests/district-geometry.mjs. Geometry, doorway projection
 // and pedestrian continuity. No renderer, external data or GPU required.
+import {checkLanding,checkLandings} from './academic-landings.mjs';
 import {checkAcademicWalks} from './academic-walks.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -57,6 +58,11 @@ const models=new Map(),community=[],office=[],deluca=[];
 const medical=new Map([[107463303,[]],[870590652,[]]]);
 const sideDoors=new Set([37749300,37727228,37751511]);
 const focus=new Set([56997838,1543013592,295708135,-18849422,49982700,38856039,37748615,39201160,39015616,37749302,39201161,38953076,1391651477,1531310168]);
+const fitted=new Set([-19566386,37516020,37550804,37550805,37550807,37550815,37723613,37749296,
+  37862323,38019749,38019750,38263368,38342302,38855397,38855398,38856041,
+  38856046,38953056,38953057,38953058,38953059,39015619,39015620,39015624,
+  39201158,56997837,60320800,103242254,103321356,139958463,172980983,172992066,
+  173499562,173506603,490171328,870590639]);
 const budget=[0,0,0];
 let count=0,doors=0,walked=0,treads=0;
 for(const b of w.buildings){
@@ -77,6 +83,7 @@ for(const b of w.buildings){
   for(let lod=0;lod<(site?3:1);lod++){
     const m=new Batch();
     building(m,b,env,lod);
+    if(!lod&&fitted.delete(id))checkLanding(w,id,entry,m);
     if(site){
       const tris=m.idx.length/3;
       budget[lod]+=tris;
@@ -283,4 +290,6 @@ checkHeights(w,community);
 checkChildrens(w,medical);
 checkAcademicWalks(w);
 checkMiddleton(w,office);
+assert.equal(fitted.size,0,'untested landings '+[...fitted]);
+checkLandings(w);
 console.log({count,doors,budget,walked,treads});

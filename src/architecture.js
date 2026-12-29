@@ -146,7 +146,7 @@ function doorWidth(len,t){
   return t==null?Math.min(3.39,len*.5):Math.min(3.28,2*Math.min(t,len-t)-1.1)
 }
 
-function frontDoor(m,where,w,home,flat){
+function frontDoor(m,where,w,home,flat,id){
   const [cx,cz,ang,len]=where;
   const y=w.altitude(cx,cz),width=home?1.33:doorWidth(len,where[4]),height=home?2.32:2.82;
   m.at(cx,y-.07,cz,ang);
@@ -156,7 +156,14 @@ function frontDoor(m,where,w,home,flat){
   m.box(0,height+.27,.48,width+.94,.219,1.42,flat?0x74756e:0xddd0b8,jamb);
   m.panel(0,height+.316,1.201,width+.969,.14,flat?0x525854:0x826a55,ENAMEL);
   m.panel(0,height+.204,1.202,width+.934,.044,0x514a3d);
-  m.box(0,.021,.36,width+.94,.187,.81,0xbfb3a0,CUT_STONE);
+  // For Agricultural Engineering, the Dairy Barn and Genetics the
+  // sloping drive reaches the wall. Step up to the high edge, leaving
+  // the existing road grade intact. Extend the footing below the low
+  // edge, including where the next ground LOD meets the wall.
+  const drive=id===38856046||id===38263368,genetics=id===39015620;
+  const lip=.1145+(drive?.081:genetics?.013:0);
+  const depth=drive?.265:genetics?.405:id===37749296?.237:.187;
+  m.box(0,lip-depth*.5,.36,width+.94,depth,.81,0xbfb3a0,CUT_STONE);
   m.at()
 }
 
@@ -333,7 +340,7 @@ export function building(m,b,w,lod){
     if(X-x>3&&Z-z>3&&Math.abs(footprint)>.69*area*2)
       hipRoof(m,(x+X)/2,top+.08,(z+Z)/2,X-x+.46,Z-z+.46,Math.min(4.4,Math.min(X-x,Z-z)*.32),0xe8dbcf);
   }
-  if(frontage?.front)frontDoor(m,frontage.front,w,home,modern);
+  if(frontage?.front)frontDoor(m,frontage.front,w,home,modern,id);
   if(rise)upperFloors(m,b,rise,lod);
   if(decorated)specialBuilding(m,b,w,lod);
   if(id===37965212)lakeStone(m,start);

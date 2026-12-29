@@ -1,3 +1,4 @@
+import {gradeLandings} from './academic-landings.js';
 import {academicWalks} from './academic-walks.js';
 import {vetNorth,hospitalCourt} from './veterinary-site.js';
 import {educationId,educationGround} from './education-site.js';
@@ -110,6 +111,7 @@ export function gradeDistrict(w){
   if(ox<=-2758&&oz<=6&&ex>=-2742&&ez>=68&&w.buildings.some(b=>b[0]===childrensId&&b[6][0].length===38))
     childrensApproach(w,apron,grade);
   academicWalks(w,apron);
+  gradeLandings(w,grade);
   if(ox< -1281&&oz< -164)houseWalks(w,apron);
   if(w.buildings.some(b=>b[0]===39015616)){
     apron([-755.63,274.73,-749.74,274.77,-749.83,278.55,-755.76,278.49]);
