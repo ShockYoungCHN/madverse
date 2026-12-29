@@ -28,6 +28,7 @@ import {middletonId,entrance,lobby} from '../src/district-middleton-site.js';
 import {checkMiddleton} from './district-middleton.mjs';
 import {checkDeluca} from './district-deluca.mjs';
 import {checkHeights} from './district-heights.mjs';
+import {checkNielsen} from './district-nielsen.mjs';
 import {gym,farm,upper,lower,lateral,henry,plaza} from '../src/district-climbs.js';
 
 // A buried footing stays hidden at every ground resolution. The two
@@ -57,7 +58,7 @@ const w=new Campus(JSON.parse(load('campus')),new Int16Array(height.buffer,heigh
 // The district worker passes a reduced environment to the building modules.
 const env={altitude:(x,z)=>w.altitude(x,z),floor:(x,z)=>w.floor(x,z),street:w.street};
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster();
-const models=new Map(),community=[],office=[],deluca=[];
+const models=new Map(),community=[],office=[],deluca=[],nielsen=[];
 const medical=new Map([[107463303,[]],[870590652,[]]]);
 const sideDoors=new Set([37749300,37727228,37751511]);
 const focus=new Set([56997838,1543013592,295708135,-18849422,49982700,38856039,37748615,39201160,39015616,37749302,39201161,38953076,1391651477,1531310168]);
@@ -108,6 +109,7 @@ for(const b of w.buildings){
     if(medical.has(id))medical.get(id).push(m.mesh(mat));
     if(id===37516023)deluca.push(m.mesh(mat));
     if(id===36969789)community.push(m.mesh(mat));
+    if(id===38064535)nielsen.push(m.mesh(mat));
     if(id===middletonId)office.push(m.mesh(mat));
     if(!lod&&(focus.has(id)||sideDoors.has(id)))models.set(id,m.mesh(mat));
     if(!lod&&portal){
@@ -292,6 +294,7 @@ for(const [id,x,z,dx,dz] of [
 }
 checkDeluca(w,deluca);
 checkHeights(w,community);
+checkNielsen(w,nielsen);
 checkChildrens(w,medical);
 checkAcademicWalks(w);
 checkMiddleton(w,office);

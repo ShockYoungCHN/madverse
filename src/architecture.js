@@ -39,6 +39,8 @@ import {chazen,elvehjem} from './district-chazen.js';
 import {greenhouse} from './district-greenhouse.js';
 import {athletic} from './district-athletics.js';
 import {fieldHouse} from './district-field-house.js';
+import {nielsenId} from './district-nielsen-site.js';
+import {nielsen} from './district-nielsen.js';
 import {kohl} from './district-kohl.js';
 import {mcardle} from './district-mcardle.js';
 import {lathrop} from './district-lathrop.js';
@@ -208,6 +210,7 @@ export function building(m,b,w,lod){
   if(id===37257115&&rings[0].length===16)return wendtCommons(m,b,w,lod);
   if(id===1543013592&&rings[0].length===50)return athletic(m,b,w,lod);
   if(id===175346220&&rings[0].length===40)return fieldHouse(m,b,w,lod);
+  if(id===nielsenId&&rings[0].length===32)return nielsen(m,b,w,lod);
   if(id===weeksId&&rings[0].length===22&&rings[1]?.length===14)return weeksHall(m,b,w,lod);
   if(id===295708135&&rings[0].length===46)return chazen(m,b,w,lod);
   if(id===loftsId&&rings[0].length===26)return artLofts(m,b,lod);

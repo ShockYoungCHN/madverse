@@ -14,6 +14,7 @@ import {unionCourt} from './union-plaza.js';
 import {wendtId,wendtGround} from './wendt-site.js';
 import {watersGround} from './district-waters-site.js';
 import {heightsGround} from './district-heights-site.js';
+import {nielsenGround} from './district-nielsen-site.js';
 
 // New construction postdating the 2017 terrain. Retain compact public
 // outlines at grade and use separate outlines for the cantilevers.
@@ -177,6 +178,7 @@ export function gradeDistrict(w){
   delucaGround(w,apron,grade);
   if(ox<=-666&&oz<=-48)watersGround(w,apron,grade);
   if(ox<=-3006&&oz<=-1292)heightsGround(w,apron);
+  if(ox<=-2528&&oz<=-340&&ex>=-2404&&ez>=-220)nielsenGround(w,apron,grade);
   if(ox<=-1740&&oz<=-154){
     // Observatory Drive. Restore continuous paths to both sides of the
     // Bakke entrance court, where the old Natatorium lawn had remained.
