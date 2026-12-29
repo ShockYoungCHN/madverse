@@ -7,6 +7,7 @@ import {
 import { RecumbentIcon } from './ride-icons.js';
 import { Grid, RAD, TAU, clamp, dist, closest, inPolygon } from './geo.js';
 import { PLACES } from './places.js';
+import {stageSide,stageExit} from './atlas-stage.js';
 import { bridgeBlocked, bridgeExit } from './park-bridge.js';
 import {waterline} from './waterfront.js';
 import { nearOverpass } from './overpasses.js';
@@ -752,18 +753,20 @@ export class Atlas {
       return {goal:place,mode:state.mode,from:start,last:start,points,water,chart}
     }
     this.paths??=new Paths(this.world);
-    const exit=bridgeExit(state,place);
-    const route=this.paths.find(exit||start,place,state.mode);
+    const side=stageSide(this.world,state,place);
+    const exit=side?stageExit(this.world,state,side):bridgeExit(state,place);
+    const route=side&&!exit.via?[]:this.paths.find(exit||start,place,state.mode);
     if(exit?.via&&route.length)route.unshift(...exit.via);
     const nav={goal:place,mode:state.mode,from:start,points:exit?route:route.slice(1),last:start,exit};
-    this.advance(state,nav);
+    if(!side)this.advance(state,nav);
     return nav;
   }
   routeTo(place,state) {
     this.nav=null;
     if (!place) return null;
     const p=this.preview;
-    const same=p?.goal===place&&p.mode===state.mode&&distance(p.last,state)<.1;
+    const same=p?.goal===place&&p.mode===state.mode&&distance(p.last,state)<.1&&
+      (!p.exit?.stage||distance(p.last,state)<.001);
     this.nav=same&&(!isAfloat(state.mode)||p.chart===this.world.waterways)?p:this.plan(place,state);
     return this.progress(state,this.nav);
   }
@@ -822,6 +825,25 @@ export class Atlas {
     if (nav?.goal!==state.target || nav.mode!==state.mode ||
         (isAfloat(state.mode)?nav.chart!==this.world.waterways:!nav.exit&&bridgeExit(state)))
       return this.routeTo(state.target,state);
+    // Keep the route beyond the stairs. Only update the short part on
+    // the deck as someone walks around the speakers or lands after a jump.
+    const side=stageSide(this.world,state,state.target);
+    if(side){
+      if(side!==nav.exit?.stage)return this.routeTo(state.target,state);
+      if(distance(state,nav.last)>.001||state.foot!==nav.last.foot){
+        const {via}=stageExit(this.world,state,side);
+        if(!!via!==!!nav.exit.via)return this.routeTo(state.target,state);
+        if(nav.points.length)nav.points.splice(0,nav.points.indexOf(nav.exit),...via);
+        nav.last={x:state.x,z:state.z,foot:state.foot}
+      }
+      return this.progress(state,nav)
+    }
+    if(nav.exit?.stage){
+      if(!nav.points.length||distance(state,nav.exit)>1.6)return this.routeTo(state.target,state);
+      nav.points.splice(0,nav.points.indexOf(nav.exit));
+      nav.exit=null;
+      this.advance(state,nav)
+    }
     if(nav.track){
       const track=nav.track;
       if(track.active){
