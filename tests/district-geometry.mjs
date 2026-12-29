@@ -6,7 +6,7 @@ import {gunzipSync} from 'node:zlib';
 import * as T from 'three';
 import {Campus,dist} from '../src/geo.js';
 import {Batch} from '../src/mesh.js';
-import {STAIR,GLASS} from '../src/landmark-surfaces.js';
+import {STAIR,GLASS,PAVING} from '../src/landmark-surfaces.js';
 import {building} from '../src/architecture.js';
 import {streetFrontages} from '../src/building-reveals.js';
 import {academicDoors} from '../src/directory-doors.js';
@@ -14,6 +14,7 @@ import {rises} from '../src/district-roofs.js';
 import {decks} from '../src/district-parking.js';
 import {districtStyles} from '../src/district-materials.js';
 import {labBase,arcade,underLab} from '../src/district-arcade.js';
+import {watersPoint} from '../src/district-waters-site.js';
 import {morgridgePiers,levyPiers,alongJohnson,kronEntries,kronPositions} from '../src/district-ground.js';
 import {gym,farm,upper,lower,lateral,henry,plaza} from '../src/district-climbs.js';
 
@@ -24,7 +25,7 @@ const w=new Campus(JSON.parse(load('campus')),new Int16Array(height.buffer,heigh
 const env={altitude:(x,z)=>w.altitude(x,z),floor:(x,z)=>w.floor(x,z),street:w.street};
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster();
 const models=new Map();
-const sideDoors=new Set([37749300,37727228]);
+const sideDoors=new Set([37749300,37727228,37751511]);
 const focus=new Set([56997838,1543013592,295708135,-18849422,49982700,38856039,37748615,39201160,39015616,37749302,39201161,38953076,1391651477,1531310168]);
 const budget=[0,0,0];
 let count=0,doors=0,walked=0,treads=0;
@@ -153,6 +154,32 @@ for(const v of [1.81,2.66,3.57]){
 assert(w.collide(labBase[0],labBase[1],.18),'Hasler lower wall');
 assert(w.collide(...underLab(12.43,.74),.29),'Hasler railing');
 walk(.39,[-265.613,-32.542],[-260.73,-34.60],[-257.21,-36.13],[-225.05,-34.05],[-222.50,-33.82]);
+// Waters' upper Observatory Drive entrance. Follow the two ordinary
+// doors, the bridge around the east corner and the lower path beside it.
+for(const r of [.219,.342]){
+  walk(r,[-582.5,42.7],[-568.9,43.9],[-563.3,44.6],[-554.8,46.6],[-549.9,48.4]);
+  walk(r,[-554.8,46.6],[-554.7,44.6],[-559.7,36.5],[-560,31.9]);
+  walk(r,[-558.1,33.7],[-548.3,34.6],[-548.7,39.1]);
+  walk(r,[-568.9,43.9],[-568.2,33.02]);
+  for(const u of [-3.857,3.857]){
+    walk(r,watersPoint(u,12),watersPoint(u,.54));
+    for(let v=.55;v<11;v+=.22)assert(!w.onLawn(...watersPoint(u,v)))
+  }
+}
+for(const [u,v] of [[-3.857,1],[3.857,1],[7.784,-.4]]){
+  const [x,z]=watersPoint(u,v);
+  assert.equal(cast(37751511,[x,28.414,z],[.08766,0,-.99615],1.34).tile,GLASS)
+}
+for(const [x,z] of [[-559.97,31.97],[-559.7,36.5],[-557.2,40.55],[-554.83,44.42]]){
+  const slab=cast(37751511,[x,27.3,z],[0,-1,0],1.08);
+  assert.equal(slab.tile,PAVING);
+  near(slab.y,w.floor(x,z),.005,'Waters ramp')
+}
+assert(w.floor(-557.2,40.55)>w.altitude(-557.2,40.55)+1);
+assert(w.floor(-558.1,33.7)<24.22,'lower side path');
+assert.equal(w.collide(-572.78,36.91,.15),'furniture');
+assert.equal(w.collide(...watersPoint(9.673,3.619),.13),'railing');
+assert.equal(w.collide(...watersPoint(-5.934,6.8),.18),'wall');
 // The three paths under the glazed gallery at East Campus Mall.
 for(const path of [
   [[78.7,334.9],[78.3,355.1],[78,370.6],[78,371.5]],

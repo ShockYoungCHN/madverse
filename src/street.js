@@ -9,6 +9,7 @@ import {finish} from './life-enamel.js';
 import {StreetShadows} from './life-shadows.js';
 import {tourer,parkBicycle} from './commuter.js';
 import {completeSignals,crossing,setSignalClock} from './signals.js';
+import {front as watersFront,watersPoint} from './district-waters-site.js';
 import {isStateRoad,onStateMall,stateHalfWidth,streetCenter} from './state-street.js';
 import {roadAlong,stopApproaches} from './stops.js';
 
@@ -503,6 +504,8 @@ function gather(w){
   }
   lots(w,tiles);
   completeSignals(tiles,add);
+  if(w.buildings.some(b=>b[0]===37751511))for(const side of [-1,1])
+    add('bench',...watersPoint(side*5.112,3),watersFront.a+side*PI/2);
   parkBicycle(tiles,w);
   furnishMall(w,tiles,add);
   courtFurniture(w,add);

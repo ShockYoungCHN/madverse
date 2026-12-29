@@ -42,6 +42,7 @@ import {streetBuilding as dressed} from './street-kit.js';
 import {streetSpec} from './street-specs.js';
 import {libraryId} from './library-site.js';
 import {ovation} from './landmark-ovation.js';
+import {overture} from './landmark-overture.js';
 import {markWindows} from './shop-windows.js';
 import {frances,gritty} from './frances.js';
 import {globe} from './landmark-globe.js';
@@ -57,7 +58,7 @@ const streetLandmarks=new Map([
   [eastStop,eastCanopy],[lutherId,luther],
   ...northModels,...gorhamModels,[1059739111,olive],
   [880849781,ovation],[425416196,globe],[102378509,fuguExterior],
-  [102744378,frances],[102737839,gritty],
+  [98799451,overture],[102744378,frances],[102737839,gritty],
   [39201161,lathrop],[39015616,mcardle],[49982700,kohl],[-18849422,elvehjem],
   [37516017,stockPavilion],
   [37749302,hasler],[37749299,waterScience],
