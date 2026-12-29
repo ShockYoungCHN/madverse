@@ -10,7 +10,8 @@ export const activities=[
     {id:'kayak',name:'Paddle the shore',hint:'Porter Boathouse',start:'boathouse',mode:'kayak'}
   ]],
   ['Games',[
-    {id:'bags',name:'Cornhole',hint:'Alumni Park · Solo or two players',start:'terrace',bags:true},
+    {id:'bags',name:'Cornhole',hint:'Alumni Park · Solo or two players',start:'terrace',game:'bags'},
+    {id:'bowling',name:'Bowling',hint:'The Sett · 1–2 players',start:'union',game:'bowling'},
     {id:'pool',name:'Play pool',hint:'Der Stiftskeller · Eight-ball',start:'stiftskeller',inside:'union',pool:true},
     {id:'angler',name:'Mendota Fishing Trip',hint:'Three stops · Pier & kayak',start:'mendota',cast:true,trip:'mendota'},
     {id:'sprint',name:'Terrace Sprint',hint:'Sailing · 5 gates · 269 m',start:'terrace',mode:'sail',race:'terrace'},

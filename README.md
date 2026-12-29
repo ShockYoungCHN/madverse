@@ -114,6 +114,14 @@ On foot or in a chair, press **Space** or tap **Eat** or **Drink** for one bite 
 
 The [menu guide](docs/dining.md) includes sources for the 84 items. **Game price** marks an estimate. **Archive** marks an older or seasonal item. See how the [food illustrations](docs/counter-art.md), [handheld meals](docs/snack.md) and [kitchens behind the glass](docs/shop-windows.md) were made.
 
+## Bowl at the Sett
+
+[Go bowling](https://odysa.github.io/madverse/?start=union&bowling=1) or press **Enter** at the Union South map pin. Tap a pin or drag across the lane to aim. Adjust hook and speed, then tap **Bowl**. On a keyboard, aim with **←** and **→**, hold **Shift** for fine aim, set speed with **↑** and **↓**, curve the ball with **A** and **D**, then press **Space**.
+
+Press **V** or tap the camera to see the full approach. Start with three frames or choose a full ten-frame game. The second player takes turns on the same device. **Esc** returns you to campus. You can come back to the lane to finish the game during this visit.
+
+[Sett Recreation](https://union.wisc.edu/visit/union-south) has bowling on the lower level of Union South. The game opens a lane directly from the outdoor arrival point. The [eight lanes](https://union.wisc.edu/visit/union-south/the-sett-at-union-south), center aisle, outer supports and four projection surfaces follow the [approach photo](https://terraceviews.org/wp-content/uploads/2021/03/Bowling-NEW.jpg) and [reverse view](https://union.wisc.edu/sites/default/files/image/2025-05/SunburstFest-US2015-AM-20150831-Sunburst-55-1.jpg). The lane finishes, room dimensions, lighting and ball physics are estimates. The screens show original images and your score.
+
 ## Play cornhole in Alumni Park
 
 [Start a round](https://odysa.github.io/madverse/?start=terrace&mode=walk&bags=1) or walk to the boards on the lakeside lawn just east of the Terrace and press **Enter**. Tap the board or use the arrow keys to aim. Hold **Shift** for fine adjustments. **C** centers the target, **L** changes between a slide and a lob, and **Space** tosses a bag. On touchscreens use **Slide**, **Lob** and **Toss**. Open the mode menu to practice or let a second player take turns on this device.
