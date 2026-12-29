@@ -106,13 +106,18 @@ export class FriendRoom{
   }
   wave(){
     this.greeting=(this.greeting+1)%256;
+    this.gesture()
+  }
+  gesture(){
     this.send();
-    // The Wave button also closes the room panel. Post before that draws
-    // the first full scene again on a software renderer.
-    if(!this.pending&&performance.now()-this.lastPost>=160){
+    // Commit before drawing a full scene on a software GPU. A timer
+    // queued behind it could miss the entire gesture.
+    if(this.pending){this.gestureQueued=true;return}
+    if(performance.now()-this.lastPost>=160){
       clearTimeout(this.timer);
-      this.sync()
-    }else this.schedule(0)
+      return this.sync()
+    }
+    this.gestureQueued=true;this.schedule(0)
   }
   links(snapshot){
     const now=performance.now(),seen=new Set();
@@ -177,6 +182,7 @@ export class FriendRoom{
   }
   async sync(){
     if(this.closed||this.pending)return;
+    this.gestureQueued=false;
     this.lastPost=performance.now();
     const controller=this.pending=new AbortController();
     let timer=setTimeout(()=>{
@@ -210,9 +216,8 @@ export class FriendRoom{
       const n=this.peers.size;
       const motion=snapshot.members.some(m=>active(m[3]));
       const interval=document.hidden?7000:this.outgoing.length?0:!n?1240:this.fast===n?2650:motion?275:580;
-      // A wave sent while this request was in flight belongs to the
-      // following snapshot. Post it as soon as the service allows.
-      delay=this.greeting!==frame[9]?0:Math.max(0,interval-(performance.now()-this.lastPost))
+      // A gesture sent while this request was in flight belongs to the next snapshot.
+      delay=this.gestureQueued?0:Math.max(0,interval-(performance.now()-this.lastPost))
     }catch{
       if(this.closed)return;
       this.status='reconnecting';this.attempts++;

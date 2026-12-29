@@ -38,6 +38,11 @@ export class Gestures{
     const room=this.friends.room;
     return room?.status==='live'&&room.activity!==undefined
   }
+  // A nearby reply can arrive inside the private room's 160 ms post interval.
+  // Give that timer one slot before submitting an expensive software frame.
+  waiting(now){
+    return !!this.pose&&this.friends.room?.gestureQueued&&now-this.pose.started<200
+  }
   get dance(){return this.pose?.kind!=='wave'&&this.shared?this.pose:undefined}
   show(text){
     this.caption.textContent=text;
@@ -109,7 +114,7 @@ export class Gestures{
       if(audience)room.wave();
       if(!this.pose||!audience)toast(audience?'You waved':this.pose?'Wave · Solo preview':'Wave to a nearby player on foot.',1650,'Hand')
     }else if(!this.pose)toast('Stop moving to dance.');
-    else if(this.shared)room.send()
+    else if(this.shared)room.gesture()
   }
   tick(){
     if(!this.pose)return;
@@ -124,7 +129,7 @@ export class Gestures{
     this.pose=null;
     this.show('Gestures');
     this.friends.game.force=true;
-    if(share)this.friends.room.send()
+    if(share)this.friends.room.gesture()
   }
   reset(){this.clearReply();this.stop()}
 }

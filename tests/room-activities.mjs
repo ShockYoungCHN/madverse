@@ -101,6 +101,17 @@ try{
   await sync(host);assert.equal(lastBody.activity,0);
   await sync(guest);assert.deepEqual(lastSnapshot.activities,{});
 
+  // A portrait can take longer to draw than a dance on a software GPU.
+  // Start the write on the click and coalesce a stop while it is pending.
+  now+=220;
+  input.dance={kind:'step',started:now};
+  const sent=host.gesture();
+  assert(host.pending&&lastBody.activity>3072,'missed the first write before rendering');
+  input.dance=undefined;host.gesture();
+  await sent;
+  assert.equal(host.delay,0,'stop queued behind a stale gesture');
+  host.gesture();assert(!host.pending,'minimum request interval');
+  await sync(host);await sync(guest);assert.equal(peer.dance,undefined);
   input.dance={kind:'twist',started:now};
   host.send();
   const first=peer.dance;

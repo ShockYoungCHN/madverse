@@ -19,7 +19,7 @@ for(const el of document.querySelectorAll('#hud,#tools [data-do=chat],#tools [da
 $('#nav-info').textContent='Memorial Library · 330 m';
 window.game={state:{mode:'walk'},player:{speed:0}};
 window.sent=[];
-window.room={status:'live',peers:new Map([[1,{}]]),send(){sent.push(g.dance?.kind||'-')},wave(){sent.push('wave')}};
+window.room={status:'live',peers:new Map([[1,{}]]),gesture(){sent.push(g.dance?.kind||'-')},wave(){sent.push('wave')}};
 const panel=$('#panel');
 window.g=new Gestures({
   game,room,panel,toast(){},view:()=>panel.open?'popup':'game',dismiss:()=>panel.close(),
@@ -88,7 +88,12 @@ try{
   await page.evaluate(()=>{room.activity=0;g.offer('wave',4800)});
   assert.equal(await button.innerText(),'Wave back');
   await button.tap();
-  await page.evaluate(()=>{g.reset();g.offer('groove',4200)});
+  assert.deepEqual(await page.evaluate(()=>{
+    room.gestureQueued=true;
+    const flags=[g.waiting(g.pose.started+154),g.waiting(g.pose.started+201)];
+    g.reset();room.gestureQueued=false;g.offer('groove',4200);
+    return flags
+  }),[true,false]);
   assert.equal(await button.innerText(),'Join dance');
   await button.tap();
   await page.evaluate(()=>{game.player.speed=1;g.tick();g.tick()});

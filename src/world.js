@@ -113,6 +113,7 @@ export class World{
     this.socket.send(JSON.stringify({chat:text.trim()}));
     return true
   }
+  gesture(){this.send()}
   wave(){
     this.greeting=(this.greeting+1)%256;
     this.send()
