@@ -16,6 +16,7 @@ import {wendtId,wendtGround} from './wendt-site.js';
 import {watersGround} from './district-waters-site.js';
 import {heightsGround} from './district-heights-site.js';
 import {nielsenGround} from './district-nielsen-site.js';
+import {medicalGround} from './medical-center-site.js';
 
 // New construction postdating the 2017 terrain. Retain compact public
 // outlines at grade and use separate outlines for the cantilevers.
@@ -118,6 +119,7 @@ export function gradeDistrict(w){
     childrensApproach(w,apron,grade);
   academicWalks(w,apron);
   gradeLandings(w,grade);
+  medicalGround(w,apron,grade);
   if(ox<=-1120&&oz<=414&&ex>=-1057&&ez>=524&&w.buildings.some(b=>b[0]===ecbId&&b[6][0].length===40))
     ecbGrade(w,grade,apron);
   if(ox< -1281&&oz< -164)houseWalks(w,apron);

@@ -1,6 +1,7 @@
 import {ecbId,northDoor} from '../src/ecb-site.js';
 // Run with node tests/district-geometry.mjs. Geometry, doorway projection
 // and pedestrian continuity. No renderer, external data or GPU required.
+import {checkMedicalCenter} from './district-medical-center.mjs';
 import {checkLanding,checkLandings} from './academic-landings.mjs';
 import {checkAcademicWalks} from './academic-walks.mjs';
 import assert from 'node:assert/strict';
@@ -60,6 +61,7 @@ const w=new Campus(JSON.parse(load('campus')),new Int16Array(height.buffer,heigh
 const env={altitude:(x,z)=>w.altitude(x,z),floor:(x,z)=>w.floor(x,z),street:w.street};
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster();
 const models=new Map(),community=[],office=[],deluca=[],nielsen=[];
+const center=[];
 const medical=new Map([[107463303,[]],[870590652,[]]]);
 const sideDoors=new Set([37749300,37727228,37751511]);
 const focus=new Set([56997838,1543013592,295708135,-18849422,49982700,38856039,37748615,39201160,39015616,37749302,39201161,38953076,1391651477,1531310168]);
@@ -106,6 +108,7 @@ for(const b of w.buildings){
         m.ns[i]**2+m.ns[i+1]**2+m.ns[i+2]**2>.95,b[1]+' zero normal'
       )
     }
+    if(id===-19566386)center.push(m.mesh(mat));
     if(medical.has(id))medical.get(id).push(m.mesh(mat));
     if(id===37516023)deluca.push(m.mesh(mat));
     if(id===36969789)community.push(m.mesh(mat));
@@ -296,6 +299,7 @@ checkDeluca(w,deluca);
 checkHeights(w,community);
 checkNielsen(w,nielsen);
 checkChildrens(w,medical);
+checkMedicalCenter(w,center,walk);
 checkAcademicWalks(w);
 checkMiddleton(w,office);
 assert.equal(fitted.size,0,'untested landings '+[...fitted]);

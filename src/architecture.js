@@ -15,6 +15,8 @@ import {districtStyles} from './district-materials.js';
 import {childrensHospital} from './district-childrens.js';
 import {childrensId} from './childrens-site.js';
 import {sideLobby} from './district-kit.js';
+import {medicalEntry} from './district-medical-center.js';
+import {medicalId} from './medical-center-site.js';
 import {rises} from './district-roofs.js';
 import {upperFloors} from './district-rises.js';
 import {decks,parking} from './district-parking.js';
@@ -261,6 +263,7 @@ export function building(m,b,w,lod){
   // entrance in the standard wall. Keep the original Shain door.
   const deluca=id===labId&&rings[0].length===44;
   if(deluca)delucaLobby(m,b,w,lod,top);
+  const medical=id===medicalId&&rings[0].length===88;
   const chemistry=id===chemistryId&&rings[0].length===176;
   if(chemistry)chemistryLobby(m,b,w,lod,top);
   const portal=near&&!hasLandmark(id)&&id!==101606150&&
@@ -277,6 +280,7 @@ export function building(m,b,w,lod){
       const x=p[i],z=p[i+1],X=p[j],Z=p[j+1],a=dist(x,z,X,Z);
       if(a<.012)continue;
       const dx=(X-x)/a,dz=(Z-z)/a,nx=-dz,nz=dx,midX=(x+X)*.5,midZ=(z+Z)*.5;
+      if(medical&&p===rings[0]&&i===82){medicalEntry(m,lod);continue}
       if(deluca&&p===rings[0]&&i>=24&&i<=38)continue;
       if(chemistry&&p===rings[0]&&(i<=6||i>=156))continue;
       if(useCustomFace(id,midX,midZ))continue;
@@ -357,7 +361,7 @@ export function building(m,b,w,lod){
     if(X-x>3&&Z-z>3&&Math.abs(footprint)>.69*area*2)
       hipRoof(m,(x+X)/2,top+.08,(z+Z)/2,X-x+.46,Z-z+.46,Math.min(4.4,Math.min(X-x,Z-z)*.32),0xe8dbcf);
   }
-  if(frontage?.front)frontDoor(m,frontage.front,w,home,modern,id);
+  if(!medical&&frontage?.front)frontDoor(m,frontage.front,w,home,modern,id);
   if(rise)upperFloors(m,b,rise,lod);
   if(decorated)specialBuilding(m,b,w,lod);
   if(id===37965212)lakeStone(m,start);

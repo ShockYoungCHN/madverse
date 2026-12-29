@@ -10,6 +10,7 @@ import {farmApproach,farmRail,lathropApproach,lathropRail,plazaFloor} from './di
 import {labSlab,labRailing} from './district-arcade.js';
 import {eastLabFloor} from './deluca-east.js';
 import {delucaFloor} from './deluca-site.js';
+import {medicalFloor} from './medical-center-site.js';
 import {plazaSteps} from './union-court.js';
 import {galleryFloor} from './union-plaza.js';
 import {wendtFloor} from './wendt-site.js';
@@ -82,6 +83,7 @@ export function unionFloor(x,z,ground){
   if(x> -258&&x< -234&&z>377&&z<398)return lathropApproach(x,z,ground);
   if(x> -966&&x< -936&&z>345&&z<361)return eastLabFloor(x,z,ground);
   if(x> -1023&&x< -1004&&z>290&&z<335)return delucaFloor(x,z,ground);
+  if(x> -617&&x< -586&&z>359&&z<388)return medicalFloor(x,z,ground);
   if(x> -562&&x< -553&&z>31&&z<46)return watersFloor(x,z,ground);
   if(x> -262&&x< -220&&z> -40&&z< -31)return labSlab(x,z,ground);
   if(x> -320&&x< -292&&z>171&&z<203)return hallFloor(x,z,ground,summitSteps);
