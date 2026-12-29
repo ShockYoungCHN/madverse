@@ -1,3 +1,4 @@
+import {loftsFloor} from './art-lofts-site.js';
 import {emergencyFloor} from './veterinary-site.js';
 // Local datums shared by campus landmarks and their approach stairs.
 // Keep movement smooth across treads, especially in bicycle mode.
@@ -62,6 +63,7 @@ function societyWall(x,z,r){
   return v>9.167-r&&v<14.203+r&&Math.min(Math.abs(u-2.083),Math.abs(u-5.923))<.066+r
 }
 export function unionFloor(x,z,ground){
+  if(x>332&&x<352&&z>864&&z<885)return loftsFloor(x,z,ground);
   if(x> -1726&&x< -1723&&z>65&&z<87)return emergencyFloor(x,z,ground);
   if(x> -721&&x< -694&&z>582&&z<592)return wendtFloor(x,z,ground);
   if(x> -704&&x< -669&&z>574&&z<586)return galleryFloor(x,z,ground);

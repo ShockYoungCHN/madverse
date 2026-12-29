@@ -13,6 +13,7 @@ import {building} from '../src/architecture.js';
 import {streetFrontages} from '../src/building-reveals.js';
 import {academicDoors} from '../src/directory-doors.js';
 import {weeksId,museumDoor} from '../src/weeks-site.js';
+import {loftsId,artEntrance} from '../src/art-lofts-site.js';
 import {rises} from '../src/district-roofs.js';
 import {apartments} from '../src/district-apartments.js';
 import {decks} from '../src/district-parking.js';
@@ -115,7 +116,8 @@ for(const b of w.buildings){
       // must not pass this check.
       // Four entries have doors behind the mapped roof outline.
       const [x,z]=id===38953076?farm.point(0,-3.818):id===chemistryId?[mills.x,mills.z]:
-        id===middletonId?[entrance[0],lobby.south]:id===weeksId?museumDoor:entry;
+        id===middletonId?[entrance[0],lobby.south]:id===weeksId?museumDoor:
+        id===loftsId?artEntrance:entry;
       const Y=id===38953076?henry.h:w.altitude(x,z),{tile,pos}=m;
       let n=0;
       for(let k=0;k<tile.length;k++){

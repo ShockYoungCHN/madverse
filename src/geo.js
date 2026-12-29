@@ -1,4 +1,5 @@
 import {weeksTrees} from './weeks-site.js';
+import {loftsTrees} from './art-lofts-site.js';
 import {hospitalTrees} from './veterinary-site.js';
 import {clearHospital,childrensId} from './childrens-site.js';
 import {selleryPaving} from './district-sellery.js';
@@ -129,6 +130,7 @@ export class Campus {
     if(planter){planter[0]=-968.92;planter[1]=353.38;planter[2]=5.46;planter[3]=0}
     hospitalTrees(this.trees);
     weeksTrees(this.trees);
+    loftsTrees(this.trees);
     yield;
     restoreLinks(this);
     this.hillWalks=hillWalks(this.roads);

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {loftsId} from './art-lofts-site.js';
+import {loftsShadow} from './art-lofts-roof.js';
 import {roofVolumes} from './library-roof.js';
 import {followSun} from './light-grid.js';
 import {Batch} from './mesh.js';
@@ -140,6 +142,7 @@ export class DistantShadow{
       if(Math.hypot(b.x-x,b.z-z)>radius+b.r)continue;
       if(b[0]===-17672451)bascom(blocks,b,w);
       else if(b[0]===37804098)redGym(blocks);
+      else if(b[0]===loftsId&&b[6][0].length===26)loftsShadow(blocks,b);
       else roofVolumes(b,(rings,lo,hi)=>volume(blocks,rings,lo,hi))
     }
     const az=Math.atan2(-sun.x,sun.z);

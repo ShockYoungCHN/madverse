@@ -1,3 +1,4 @@
+import {loftsId,loftsGround} from './art-lofts-site.js';
 import {gradeLandings} from './academic-landings.js';
 import {weeksId,weeksGround} from './weeks-site.js';
 import {academicWalks} from './academic-walks.js';
@@ -146,6 +147,8 @@ export function gradeDistrict(w){
     const vet=w.buildings.find(b=>b[0]===vetNorth);
     if(vet?.[6][0].length===50)hospitalCourt(w,vet,apron,grade)
   }
+  const lofts=ex>=352&&ez>=886&&w.buildings.find(b=>b[0]===loftsId);
+  if(lofts?.[6][0].length===26)loftsGround(w,lofts,apron,grade);
   const education=w.buildings.find(b=>b[0]===educationId);
   if(education?.[6][0].length===44)educationGround(w,education,apron);
   if(ox<=-690&&oz<=232){

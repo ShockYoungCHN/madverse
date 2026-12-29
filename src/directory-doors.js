@@ -86,7 +86,7 @@ export const academicDoors = {
   172992066:[-541.65,224.75,4], // Medical Sciences
   '-3979952':[-2109.887,297.95,12], // Cereal Crops
   38953060:[-887.45,50.8,3], // King Hall
-  102234779:[408.617,842.766,8], // Art Lofts
+  102234779:[346.935,870.481,3], // Art Lofts, Frances Street
   172980984:[-479.45,885.85,9], // Primate Annex
   38856041:[-938.85,250.55,2], // Moore Hall
   153660098:[-1178.784,385.45,2], // Naval Science
