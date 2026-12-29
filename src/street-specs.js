@@ -450,7 +450,9 @@ export const streetSpecs=new Map(Object.entries({
   102376944:{ // Varsity Campus Apartments
     zones:[{h:4.2,type:'shop',wall:[B,0x77614e],shops:[shops.teal,shops.green],belt:0xc2af8d},{wall:[B,0xa48b6c],sash:W,sill:0xc9b896,bays:[bay(3.2,1.35,1.55),bay(3.2,1.35,1.55),bay(3.8,2.1,1.55)]}],crown:{type:'cornice',tint:0xb8a684,d:.45}},
   102376949:{ // Rally House
-    zones:[{h:4.2,type:'shop',wall:[B,0x5f3d33],unit:9,shops:[{name:'RALLY HOUSE',sign:0xb32432,awning:[0xb8293a]},{sign:0x2a2523}],belt:0xb39b7e},{wall:[B,0x86493a],sash:W,sill:0xc3b190,lintel:0xa8634c,bays:[bay(3.6,1.9,1.6),bay(3,1.1,1.6)]}],crown:{type:'cornice',tint:0x5c4334,d:.7}},
+    zones:[{h:4.2,type:'shop',wall:[B,0x5f3d33],unit:9,band:.94,
+      shops:[{name:'RALLY HOUSE',header:true,sign:0xc62831,awning:[0x302d2e]},
+        {sign:0xcfb98f,awning:[0x28292a]},{sign:0xc6ae87,awning:[0x29292b]}],belt:0xb39b7e},{wall:[B,0x86493a],sash:W,sill:0xc3b190,lintel:0xa8634c,bays:[bay(3.6,1.9,1.6),bay(3,1.1,1.6)]}],crown:{type:'cornice',tint:0x5c4334,d:.7}},
   102377604:{ // Pinkus Market
     zones:[{h:4.2,type:'shop',wall:[S,0x5b6663],shops:[{name:'PINKUS MARKET',sign:0x20302c},{sign:0x23332f}]},{wall:[S,0xc9b79a],bays:[bay(4.6,3,1.35,1,{c:2})]}],crown:{type:'coping',tint:0xa88f6c}},
   415152479:{ // Hawthorne Apartments

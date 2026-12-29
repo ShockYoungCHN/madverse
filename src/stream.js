@@ -61,6 +61,12 @@ export class WorldStream{
   }
   schedule(px,pz,camera=null,arriving=false){
     this.walk.update(this.w,px,pz);
+    // The nearest shop using each texture slot can change halfway
+    // through a block. Check before a full 15 m geometry refresh.
+    if(arriving||this.shopX===undefined||dist(px,pz,this.shopX,this.shopZ)>1.5){
+      visitWindows(this.light,px,pz);
+      this.shopX=px;this.shopZ=pz
+    }
     // A long lens resolves foliage, paths and buildings far outside the
     // walker's normal detail rings. Grow those rings only inside a cone
     // around the lens. Reuse this selection for small changes in aim.
@@ -74,7 +80,6 @@ export class WorldStream{
       new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)):null;
     const center=new T.Vector3();
     this.lastX=px;this.lastZ=pz;
-    visitWindows(this.light,px,pz);
     const w=this.w,q=this.quality;
     const [minX,minZ,maxX,maxZ]=w.bounds;
     const waiting=new Map(this.jobs.map(job=>[job.id,job]));

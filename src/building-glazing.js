@@ -187,6 +187,7 @@ vec3 glassColor(vec3 n,vec3 V,vec2 uv,float seed,float detail,float height,float
     // across a constant quad. Decode the material before testing it.
     float id=floor(vTile+.5),shop=16.*(vTile-id);
     if(shop>.5&&id<0.)inside=serviceBay(inside,n,V,shop);
+    else if(shop< -.5&&(id==-14.||id==-1.))inside=displayWindow(inside,n,V,shop);
     else if(id==-1.)inside=vestibuleGlass(inside,n,V);
     room=mix(room,inside,.887*smoothstep(.147,.654,detail));
   }

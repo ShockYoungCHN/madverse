@@ -4,6 +4,7 @@
 // https://www.wisconsinhistory.org/record/property/HI88377/redirect
 // https://www.madisonproperty.com/img/properties/p2720/property_StateSt3025.jpg
 // https://onwisconsin.uwalumni.com/content/uploads/2026/02/State-Street-2025-10-18JM_0529-1200x900-1-600x0-c-default.jpg
+import {northWindow,hasNorthDisplay} from './street-displays.js';
 import {streetBuilding,entrance,course,lettering} from './street-kit.js';
 import {STREET_BRICK,ENAMEL,CUT_STONE,GLASS,IRON_SASH,PAINTED_SASH,DENTIL,LEADED} from './landmark-surfaces.js';
 import {facade,face,glazing,recess,blade,belt,threshold} from './landmark-corridor-kit.js';
@@ -130,7 +131,9 @@ function shop(m,wall,l,r,[name,tint,side,cloth,second],h){
   for(const [L,R] of [[a,d-.522],[d+.522,b]]){
     if(R-L<.03)continue;
     face(m,L,R,wall.foot,base,tint,ENAMEL);
-    glazing(m,L,R,base,cap,0,Math.ceil((R-L)/1.518),1,glass);
+    const dressed=near&&northWindow(m,name,L,R,base,cap);
+    if(dressed)recess(m,L,R,base,cap,.415,tint,ENAMEL);
+    glazing(m,L,R,base,cap,dressed?-.415:0,Math.ceil((R-L)/1.518),1,glass);
     if(near&&R-L>.77){
       belt(m,L,R,base-.071,base+.012,.061,tint,ENAMEL);
       face(m,L,R,cap-.538,cap-.479,tint,ENAMEL,.054);
@@ -140,7 +143,7 @@ function shop(m,wall,l,r,[name,tint,side,cloth,second],h){
         m.ring(x,1.41,.09,.303,.022,0xd92e21,12,4,'xy',Math.PI,2*Math.PI);
         m.panel(x,1.418,.087,.68,.041,0xd92e21);
         for(const k of [-.034,.034])m.tube([x+k,1.324,.089],[x+.339+k,1.838,.089],.021,.021,0xd92e21,4)
-      }else if(name){
+      }else if(name&&!dressed){
         m.panel(x,1.151,.041,.369,.541,ivory);
         m.panel(x,1.321,.046,.302,.12,tint);
         for(let j=0;j<5;j++)m.panel(x,1.222-j*.051,.05,.277,.013,iron)
@@ -164,7 +167,19 @@ function shops(edge,tint,cornice,pitch,width,units,options={}){
     if(b[5]>1)zones.push({wall:[STREET_BRICK,tint],n:b[5]-1,
       sill:options.sill||stone,lintel:options.sill||stone,sash:options.sash||PAINTED_SASH,
       bays:[{p:pitch,w:width,h:b[4]<7?1.526:1.973,y:.537,c:width>2?3:1,r:2,frame:options.frame}]});
-    streetBuilding(m,b,w,lod,{zones,crown:{type:options.cap?'coping':'cornice',tint:cornice,d:.361}});
+    // These shops sit 224 mm in front of the footprint. The backs of
+    // their 415 mm displays need to clear the shared masonry wall too.
+    // Recess only the ground level along the signed State Street edge.
+    let spec={zones,crown:{type:options.cap?'coping':'cornice',tint:cornice,d:.361}};
+    if(!lod&&units.some(([name])=>hasNorthDisplay(name))){
+      const recessed={...zones[0],draw(m,e,top,level,foot){
+        face(m,0,e.len,foot,top,tint,STREET_BRICK,-.241);
+        recess(m,0,e.len,foot,top,.241,tint,STREET_BRICK)
+      }};
+      spec.zones=[zones,[recessed,...zones.slice(1)]];
+      spec.pick=e=>!e.ring&&e.index===edge?1:0
+    }
+    streetBuilding(m,b,w,lod,spec);
     const wall=facade(m,b,w,edge),dx=wall.len/units.length;
     // The shop frames stand slightly proud of the common masonry wall.
     const [X,Y,Z]=m.point(0,0,.224);

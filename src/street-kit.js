@@ -3,6 +3,7 @@
  * zone repeats a rhythm of bays along every wall of the surveyed outline.
  * The same zones, colors and window positions are used at all three levels
  * of detail. Only the relief (reveals, blinds, railings) is dropped. */
+import {streetWindow} from './street-displays.js';
 import {frontageGrade} from './henry.js';
 import {bbox,inPolygon,closest,random} from './geo.js';
 import {shade} from './mesh.js';
@@ -333,7 +334,7 @@ export function entrance(m,name,u,y,d){
   m.doors.push({name:name||'',x,y:Y,z,facing:[fx-x,fz-z]})
 }
 /** Glazed ground floor split into tenancies, with a sign band and awnings. */
-function shopfront(m,wall,zone,y0,y1,level,foot,main){
+function shopfront(m,wall,zone,y0,y1,level,foot,main,id){
   const near=m.buildingLod===0&&wall.path<30,len=wall.len,[tile,tint]=zone.wall;
   const n=Math.max(1,Math.round(len/(zone.unit||6.2))),U=len/n,back=near?-.42:0;
   const units=zone.shops||[{}],band=zone.band??.78,post=Math.min(zone.post??.42,U*.2);
@@ -348,11 +349,18 @@ function shopfront(m,wall,zone,y0,y1,level,foot,main){
     const glaze=(a,b)=>b-a>.25&&m.panel((a+b)/2,(sill+top)/2,back,b-a,top-sill,0xcfd8d6,shop.sash||IRON_SASH,Math.max(1,Math.round((b-a)/1.35)),1);
     if(wide&&near){
       glaze(l,dl);glaze(dr,r);
+      if(main){
+        streetWindow(m,id,j,l,dl,sill,top);
+        streetWindow(m,id,j,dr,r,sill,top)
+      }
       m.panel((dl+dr)/2,(sill+top)/2,back-.02,entry,top-sill,0xa9b3b2,IRON_SASH,2,1);
       face(m,dl,dr,foot,g-.02,0x8c877e,CUT_STONE,back+.03);
       doors(m,(dl+dr)/2,g-.03,back+.02,1,shop.door??metal);
       shelf(m,l,r,sill,back,0,shade(tint,.8))
-    }else glaze(l,r);
+    }else{
+      glaze(l,r);
+      if(near&&main)streetWindow(m,id,j,l,r,sill,top)
+    }
     if(near){
       shelf(m,l,r,top,back,.02,0x2e2c2a,false);
       for(const s of [l,r]){
@@ -364,9 +372,9 @@ function shopfront(m,wall,zone,y0,y1,level,foot,main){
     face(m,l,r,top,y1,sign,ENAMEL,.05);
     // Each tenant has one sign, on the main front.
     const name=shop.name&&main&&j<units.length?shop.name:'';
-    if(name&&!shop.awning)
+    if(name&&(!shop.awning||shop.header))
       lettering(m,shop.name,x,(top+y1)/2,.085,(r-l)*.84,Math.min(.46,(y1-top)*.52),shop.ink??0xf6f0e2);
-    if(shop.awning&&r-l>1.4)awning(m,l+.03,r-.03,top+.06,shop.awning,name,shop.ink)
+    if(shop.awning&&r-l>1.4)awning(m,l+.03,r-.03,top+.06,shop.awning,shop.header?'':name,shop.ink)
   }
   for(let j=0;j<=n;j++){
     const a=j?j*U-post/2:0,b=j===n?len:j*U+post/2;
@@ -509,7 +517,7 @@ export function streetBuilding(m,b,w,lod,spec){
       if(zone.draw&&blind<0)zone.draw(m,e,y1,level,foot);
       else if(len<1.35||blind>=y1||zone.type==='shop'&&!shops&&(len<4||blind>0)){
         face(m,0,len,y0,y1,tint,tile)
-      }else if(shops)shopfront(m,e,zone,y,y1,level,foot,e===plan.front||!!zone.always);
+      }else if(shops)shopfront(m,e,zone,y,y1,level,foot,e===plan.front||!!zone.always,b[0]);
       else if(zone.type==='deck')deck(m,e,zone,Math.max(y0,y-.6),y1);
       else{
         if(i===0)face(m,0,len,foot,0,shade(zone.plinth??tint,zone.plinth?1:.82),zone.plinth?CUT_STONE:tile);
