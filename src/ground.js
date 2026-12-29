@@ -282,7 +282,7 @@ function splat(world,x,z,scale){
         stroke(p,2.62,'#01cffe','butt',[.2,.44]);stroke(p,1.72,'#193000');
         stroke(p,1.45,'#1200ea')
       }
-      if(k===6&&scale>=2)stroke(p,w,'#812402','butt',[.05,.33]);
+      if(k===6&&scale>=2&&!(world.southCourt&&p[0]===-662.5&&p[1]===605.8))stroke(p,w,'#812402','butt',[.05,.33]);
     }
   }
   if(scale>=1)for(const road of roads){
@@ -297,6 +297,7 @@ function splat(world,x,z,scale){
       stroke(p,w,white,'butt',[.46,.54])
     }
   }
+  if(x===-768&&z===512&&world.southCourt)shape(terrainColors[4],[world.southCourt]);
   treeWells(ctx,world,x,z);
   // Baked soft contact shadows beneath footprints and the measured canopy.
   ctx.globalCompositeOperation='destination-out';

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {courtArt,courtProps} from './union-court-art.js';
 import {galleryRacks} from './union-plaza.js';
 import {recFixtures,drawNet} from './rec-fixtures.js';
 import {lakeshoreFixtures} from './lakeshore-fields.js';
@@ -335,6 +336,7 @@ function renderProps(group,surface,lod,world){
   for(const o of group){
     m.at(o.x,o.y,o.z,o.a);
     switch(o.kind){
+      case 'union-court': courtArt(m,world,lod); break;
       case 'sports-field':
         if(o.model==='net'){
           drawNet(m,world,o,lod,lod<2?(wire??=new Batch()):null);
@@ -541,6 +543,7 @@ function gather(w){
   postStops(w,tiles,add);
   selleryPosts(w,add);
   galleryRacks(w,tiles);
+  courtProps(w,tiles);
   lakeshoreFixtures(w,tiles);
   recFixtures(w,tiles,add);
   if(w.daytonPole)add('utility-pole',606.49,582.66,-.781)

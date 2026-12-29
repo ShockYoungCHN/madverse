@@ -1,5 +1,7 @@
 // Union South west gallery. The two stair runs bracket a landing
 // above covered cycle parking. Measurements in tests/union-plaza.md.
+import {gradePlaza} from './union-court.js';
+
 export const galleryY=9.512;
 export const gallery=[
   // Front rail and back edge, west to east. The back continues just
@@ -106,6 +108,7 @@ export function unionCourt(w,b,apron,grade){
     const [x,z]=gallery[i-1],[a,b]=gallery[i];
     barrier(x,z,a,b)
   }
+  gradePlaza(w,apron,grade)
 }
 
 // OSM 4044884388 indicates covered bicycle parking under the gallery.
