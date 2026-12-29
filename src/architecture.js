@@ -3,6 +3,8 @@ import {facadeMesh,CUT_STONE,ENAMEL} from './landmark-surfaces.js';
 import {streetFrontages,streetWindows} from './building-reveals.js';
 import {academicDoors} from './directory-doors.js';
 import {districtStyles} from './district-materials.js';
+import {childrensHospital} from './district-childrens.js';
+import {childrensId} from './childrens-site.js';
 import {sideLobby} from './district-kit.js';
 import {rises} from './district-roofs.js';
 import {upperFloors} from './district-rises.js';
@@ -190,6 +192,7 @@ export function building(m,b,w,lod){
   if(id===38953076&&rings[0].length===68)return agriculture(m,b,w,lod);
   if(id===37751511&&rings[0].length===100)return waters(m,b,w,lod);
   if(id===-17899257&&rings[0].length===50&&rings[1])return veterinaryNorth(m,b,w,lod);
+  if(id===childrensId&&rings[0].length===38)return childrensHospital(m,b,w,lod);
   if(decks[id])return parking(m,b,w,lod);
   if(streetBuilding){
     streetBuilding(m,b,w,lod);

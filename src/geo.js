@@ -1,4 +1,5 @@
 import {hospitalTrees} from './veterinary-site.js';
+import {clearHospital,childrensId} from './childrens-site.js';
 import {selleryPaving} from './district-sellery.js';
 import {courtPaving,courtFloor,courtBlock,courtEntrance} from './white-site.js';
 import {finish,prepareScenery} from './scenery-build.js';
@@ -102,6 +103,7 @@ export class Campus {
     // its lane count. Match both adjoining one-way carriageways before
     // constructing the spatial indices, including for older world packs.
     for(const road of this.roads)if(road[3]==='Observatory Drive'&&road[1]===78.8)road[1]=8;
+    if(this.bounds[0]<-2753&&this.buildings.some(b=>b[0]===childrensId))clearHospital(this);
     // The detected peak above the Pyle Center falls on the entrance
     // canopy. Place its estimated trunk on the lawn beside the doors,
     // before indexing the tree for walking, shadows and reflections.

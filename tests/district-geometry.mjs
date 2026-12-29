@@ -17,6 +17,7 @@ import {labBase,arcade,underLab} from '../src/district-arcade.js';
 import {watersPoint} from '../src/district-waters-site.js';
 import {mills,chemistryId} from '../src/chemistry-site.js';
 import {morgridgePiers,levyPiers,alongJohnson,kronEntries,kronPositions} from '../src/district-ground.js';
+import {checkChildrens} from './district-childrens.mjs';
 import {checkHeights} from './district-heights.mjs';
 import {gym,farm,upper,lower,lateral,henry,plaza} from '../src/district-climbs.js';
 
@@ -27,6 +28,7 @@ const w=new Campus(JSON.parse(load('campus')),new Int16Array(height.buffer,heigh
 const env={altitude:(x,z)=>w.altitude(x,z),floor:(x,z)=>w.floor(x,z),street:w.street};
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster();
 const models=new Map(),community=[];
+const medical=new Map([[107463303,[]],[870590652,[]]]);
 const sideDoors=new Set([37749300,37727228,37751511]);
 const focus=new Set([56997838,1543013592,295708135,-18849422,49982700,38856039,37748615,39201160,39015616,37749302,39201161,38953076,1391651477,1531310168]);
 const budget=[0,0,0];
@@ -66,6 +68,7 @@ for(const b of w.buildings){
         m.ns[i]**2+m.ns[i+1]**2+m.ns[i+2]**2>.95,b[1]+' zero normal'
       )
     }
+    if(medical.has(id))medical.get(id).push(m.mesh(mat));
     if(id===36969789)community.push(m.mesh(mat));
     if(!lod&&(focus.has(id)||sideDoors.has(id)))models.set(id,m.mesh(mat));
     if(!lod&&portal){
@@ -247,4 +250,5 @@ for(const [id,x,z,dx,dz] of [
   near(hit.depth,.998,.106,'door setback')
 }
 checkHeights(w,community);
+checkChildrens(w,medical);
 console.log({count,doors,budget,walked,treads});

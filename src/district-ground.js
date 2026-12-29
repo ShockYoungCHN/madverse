@@ -2,6 +2,7 @@ import {vetNorth,hospitalCourt} from './veterinary-site.js';
 import {chemistryId,chemistryCourt} from './chemistry-site.js';
 import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
+import {childrensId,childrensApproach} from './childrens-site.js';
 import {watersGround} from './district-waters-site.js';
 import {heightsGround} from './district-heights-site.js';
 
@@ -102,6 +103,8 @@ export function gradeDistrict(w){
       for(let z=880;z<=end;z+=2)grade(x,z,7.4)
     }
   }
+  if(ox<=-2758&&oz<=6&&ex>=-2742&&ez>=68&&w.buildings.some(b=>b[0]===childrensId&&b[6][0].length===38))
+    childrensApproach(w,apron,grade);
   if(ox< -1281&&oz< -164)houseWalks(w,apron);
   if(w.buildings.some(b=>b[0]===39015616)){
     apron([-755.63,274.73,-749.74,274.77,-749.83,278.55,-755.76,278.49]);
