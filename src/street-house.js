@@ -171,14 +171,14 @@ export function houseSpec(b,w,o={}){
   if(!q||q.w<2.2||rings.length>1)return null;
   const shed=/garage|shed/.test(kind)||q.size<50||h<3.4;
   const brick=o.brick??(mat==='brick'||!shed&&r()<.13);
-  const tint=o.tint??(brick?choose(r,[0x8a5a45,0x9c5a45,0xb18d66]):choose(r,boards)),skin=[brick?STREET_BRICK:SIDING,tint];
-  const box=q.fill>.7,flat=roof==='flat'||!box&&q.w>15;
+  const tint=o.tint??(brick?choose(r,[0x8a5a45,0x9c5a45,0xb18d66]):choose(r,boards)),skin=[o.tile??(brick?STREET_BRICK:SIDING),tint];
+  const box=q.fill>.7,flat=o.flat??(roof==='flat'||!box&&q.w>15);
   const hip=o.hip??(!shed&&r()<.3),cover=choose(r,roofs);
   let rise=flat?0:Math.min(q.w*(hip?.36:.44),h*.45,4.6);
   if(!box)rise=Math.min(rise,2.1);
   const irregular=!flat&&!box;
   const outer=irregular&&roofRing(rings[0],.35),inner=irregular&&roofRing(rings[0],-Math.min(1.7,q.w*.17));
-  const eave=flat?h:Math.max(h*.68,Math.min(h*.94,h*1.08-rise)),storeys=shed?1:Math.max(1,Math.min(n,3,Math.round((eave-.5)/2.65)));
+  const eave=flat?h:Math.max(h*.68,Math.min(h*.94,h*1.08-rise)),storeys=shed?1:Math.max(1,Math.min(n,o.floors??3,Math.round((eave-.5)/2.65)));
   const floor=(eave-.5)/storeys,frame=brick?0:white,two=storeys>1&&(o.two??r()<.38);
   const pane={sash:PAINTED_SASH,frame,r:2,trim:white},H=Math.min(1.5,floor*.56),Y=floor*.27;
   const single={p:2.9+r()*.7,w:.92,h:H,y:Y,c:1,...pane},pair={p:3.6,w:1.75,h:H,y:Y,c:2,...pane};
@@ -217,7 +217,7 @@ export function houseSpec(b,w,o={}){
         m.at(q.x,0,q.z,q.angle);
         m.box(-at*q.w*.17,Y+rise*.88,q.d*.2,.72,rise*.24+1.7,.72,0x8a5a49,STREET_BRICK)
       }
-      if(!shed)porch(m,b,w,plan,two,cover,floor)
+      if(!shed&&o.porch!==false)porch(m,b,w,plan,two,cover,floor)
     }
   }
 }
