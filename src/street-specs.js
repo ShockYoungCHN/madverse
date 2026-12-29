@@ -378,12 +378,6 @@ export const streetSpecs=new Map(Object.entries({
       // The mosaic and its arcade take the whole wall above the doors.
       [paulBase,{wall:[B,0x8d5a4b]}]],
     crown:{type:'coping',tint:0xcdbd9e,h:.7,d:.24,tile:S},extra:mosaic},
-  // Hamel Music Center: folded buff concrete and a long black glass wall.
-  484383229:{
-    pick:e=>e.nz>.7&&e.len>20?1:0,
-    zones:[[{wall:[S,0xb79f82],n:3,bays:[bay(6.5,.75,1.2,1.4,{c:1}),bay(9.5,.75,1.2,2.2,{c:1})]}],
-      [{h:1,wall:[S,0xc6baa3]},{n:3,wall:[ENAMEL,0x2b2e30],strip:[ENAMEL,0x24282b],glass:0x6c7b80,bays:[bay(1.55,1.45,4.2,.2,{c:1,r:2,tight:true})],margin:.1}]],
-    crown:{type:'coping',tint:0x9da3a5,h:.7}},
   // Gordon Dining: long red brick wall on rubble, wood soffit over glass.
   193492268:{
     pick:e=>e.nx<-.6||e.nz>.7&&e.len<30&&e.mx<120?1:0,

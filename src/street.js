@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {musicSeats,musicSeat} from './hamel-seats.js';
 import {courtArt,courtProps} from './union-court-art.js';
 import {galleryRacks} from './union-plaza.js';
 import {recFixtures,drawNet} from './rec-fixtures.js';
@@ -324,6 +325,7 @@ function renderProps(group,surface,lod,world){
   let glass,panes,wire;
   for(const o of group){
     m.at(o.x,o.y,o.z,o.a);
+    if(o.musicSeat){if(lod<2)musicSeat(m,lod);continue}
     switch(o.kind){
       case 'union-court': courtArt(m,world,lod); break;
       case 'sports-field':
@@ -535,7 +537,8 @@ function gather(w){
   courtProps(w,tiles);
   lakeshoreFixtures(w,tiles);
   recFixtures(w,tiles,add);
-  if(w.daytonPole)add('utility-pole',606.49,582.66,-.781)
+  if(w.daytonPole)add('utility-pole',606.49,582.66,-.781);
+  if(w.buildings.some(b=>b[0]===484383229&&b[6]?.[0]?.length===52))musicSeats(tiles,add);
   return tiles
 }
 

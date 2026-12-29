@@ -70,9 +70,8 @@ const fitted=new Set([-19566386,37516020,37550804,37550805,37550807,37550815,377
 const budget=[0,0,0];
 let count=0,doors=0,walked=0,treads=0;
 for(const b of w.buildings){
-  // The Extension Building and Hamel Music Center have separate
-  // street-specific exteriors. Their directory stops remain valid.
-  const id=b[0],portal=id!==101606150&&id!==484383229&&academicDoors[id];
+  // The Extension Building uses a separate street-specific exterior.
+  const id=b[0],portal=id!==101606150&&academicDoors[id];
   const site=focus.has(id)||rises[id]||decks[id]||districtStyles.has(id);
   if(!site&&!portal&&!sideDoors.has(id))continue;
   let entry;

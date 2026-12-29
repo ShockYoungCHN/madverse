@@ -1,3 +1,4 @@
+import {hamel} from './landmark-hamel.js';
 import {weeksId} from './weeks-site.js';
 import {weeksHall} from './district-weeks.js';
 import {loftsId} from './art-lofts-site.js';
@@ -211,6 +212,7 @@ export function building(m,b,w,lod){
   if(id===1543013592&&rings[0].length===50)return athletic(m,b,w,lod);
   if(id===175346220&&rings[0].length===40)return fieldHouse(m,b,w,lod);
   if(id===nielsenId&&rings[0].length===32)return nielsen(m,b,w,lod);
+  if(id===484383229&&rings[0].length===52)return hamel(m,lod);
   if(id===weeksId&&rings[0].length===22&&rings[1]?.length===14)return weeksHall(m,b,w,lod);
   if(id===295708135&&rings[0].length===46)return chazen(m,b,w,lod);
   if(id===loftsId&&rings[0].length===26)return artLofts(m,b,lod);
@@ -233,7 +235,7 @@ export function building(m,b,w,lod){
     specialBuilding(m,b,w,lod);
     m.at();return
   }
-  const spec=district||rises[id]||academicDoors[id]&&id!==101606150&&id!==484383229||hasLandmark(id)||historicIds(id)?null:streetSpec(b,w);
+  const spec=district||rises[id]||academicDoors[id]&&id!==101606150||hasLandmark(id)||historicIds(id)?null:streetSpec(b,w);
   if(spec){
     const from=m.tile.length;
     dressed(m,b,w,lod,spec);
@@ -257,7 +259,7 @@ export function building(m,b,w,lod){
   if(deluca)delucaLobby(m,b,w,lod,top);
   const chemistry=id===chemistryId&&rings[0].length===176;
   if(chemistry)chemistryLobby(m,b,w,lod,top);
-  const portal=near&&!hasLandmark(id)&&id!==101606150&&id!==484383229&&
+  const portal=near&&!hasLandmark(id)&&id!==101606150&&
     (id===56997838?westPortal:chemistry?shainDoor:academicDoors[id]);
   const frontage=near&&!deluca&&id!==37965212&&(!decorated||portal)&&!small&&!langdon?streetFrontages(rings[0],w,portal):null;
   if(id===173709889&&frontage?.entry>=28&&frontage.entry<=32)frontage.front=null;

@@ -16,6 +16,7 @@ import {watersFloor} from './district-waters-site.js';
 import {lutherFloor,lutherWall} from './luther-site.js';
 import {libraryFloor,libraryWall} from './library-steps.js';
 import {alumniFloor} from './alumni-steps.js';
+import {musicFloor,musicWall} from './hamel-walks.js';
 import {hallFloor,hallWall,summitSteps,societySteps} from './hall-steps.js';
 export {unionBase};
 const bc=Math.cos(-1.423),bs=Math.sin(-1.423);
@@ -84,6 +85,7 @@ export function unionFloor(x,z,ground){
   if(x> -320&&x< -292&&z>171&&z<203)return hallFloor(x,z,ground,summitSteps);
   if(z>141&&z<214&&x>26&&x<44)return societyFloor(x,z,ground);
   if(x>146&&x<170&&z>108&&z<122)return pyleFloor(x,z,ground);
+  if(z>337&&z<361&&(x>135&&x<139||x>175&&x<195))return musicFloor(x,z,ground);
   if(x< -3||x>57||z<94||z>114)return hallFloor(x,z,ground);
   const X=(x-unionBase.x)*C+(z-unionBase.z)*S;
   const Z=(z-unionBase.z)*C-(x-unionBase.x)*S;
@@ -101,6 +103,7 @@ export function unionWall(x,z,r=.26){
   if(x> -320&&x< -292&&z>171&&z<203)return summitWall(x,z,r);
   if(z>141&&z<214&&x>26&&x<44)return societyWall(x,z,r);
   if(x>146&&x<170&&z>108&&z<122)return pyleWall(x,z,r);
+  if(z>337-r&&z<359+r&&(x>135-r&&x<139+r||x>175-r&&x<195+r))return musicWall(x,z,r);
   if(x< -6||x>31||z<94||z>114)return hallWall(x,z,r);
   const u=(x-unionBase.x)*C+(z-unionBase.z)*S-unionAxis;
   const v=(z-unionBase.z)*C-(x-unionBase.x)*S;
