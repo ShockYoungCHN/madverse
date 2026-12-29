@@ -17,6 +17,8 @@ import {bbox,dist,random} from './geo.js';
 import {hasLandmark,specialBuilding} from './landmarks.js';
 import {hipRoof,leafDoor} from './landmark-kit.js';
 import {heightsId} from './district-heights-site.js';
+import {middletonId} from './district-middleton-site.js';
+import {middleton} from './district-middleton.js';
 import {heightsCenter} from './district-heights.js';
 import {stockPavilion} from './landmark-stock.js';
 import {babcockHall} from './landmark-babcock.js';
@@ -187,6 +189,7 @@ export function building(m,b,w,lod){
   if(district==='greenhouse')return greenhouse(m,b,w,lod);
   if(district==='ashlar')return kronshage(m,b,w,lod);
   const streetBuilding=streetLandmarks.get(id);
+  if(id===middletonId&&rings[0].length===8)return middleton(m,b,w,lod);
   if(id===173710620&&rings[0].length===72||id===173710621&&rings[0].length===76)return courts(m,b,w,lod);
   if(id===1543013592&&rings[0].length===50)return athletic(m,b,w,lod);
   if(id===175346220&&rings[0].length===40)return fieldHouse(m,b,w,lod);

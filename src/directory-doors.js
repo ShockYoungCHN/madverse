@@ -1,3 +1,4 @@
+import {entrance as middleton} from './district-middleton-site.js';
 import {hospital} from './veterinary-site.js';
 // Exterior portal targets for generic facades. See docs/teaching.md.
 // OSM way (or negative relation) -> [east, south, outer ring vertex].
@@ -53,7 +54,7 @@ export const academicDoors = {
   39015623:[-526.75,298.14,2], // Service Memorial Institute
   '-19566386':[-601.299,359.644,41], // Medical Sciences Center
   173500044:[-478.459,556.2,4], // Meiklejohn House
-  38855412:[-689.2,245.95,3], // Middleton Building
+  38855412:middleton, // Middleton Building, south arcade
   139958467:[-387.85,589.744,0], // Noland Hall
   38855842:[-717.1,223.8,23], // Nutritional Sciences
   38953095:[-626.6,93.8,9], // Observatory Hill

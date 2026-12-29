@@ -113,6 +113,10 @@ export class Campus {
     // the Waters mailbox. Keep the eastern ramp clear of the crown.
     const waters=this.trees.find(t=>t[0]===-559&&t[1]===42&&t[2]===5.5);
     if(waters){waters[0]=-576.7;waters[1]=36.8;waters[3]=1}
+    // The 2017 peak is on the projecting Middleton sill. Use the
+    // nearby canopy in the lower south garden before indexing trees.
+    const garden=this.trees.find(t=>t[0]===-665&&t[1]===260&&t[2]===6.7);
+    if(garden){garden[0]=-665.15;garden[1]=264.62}
     hospitalTrees(this.trees);
     yield;
     restoreLinks(this);

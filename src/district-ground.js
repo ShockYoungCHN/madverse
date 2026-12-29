@@ -5,6 +5,7 @@ import {chemistryId,chemistryCourt} from './chemistry-site.js';
 import {breeseWalk} from './breese-site.js';
 import {labEdge,underLab} from './district-arcade.js';
 import {childrensId,childrensApproach} from './childrens-site.js';
+import {middletonId,middletonGround} from './district-middleton-site.js';
 import {watersGround} from './district-waters-site.js';
 import {heightsGround} from './district-heights-site.js';
 
@@ -141,6 +142,10 @@ export function gradeDistrict(w){
   }
   const education=w.buildings.find(b=>b[0]===educationId);
   if(education?.[6][0].length===44)educationGround(w,education,apron);
+  if(ox<=-690&&oz<=232){
+    const office=w.buildings.find(b=>b[0]===middletonId);
+    if(office?.[6][0].length===8)middletonGround(w,office,apron,grade)
+  }
   const chemistry=w.buildings.find(b=>b[0]===chemistryId);
   if(chemistry?.[6][0].length===176)chemistryCourt(w,chemistry,apron,grade);
   const lab=w.buildings.find(b=>b[0]===37749302);
