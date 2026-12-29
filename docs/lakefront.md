@@ -11,6 +11,12 @@ Madverse uses an autumn campus with **Summer piers** on for new visits. For a vi
 
 [Alumni Park posts pier access](https://www.alumnipark.com/visit/goodspeed-family-pier/) from May to late September, 7 a.m. to 11 p.m., and prohibits bikes on the pier and swimming or diving nearby. The game keeps the permanent platform accessible for exploration. Check local rules before a real trip.
 
+## Two ways past Progress Point
+
+From Lakefront Green, look uphill between the Red Gym and the Alumni Center. From the shore you can follow the [lower path](https://www.openstreetmap.org/way/1374806918) under the tip of the lookout. From uphill you can follow [Alumni Way](https://www.openstreetmap.org/way/1292203521) out onto the [deck](https://www.openstreetmap.org/way/1369780932). Look down for the rays around the [eye of the university crest](https://www.alumnipark.com/exhibits/progress-point/).
+
+The 2017 Dane County [USGS 3DEP point cloud](https://apps.nationalmap.gov/lidar-explorer/) places the deck about 4.42 m above the game's lake datum and the lower walk around 1.3 m. The deck in the game is 4.40 m high. The rail height (1.08 m), slab thickness (0.39 m), supports, joints and plantings are estimates from the [side view](https://news.wisc.edu/content/uploads/2017/10/AlumniPark1.jpg), [rail detail](https://news.wisc.edu/content/uploads/2017/10/AlumniPark_point17_6443.jpg) and [September aerial](https://news.wisc.edu/content/uploads/2026/04/Terrace-Drone-2025-09-17AD-041.jpg).
+
 ## Check the bearings
 
 The grid in [grid.py](../scripts/grid.py) starts at 43.077° N, 89.400° W. Its axes run east and south in approximate meters. Headings are clockwise from north.

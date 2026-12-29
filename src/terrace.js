@@ -1,3 +1,4 @@
+import {overlook} from './progress-overlook.js';
 import {terraceBadger} from './terrace-badger.js';
 import {sculptureMaterial} from './terrace-bronze.js';
 import {finish} from './scenery-build.js';
@@ -94,6 +95,7 @@ export class Terrace{
     Object.assign(this,furniture(light));
     const b=new Batch();
     pavilion(b,w);
+    overlook(b);
     terraceMenus(this.root,light);
     const settings=makeSeats(w);
     w.terraceSeats=settings;

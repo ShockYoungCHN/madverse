@@ -2,6 +2,7 @@ import {finish} from './scenery-build.js';
 import {Batch,shade,unit} from './mesh.js';
 import {random,PI,TAU} from './geo.js';
 import {flights,topOfStairs} from './waterfront.js';
+import {point} from './progress-point.js';
 import {Planting} from './terrace-botany.js';
 import {brassica,sedge,redSpray} from './terrace-botany-plants.js';
 import {stonePlanter,dressStone} from './terrace-botany-stone.js';
@@ -148,10 +149,16 @@ function seatWalls(m,w){
       if(L<.017)continue;
       for(let j=0;j<n;j++){
         const u=x+a*j/n,v=z+b*j/n,X=u+a/n,Z=v+b/n;
-        const y=w.altitude(u,v)+.486,Y=w.altitude(X,Z)+.486;
+        // The walk below Progress Point has larger, flush granite panels
+        // with narrow vertical joints, visible from Lakefront Green.
+        const overlook=x>=93.7&&x<107.4&&z>22&&z<27;
+        const height=overlook?.682:.486;
+        const y=w.altitude(u,v)+height,Y=w.altitude(X,Z)+height;
         m.at(u,0,v,Math.atan2(b,a));
         const len=L/n;
-        for(const [width,top,low,co,tile] of [[.209,-.125,-.984,0xd5cbb5,46],[.249,0,-.127,flagstone,37]]){
+        if(overlook)m.quad([-.006,y-.693,-.219],[.006,y-.693,-.219],[.006,y,-.219],[-.006,y,-.219],0x454447);
+        const courses=overlook?[[.218,0,-.91,0xc4c4c6,37]]:[[.209,-.125,-.984,0xd5cbb5,46],[.249,0,-.127,flagstone,37]];
+        for(const [width,top,low,co,tile] of courses){
           const pos=(s,d,t)=>[t?len-.001:.001,(t?Y:y)+d,s*width];
           for(const s of [-1,1]){
             m.quad(pos(s,low,0),pos(s,low,1),pos(s,top,1),pos(s,top,0),co,tile,len/1.389,(top-low)/1.389,0,0,[0,0,s]);
@@ -166,6 +173,19 @@ function seatWalls(m,w){
   m.at()
 }
 
+// Tawny sedges bordering the opening under the overlook. Reuse the
+// switchgrass instances for individual blades near the lower walk.
+function overlookGrass(plants,w){
+  const r=random(1292203522);
+  for(const side of [-1,1])for(let j=0;j<18;j++){
+    const u=side*(j+.24+r()*.43)*.347,v=6.48+1.4*r()+.032*u*u;
+    const {x,z}=point(u,v);
+    const y=w.altitude(x,z),h=1.04+r()*.68,breadth=.74+r()*.56;
+    sedge(plants.boughs,x,y,z,h,breadth,r,10,j%3!==0);
+    if(j%2===0||Math.abs(u)<1.82)plants.grass(x,y,z,breadth*.82,h,r()*TAU)
+  }
+}
+
 export function garden(root,w,light,m){return finish(gardenSteps(root,w,light,m))}
 export function* gardenSteps(root,w,light,m){
   const plants=new Planting(),stone=new Batch();
@@ -176,6 +196,7 @@ export function* gardenSteps(root,w,light,m){
   }
   for(const [u,k] of [[18.933,0],[52.71,0],[17.996,1],[56.331,1],[22.057,2],[53.498,2]])flightRail(stone,w,u,k);
   seatWalls(m,w);
+  overlookGrass(plants,w);
   dressStone(root,stone,light);
   yield;
   return yield* plants.grow(root,light)
